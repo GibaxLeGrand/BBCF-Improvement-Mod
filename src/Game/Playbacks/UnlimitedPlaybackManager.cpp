@@ -4,6 +4,7 @@
 
 #include "Game/Playbacks/DummyActionManager.h"
 #include "Game/Scr/ScrStateNames.h"
+#include "Game/Scripts/ScriptHotSwap.h"
 
 #include "Core/Localization.h"
 #include "Core/Settings.h"
@@ -540,6 +541,7 @@ void UnlimitedPlaybackManager::RunPreTick() {
         LOG(7, "[UP][diag] RunPreTick hook is alive (first call).\n");
         loggedAlive = true;
     }
+    ScriptHotSwap::RunPreTick();
     ExecutePendingPlayNow();
 }
 

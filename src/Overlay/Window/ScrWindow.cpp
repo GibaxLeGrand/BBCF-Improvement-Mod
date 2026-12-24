@@ -8,6 +8,7 @@
 
 #include "Overlay/Window/TasWindow.h"
 #include "Game/Scr/ScrStateNames.h"
+#include "Game/Scripts/ScriptHotSwap.h"
 #include "Overlay/Window/DummyActionsPanel.h"
 #include "Game/Playbacks/DummyActionManager.h"
 
@@ -1371,11 +1372,12 @@ bool ScrWindow::DummyFeaturesInUse() const
 
 bool ScrWindow::EnsureDummyScriptFresh(bool allowReparse)
 {
-    if (p2_old_char_data == (void*)TrainingSide::Dummy().GetData()) {
+    if (p2_old_char_data == (void*)TrainingSide::Dummy().GetData()
+        && m_scriptGeneration == ScriptHotSwap::Generation()) {
         return true;
     }
 
-    // The dummy changed (or this is the first look). Everything parsed for the previous one
+    // The dummy or its script changed (or this is the first look). Everything parsed for the previous one
     // points into that character's script memory, so drop it all before anything can hand a
     // stale address to the game.
     gap_register = {};
@@ -1408,6 +1410,7 @@ bool ScrWindow::EnsureDummyScriptFresh(bool allowReparse)
     TrainingSide::Dummy().SetScrStates(states);
     TrainingSide::Dummy().states = states;
     p2_old_char_data = (void*)TrainingSide::Dummy().GetData();
+    m_scriptGeneration = ScriptHotSwap::Generation();
     for (auto& state : states) {
         if (state->name == "CmnActBurstBegin") {
             burst_action = state;

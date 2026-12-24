@@ -1,4 +1,5 @@
 #include "MainMenuPages.h"
+#include "ScriptVersionsCard.h"
 
 #include "Core/HotkeyManager.h"
 #include "Core/interfaces.h"
@@ -160,5 +161,6 @@ namespace MainMenu
 		DrawModeCard();
 		DrawStageCard();
 		DrawMusicCard();
+		DrawScriptVersionsCard();
 	}
 }

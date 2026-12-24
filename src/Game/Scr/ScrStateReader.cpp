@@ -4,6 +4,7 @@
 #include "Core/logger.h"
 #include "Core/utils.h"
 #include "Game/characters.h"
+#include "Game/Scripts/ScriptHotSwap.h"
 #include "CmdList.h"
 #include <chrono>
 #include <set>
@@ -125,6 +126,9 @@ std::vector<scrState*> parse_scr(char* bbcf_base_addr, int player_num) {
 	else {
 		return std::vector<scrState*>{};
 	}
+	// A script swapped in while the battle runs is not in the archive.
+	if (char* running = ScriptHotSwap::RunningScript(player_num))
+		scr_index = running;
 	// Anything still null here means that slot has no script loaded (training character select,
 	// a transition, a slot the game never filled). Reading through it is a guaranteed crash and
 	// the callers already treat an empty list as "could not be read".

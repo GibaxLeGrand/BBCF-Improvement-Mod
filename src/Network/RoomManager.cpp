@@ -202,7 +202,7 @@ uint16_t RoomManager::ThisBuildModCaps()
 
 uint32_t RoomManager::ThisBuildFeatures()
 {
-	return ModFeature_SongVariant | (Settings::settingsIni.fixBurstDesync ? ModFeature_BurstDesyncFix : 0);
+	return ModFeature_SongVariant | ModFeature_ScriptVersions | (Settings::settingsIni.fixBurstDesync ? ModFeature_BurstDesyncFix : 0);
 }
 
 void RoomManager::SendAcknowledgeTo(const CSteamID& to, bool replyWanted)

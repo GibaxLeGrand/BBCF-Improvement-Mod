@@ -5070,6 +5070,18 @@ struct LocalizationKeysAccessor
         // Blocked an upload of an empty network profile, so it can't overwrite your real profile on the server.
         inline const char* Blocked_an_upload_of_an_empty_network_profile_so_it_can_t_overwrite_your_real_profile_on_the_server() const { return Get("Blocked an upload of an empty network profile, so it can't overwrite your real profile on the server."); }
 
+        // Couldn't sign in to the profile server.
+        inline const char* Couldn_t_sign_in_to_the_profile_server() const { return Get("Couldn't sign in to the profile server."); }
+
+        // If you continue, your match results won't be saved to the server.
+        inline const char* If_you_continue_your_match_results_won_t_be_saved_to_the_server() const { return Get("If you continue, your match results won't be saved to the server."); }
+
+        // Retry
+        inline const char* Retry() const { return Get("Retry"); }
+
+        // Continue without saving
+        inline const char* Continue_without_saving() const { return Get("Continue without saving"); }
+
         // Network profile from before %s will be restored the next time you enter Network mode.
         inline const char* Network_profile_from_before_s_will_be_restored_the_next_time_you_enter_Network_mode() const { return Get("Network profile from before %s will be restored the next time you enter Network mode."); }
 
@@ -9099,9 +9111,6 @@ struct LocalizationKeysAccessor
         // How see-through the inside of the boxes is.
         inline const char* How_see_through_the_inside_of_the_boxes_is() const { return Get("How see-through the inside of the boxes is."); }
 
-        // training and replays
-        inline const char* training_and_replays() const { return Get("training and replays"); }
-
         // %s freezes and unfreezes.
         inline const char* s_freezes_and_unfreezes() const { return Get("%s freezes and unfreezes."); }
 
@@ -10026,6 +10035,258 @@ struct LocalizationKeysAccessor
         // Centre
         inline const char* Centre() const { return Get("Centre"); }
 
+        // "%s" goes back to the game's own picture; the picture you made for it is removed.
+        inline const char* s_goes_back_to_the_game_s_own_picture_the_picture_you_made_for_it_is_removed() const { return Get("\"%s\" goes back to the game's own picture; the picture you made for it is removed."); }
+
+        // "%s" will show the new picture everywhere: the shelf, Now playing, and for the players you share it with.
+        inline const char* s_will_show_the_new_picture_everywhere_the_shelf_Now_playing_and_for_the_players_you_share_it_with() const { return Get("\"%s\" will show the new picture everywhere: the shelf, Now playing, and for the players you share it with."); }
+
+        // %d layer(s)
+        inline const char* d_layer_s() const { return Get("%d layer(s)"); }
+
+        // 100%
+        inline const char* _100() const { return Get("100%"); }
+
+        // A character's colour
+        inline const char* A_character_s_colour() const { return Get("A character's colour"); }
+
+        // A character's emblem, in any colour.
+        inline const char* A_character_s_emblem_in_any_colour() const { return Get("A character's emblem, in any colour."); }
+
+        // A colour mixed into it (white: as it is).
+        inline const char* A_colour_mixed_into_it_white_as_it_is() const { return Get("A colour mixed into it (white: as it is)."); }
+
+        // A picture of yours (a PNG keeps its see-through parts).
+        inline const char* A_picture_of_yours_a_PNG_keeps_its_see_through_parts() const { return Get("A picture of yours (a PNG keeps its see-through parts)."); }
+
+        // Add a layer: what kind?
+        inline const char* Add_a_layer_what_kind() const { return Get("Add a layer: what kind?"); }
+
+        // Add a stop
+        inline const char* Add_a_stop() const { return Get("Add a stop"); }
+
+        // Add layer
+        inline const char* Add_layer() const { return Get("Add layer"); }
+
+        // After
+        inline const char* After() const { return Get("After"); }
+
+        // At %.0f%%
+        inline const char* At_0f() const { return Get("At %.0f%%"); }
+
+        // Change it
+        inline const char* Change_it() const { return Get("Change it"); }
+
+        // Change this CD's picture?
+        inline const char* Change_this_CD_s_picture() const { return Get("Change this CD's picture?"); }
+
+        // Choose another image...
+        inline const char* Choose_another_image() const { return Get("Choose another image..."); }
+
+        // Click to lock it in place.
+        inline const char* Click_to_lock_it_in_place() const { return Get("Click to lock it in place."); }
+
+        // Colours fading into each other, in a line or a circle.
+        inline const char* Colours_fading_into_each_other_in_a_line_or_a_circle() const { return Get("Colours fading into each other, in a line or a circle."); }
+
+        // Ctrl + mouse wheel on the picture zooms too.
+        inline const char* Ctrl_mouse_wheel_on_the_picture_zooms_too() const { return Get("Ctrl + mouse wheel on the picture zooms too."); }
+
+        // Custom
+        inline const char* Custom() const { return Get("Custom"); }
+
+        // Custom image
+        inline const char* Custom_image() const { return Get("Custom image"); }
+
+        // Delete this layer (Ctrl+Z brings it back)
+        inline const char* Delete_this_layer_Ctrl_Z_brings_it_back() const { return Get("Delete this layer (Ctrl+Z brings it back)"); }
+
+        // Empty
+        inline const char* Empty() const { return Get("Empty"); }
+
+        // Export the CD's current image...
+        inline const char* Export_the_CD_s_current_image() const { return Get("Export the CD's current image..."); }
+
+        // Flip across
+        inline const char* Flip_across() const { return Get("Flip across"); }
+
+        // Flip upside down
+        inline const char* Flip_upside_down() const { return Get("Flip upside down"); }
+
+        // Game CD picture
+        inline const char* Game_CD_picture() const { return Get("Game CD picture"); }
+
+        // Gradient
+        inline const char* Gradient() const { return Get("Gradient"); }
+
+        // Height %.0f%%
+        inline const char* Height_0f() const { return Get("Height %.0f%%"); }
+
+        // Hidden. Click to show it.
+        inline const char* Hidden_Click_to_show_it() const { return Get("Hidden. Click to show it."); }
+
+        // How this CD will look:
+        inline const char* How_this_CD_will_look() const { return Get("How this CD will look:"); }
+
+        // Inside the disc
+        inline const char* Inside_the_disc() const { return Get("Inside the disc"); }
+
+        // Its colour (white: the crest's own).
+        inline const char* Its_colour_white_the_crest_s_own() const { return Get("Its colour (white: the crest's own)."); }
+
+        // Its colour (white: the game's).
+        inline const char* Its_colour_white_the_game_s() const { return Get("Its colour (white: the game's)."); }
+
+        // Its own colours
+        inline const char* Its_own_colours() const { return Get("Its own colours"); }
+
+        // Laid out like Rebellion III's CD: the disc in a character's colour, their crest, your picture in front.
+        inline const char* Laid_out_like_Rebellion_III_s_CD_the_disc_in_a_character_s_colour_their_crest_your_picture_in_front() const { return Get("Laid out like Rebellion III's CD: the disc in a character's colour, their crest, your picture in front."); }
+
+        // Layer
+        inline const char* Layer() const { return Get("Layer"); }
+
+        // Layer options
+        inline const char* Layer_options() const { return Get("Layer options"); }
+
+        // Layers
+        inline const char* Layers() const { return Get("Layers"); }
+
+        // Linear
+        inline const char* Linear() const { return Get("Linear"); }
+
+        // Locked: it cannot be moved on the picture. Click to unlock it.
+        inline const char* Locked_it_cannot_be_moved_on_the_picture_Click_to_unlock_it() const { return Get("Locked: it cannot be moved on the picture. Click to unlock it."); }
+
+        // Move it down (under the layer below)
+        inline const char* Move_it_down_under_the_layer_below() const { return Get("Move it down (under the layer below)"); }
+
+        // Move it up (over the layer above)
+        inline const char* Move_it_up_over_the_layer_above() const { return Get("Move it up (over the layer above)"); }
+
+        // No CD matches that.
+        inline const char* No_CD_matches_that() const { return Get("No CD matches that."); }
+
+        // No image.
+        inline const char* No_image() const { return Get("No image."); }
+
+        // No layers yet: only the frame. Add one to start.
+        inline const char* No_layers_yet_only_the_frame_Add_one_to_start() const { return Get("No layers yet: only the frame. Add one to start."); }
+
+        // On the picture: drag inside the box to move it, a corner or side to resize it (Shift keeps its proportions, Alt from its centre), the round handle to turn it (Shift: steps of 15 degrees), Ctrl + the top or bottom side to slant it. Arrow keys nudge it.
+        inline const char* On_the_picture_drag_inside_the_box_to_move_it_a_corner_or_side_to_resize_it_Shift_keeps_its_proportions_Alt_from_its_centre_the_round_handle_to_turn_it_Shift_steps_of_15_degrees_Ctrl_the_top_or_bottom_side_to_slant_it_Arrow_keys_nudge_it() const { return Get("On the picture: drag inside the box to move it, a corner or side to resize it (Shift keeps its proportions, Alt from its centre), the round handle to turn it (Shift: steps of 15 degrees), Ctrl + the top or bottom side to slant it. Arrow keys nudge it."); }
+
+        // One colour over the whole disc.
+        inline const char* One_colour_over_the_whole_disc() const { return Get("One colour over the whole disc."); }
+
+        // Only inside the disc's picture: what reaches outside its half-moon is cut off. Off: up to the disc's rim. Nothing ever shows outside the disc.
+        inline const char* Only_inside_the_disc_s_picture_what_reaches_outside_its_half_moon_is_cut_off_Off_up_to_the_disc_s_rim_Nothing_ever_shows_outside_the_disc() const { return Get("Only inside the disc's picture: what reaches outside its half-moon is cut off. Off: up to the disc's rim. Nothing ever shows outside the disc."); }
+
+        // Place
+        inline const char* Place() const { return Get("Place"); }
+
+        // Radial
+        inline const char* Radial() const { return Get("Radial"); }
+
+        // Redo (Ctrl+Y)
+        inline const char* Redo_Ctrl_Y() const { return Get("Redo (Ctrl+Y)"); }
+
+        // Remove this stop
+        inline const char* Remove_this_stop() const { return Get("Remove this stop"); }
+
+        // Reset its place
+        inline const char* Reset_its_place() const { return Get("Reset its place"); }
+
+        // Reverse
+        inline const char* Reverse() const { return Get("Reverse"); }
+
+        // Saves the picture this CD shows now as a PNG file.
+        inline const char* Saves_the_picture_this_CD_shows_now_as_a_PNG_file() const { return Get("Saves the picture this CD shows now as a PNG file."); }
+
+        // Search the game's CDs (song or character)
+        inline const char* Search_the_game_s_CDs_song_or_character() const { return Get("Search the game's CDs (song or character)"); }
+
+        // Select a layer to change it, or add one.
+        inline const char* Select_a_layer_to_change_it_or_add_one() const { return Get("Select a layer to change it, or add one."); }
+
+        // Shown. Click to hide it.
+        inline const char* Shown_Click_to_hide_it() const { return Get("Shown. Click to hide it."); }
+
+        // Slant %.1f degrees
+        inline const char* Slant_1f_degrees() const { return Get("Slant %.1f degrees"); }
+
+        // Solid colour
+        inline const char* Solid_colour() const { return Get("Solid colour"); }
+
+        // Start from...
+        inline const char* Start_from() const { return Get("Start from..."); }
+
+        // Take this CD's own picture away: it shows the game's again (asks first).
+        inline const char* Take_this_CD_s_own_picture_away_it_shows_the_game_s_again_asks_first() const { return Get("Take this CD's own picture away: it shows the game's again (asks first)."); }
+
+        // The CD's picture could not be saved there.
+        inline const char* The_CD_s_picture_could_not_be_saved_there() const { return Get("The CD's picture could not be saved there."); }
+
+        // The CD's picture was saved as %s.
+        inline const char* The_CD_s_picture_was_saved_as_s() const { return Get("The CD's picture was saved as %s."); }
+
+        // The VS mark of the game's duet CDs.
+        inline const char* The_VS_mark_of_the_game_s_duet_CDs() const { return Get("The VS mark of the game's duet CDs."); }
+
+        // The colour the game gives that character's CDs.
+        inline const char* The_colour_the_game_gives_that_character_s_CDs() const { return Get("The colour the game gives that character's CDs."); }
+
+        // The game's CDs
+        inline const char* The_game_s_CDs() const { return Get("The game's CDs"); }
+
+        // The game's disc with your picture in it.
+        inline const char* The_game_s_disc_with_your_picture_in_it() const { return Get("The game's disc with your picture in it."); }
+
+        // The game's engraved disc, in any colour.
+        inline const char* The_game_s_engraved_disc_in_any_colour() const { return Get("The game's engraved disc, in any colour."); }
+
+        // The picture of any of the game's CDs.
+        inline const char* The_picture_of_any_of_the_game_s_CDs() const { return Get("The picture of any of the game's CDs."); }
+
+        // This CD already shows the game's picture.
+        inline const char* This_CD_already_shows_the_game_s_picture() const { return Get("This CD already shows the game's picture."); }
+
+        // This stop's colour and how see-through it is.
+        inline const char* This_stop_s_colour_and_how_see_through_it_is() const { return Get("This stop's colour and how see-through it is."); }
+
+        // Top of the list = in front. The game's frame is always over every layer.
+        inline const char* Top_of_the_list_in_front_The_game_s_frame_is_always_over_every_layer() const { return Get("Top of the list = in front. The game's frame is always over every layer."); }
+
+        // Turn %.1f degrees
+        inline const char* Turn_1f_degrees() const { return Get("Turn %.1f degrees"); }
+
+        // Undo (Ctrl+Z)
+        inline const char* Undo_Ctrl_Z() const { return Get("Undo (Ctrl+Z)"); }
+
+        // Use the game's picture?
+        inline const char* Use_the_game_s_picture_2() const { return Get("Use the game's picture?"); }
+
+        // Vanilla CD
+        inline const char* Vanilla_CD() const { return Get("Vanilla CD"); }
+
+        // Vanilla CD: it looks like one of the game's CDs. Custom: make your own from layers.
+        inline const char* Vanilla_CD_it_looks_like_one_of_the_game_s_CDs_Custom_make_your_own_from_layers() const { return Get("Vanilla CD: it looks like one of the game's CDs. Custom: make your own from layers."); }
+
+        // Width %.0f%%
+        inline const char* Width_0f() const { return Get("Width %.0f%%"); }
+
+        // Width and height change on their own. Click to keep the proportions.
+        inline const char* Width_and_height_change_on_their_own_Click_to_keep_the_proportions() const { return Get("Width and height change on their own. Click to keep the proportions."); }
+
+        // Width and height change together. Click to change them on their own.
+        inline const char* Width_and_height_change_together_Click_to_change_them_on_their_own() const { return Get("Width and height change together. Click to change them on their own."); }
+
+        // X %.0f px
+        inline const char* X_0f_px() const { return Get("X %.0f px"); }
+
+        // Y %.0f px
+        inline const char* Y_0f_px() const { return Get("Y %.0f px"); }
+
         // Remove this song from the Jukebox?
         inline const char* Remove_this_song_from_the_Jukebox() const { return Get("Remove this song from the Jukebox?"); }
 
@@ -10552,7 +10813,7 @@ struct LocalizationKeysAccessor
         inline const char* blocked_3() const { return Get("blocked"); }
 
         // empty
-        inline const char* empty() const { return Get("empty"); }
+        inline const char* empty_2() const { return Get("empty"); }
 
         // listening along
         inline const char* listening_along() const { return Get("listening along"); }
@@ -11265,17 +11526,11 @@ struct LocalizationKeysAccessor
         // Not in a match
         inline const char* Not_in_a_match() const { return Get("Not in a match"); }
 
-        // Open the Jukebox (%s) to change the song character select will play: double-click one to pick it.
-        inline const char* Open_the_Jukebox_s_to_change_the_song_character_select_will_play_double_click_one_to_pick_it() const { return Get("Open the Jukebox (%s) to change the song character select will play: double-click one to pick it."); }
-
         // Puts the four icons back where they start, next to each player's HUD.
         inline const char* Puts_the_four_icons_back_where_they_start_next_to_each_player_s_HUD() const { return Get("Puts the four icons back where they start, next to each player's HUD."); }
 
         // Puts the icons' size back to the default.
         inline const char* Puts_the_icons_size_back_to_the_default() const { return Get("Puts the icons' size back to the default."); }
-
-        // THIS MATCH'S SONG
-        inline const char* THIS_MATCH_S_SONG() const { return Get("THIS MATCH'S SONG"); }
 
         // There is no other player, so this shows your PC only: whether it keeps the game at a full 60 frames per second. Online it also shows the other side and the connection.
         inline const char* There_is_no_other_player_so_this_shows_your_PC_only_whether_it_keeps_the_game_at_a_full_60_frames_per_second_Online_it_also_shows_the_other_side_and_the_connection() const { return Get("There is no other player, so this shows your PC only: whether it keeps the game at a full 60 frames per second. Online it also shows the other side and the connection."); }
@@ -11286,29 +11541,11 @@ struct LocalizationKeysAccessor
         // You're offline
         inline const char* You_re_offline() const { return Get("You're offline"); }
 
-        // character select will play %s
-        inline const char* character_select_will_play_s_2() const { return Get("character select will play %s"); }
-
         // every number
         inline const char* every_number() const { return Get("every number"); }
 
-        // the other player picks it
-        inline const char* the_other_player_picks_it() const { return Get("the other player picks it"); }
-
         // this match's song
-        inline const char* this_match_s_song_2() const { return Get("this match's song"); }
-
-        // this match's song, the other player's pick
-        inline const char* this_match_s_song_the_other_player_s_pick() const { return Get("this match's song, the other player's pick"); }
-
-        // you pick it
-        inline const char* you_pick_it() const { return Get("you pick it"); }
-
-        // "%s" is your default song: character select starts on it. Click to stop.
-        inline const char* s_is_your_default_song_character_select_starts_on_it_Click_to_stop() const { return Get("\"%s\" is your default song: character select starts on it. Click to stop."); }
-
-        // Make "%s" the default song: character select starts on it, so pressing confirm takes it.
-        inline const char* Make_s_the_default_song_character_select_starts_on_it_so_pressing_confirm_takes_it() const { return Get("Make \"%s\" the default song: character select starts on it, so pressing confirm takes it."); }
+        inline const char* this_match_s_song() const { return Get("this match's song"); }
 
         // %d versions
         inline const char* d_versions() const { return Get("%d versions"); }
@@ -11654,6 +11891,9 @@ struct LocalizationKeysAccessor
 
         // Fires %s.
         inline const char* Fires_s() const { return Get("Fires %s."); }
+
+        // the first frame the dummy can act after teching a throw, on the ground or in the air
+        inline const char* the_first_frame_the_dummy_can_act_after_teching_a_throw_on_the_ground_or_in_the_air() const { return Get("the first frame the dummy can act after teching a throw, on the ground or in the air"); }
 
         // Timing
         inline const char* Timing() const { return Get("Timing"); }
@@ -12327,9 +12567,6 @@ struct LocalizationKeysAccessor
         // BBCF IM Oceanya Laboratories Initial Setup Wizard
         inline const char* BBCF_IM_Oceanya_Laboratories_Initial_Setup_Wizard() const { return Get("BBCF IM Oceanya Laboratories Initial Setup Wizard"); }
 
-        // Close the wizard without saving. The questions are asked one by one the next time the game starts.
-        inline const char* Close_the_wizard_without_saving_The_questions_are_asked_one_by_one_the_next_time_the_game_starts() const { return Get("Close the wizard without saving. The questions are asked one by one the next time the game starts."); }
-
         // Finish and restart
         inline const char* Finish_and_restart() const { return Get("Finish and restart"); }
 
@@ -12425,6 +12662,1677 @@ struct LocalizationKeysAccessor
 
         // The game goes on with the profile the server sent, and it becomes your backup. You will not be asked about this again.
         inline const char* The_game_goes_on_with_the_profile_the_server_sent_and_it_becomes_your_backup_You_will_not_be_asked_about_this_again() const { return Get("The game goes on with the profile the server sent, and it becomes your backup. You will not be asked about this again."); }
+
+        // %d avatars, in the game's order
+        inline const char* d_avatars_in_the_game_s_order() const { return Get("%d avatars, in the game's order"); }
+
+        // %s - click to change accessory %d
+        inline const char* s_click_to_change_accessory_d() const { return Get("%s - click to change accessory %d"); }
+
+        // %s - click to change the character
+        inline const char* s_click_to_change_the_character() const { return Get("%s - click to change the character"); }
+
+        // Accessory %d
+        inline const char* Accessory_d() const { return Get("Accessory %d"); }
+
+        // Avatar %d
+        inline const char* Avatar_d() const { return Get("Avatar %d"); }
+
+        // Click a part to change it
+        inline const char* Click_a_part_to_change_it() const { return Get("Click a part to change it"); }
+
+        // In network mode: this is the avatar you have on now.
+        inline const char* In_network_mode_this_is_the_avatar_you_have_on_now() const { return Get("In network mode: this is the avatar you have on now."); }
+
+        // Loading the game's avatar pictures...
+        inline const char* Loading_the_game_s_avatar_pictures() const { return Get("Loading the game's avatar pictures..."); }
+
+        // No accessory has that in its name.
+        inline const char* No_accessory_has_that_in_its_name() const { return Get("No accessory has that in its name."); }
+
+        // No avatar has that in its name.
+        inline const char* No_avatar_has_that_in_its_name() const { return Get("No avatar has that in its name."); }
+
+        // Not in network mode yet, and 'keep next launch' is off: turn it on to get this avatar when you connect.
+        inline const char* Not_in_network_mode_yet_and_keep_next_launch_is_off_turn_it_on_to_get_this_avatar_when_you_connect() const { return Get("Not in network mode yet, and 'keep next launch' is off: turn it on to get this avatar when you connect."); }
+
+        // Not in network mode yet: you get this avatar when you connect.
+        inline const char* Not_in_network_mode_yet_you_get_this_avatar_when_you_connect() const { return Get("Not in network mode yet: you get this avatar when you connect."); }
+
+        // Search by name...
+        inline const char* Search_by_name() const { return Get("Search by name..."); }
+
+        // The game's avatar pictures could not be read.
+        inline const char* The_game_s_avatar_pictures_could_not_be_read() const { return Get("The game's avatar pictures could not be read."); }
+
+        // Trying it on - click to wear it
+        inline const char* Trying_it_on_click_to_wear_it() const { return Get("Trying it on - click to wear it"); }
+
+        // every accessory, the ones the game's menu hides too
+        inline const char* every_accessory_the_ones_the_game_s_menu_hides_too() const { return Get("every accessory, the ones the game's menu hides too"); }
+
+        // on slot %d
+        inline const char* on_slot_d() const { return Get("on slot %d"); }
+
+        // the four colors every avatar comes in
+        inline const char* the_four_colors_every_avatar_comes_in() const { return Get("the four colors every avatar comes in"); }
+
+        // the little you who walks around the network lobby, as the game draws it
+        inline const char* the_little_you_who_walks_around_the_network_lobby_as_the_game_draws_it() const { return Get("the little you who walks around the network lobby, as the game draws it"); }
+
+        // Click to change accessory %d
+        inline const char* Click_to_change_accessory_d() const { return Get("Click to change accessory %d"); }
+
+        // Click to change the character
+        inline const char* Click_to_change_the_character() const { return Get("Click to change the character"); }
+
+        // Paused by the Improvement Mod
+        inline const char* Paused_by_the_Improvement_Mod() const { return Get("Paused by the Improvement Mod"); }
+
+        // Press %s to unpause
+        inline const char* Press_s_to_unpause() const { return Get("Press %s to unpause"); }
+
+        // Unpause it from the mod menu: Overlays, Freeze & frame step
+        inline const char* Unpause_it_from_the_mod_menu_Overlays_Freeze_frame_step() const { return Get("Unpause it from the mod menu: Overlays, Freeze & frame step"); }
+
+        // %s of %s ranked players reached a higher rank; %s others reached the same one.
+        inline const char* s_of_s_ranked_players_reached_a_higher_rank_s_others_reached_the_same_one() const { return Get("%s of %s ranked players reached a higher rank; %s others reached the same one."); }
+
+        // %s of all %s
+        inline const char* s_of_all_s() const { return Get("%s of all %s"); }
+
+        // %s of their replays
+        inline const char* s_of_their_replays() const { return Get("%s of their replays"); }
+
+        // %s won %s of %s games against %s
+        inline const char* s_won_s_of_s_games_against_s() const { return Get("%s won %s of %s games against %s"); }
+
+        // BEST MATCHUP
+        inline const char* BEST_MATCHUP() const { return Get("BEST MATCHUP"); }
+
+        // Click: copy their Steam ID
+        inline const char* Click_copy_their_Steam_ID() const { return Get("Click: copy their Steam ID"); }
+
+        // Click: every character
+        inline const char* Click_every_character() const { return Get("Click: every character"); }
+
+        // Click: only %s
+        inline const char* Click_only_s() const { return Get("Click: only %s"); }
+
+        // Games
+        inline const char* Games() const { return Get("Games"); }
+
+        // Games as %s
+        inline const char* Games_as_s() const { return Get("Games as %s"); }
+
+        // HIGHEST
+        inline const char* HIGHEST() const { return Get("HIGHEST"); }
+
+        // HIGHEST RANK
+        inline const char* HIGHEST_RANK() const { return Get("HIGHEST RANK"); }
+
+        // HIGHEST RANK ON %s
+        inline const char* HIGHEST_RANK_ON_s() const { return Get("HIGHEST RANK ON %s"); }
+
+        // Highest rank:
+        inline const char* Highest_rank_2() const { return Get("Highest rank:"); }
+
+        // LAST
+        inline const char* LAST_2() const { return Get("LAST"); }
+
+        // LOSS
+        inline const char* LOSS_2() const { return Get("LOSS"); }
+
+        // Last played
+        inline const char* Last_played() const { return Get("Last played"); }
+
+        // Match history
+        inline const char* Match_history() const { return Get("Match history"); }
+
+        // Match history  as %s
+        inline const char* Match_history_as_s() const { return Get("Match history  as %s"); }
+
+        // Matchups  vs each character
+        inline const char* Matchups_vs_each_character() const { return Get("Matchups  vs each character"); }
+
+        // Most played  (%d characters)
+        inline const char* Most_played_d_characters() const { return Get("Most played  (%d characters)"); }
+
+        // Most played against  (%s players)
+        inline const char* Most_played_against_s_players() const { return Get("Most played against  (%s players)"); }
+
+        // Never ranked up %s
+        inline const char* Never_ranked_up_s() const { return Get("Never ranked up %s"); }
+
+        // Newest first. Click a row for the opponent's profile.
+        inline const char* Newest_first_Click_a_row_for_the_opponent_s_profile() const { return Get("Newest first. Click a row for the opponent's profile."); }
+
+        // No games here.
+        inline const char* No_games_here() const { return Get("No games here."); }
+
+        // No match of theirs has a known time of day.
+        inline const char* No_match_of_theirs_has_a_known_time_of_day() const { return Get("No match of theirs has a known time of day."); }
+
+        // No matches.
+        inline const char* No_matches_2() const { return Get("No matches."); }
+
+        // No other player here.
+        inline const char* No_other_player_here() const { return Get("No other player here."); }
+
+        // No ranked level in their replays
+        inline const char* No_ranked_level_in_their_replays() const { return Get("No ranked level in their replays"); }
+
+        // Not enough games yet (%d+ against a character)
+        inline const char* Not_enough_games_yet_d_against_a_character() const { return Get("Not enough games yet (%d+ against a character)"); }
+
+        // Only matchups with %d+ games count.
+        inline const char* Only_matchups_with_d_games_count() const { return Get("Only matchups with %d+ games count."); }
+
+        // Play times
+        inline const char* Play_times() const { return Get("Play times"); }
+
+        // Right-click: replays, Steam
+        inline const char* Right_click_replays_Steam() const { return Get("Right-click: replays, Steam"); }
+
+        // The full player profile (play times, opponents, match history) is not available on this server yet.
+        inline const char* The_full_player_profile_play_times_opponents_match_history_is_not_available_on_this_server_yet() const { return Get("The full player profile (play times, opponents, match history) is not available on this server yet."); }
+
+        // The highest rank they reached on the character
+        inline const char* The_highest_rank_they_reached_on_the_character() const { return Get("The highest rank they reached on the character"); }
+
+        // The time on the recorder's own clock: their time zone is not known.
+        inline const char* The_time_on_the_recorder_s_own_clock_their_time_zone_is_not_known() const { return Get("The time on the recorder's own clock: their time zone is not known."); }
+
+        // Their highest-ranked character. Pick a character above for another.
+        inline const char* Their_highest_ranked_character_Pick_a_character_above_for_another() const { return Get("Their highest-ranked character. Pick a character above for another."); }
+
+        // Their most played character. Pick a character above for another.
+        inline const char* Their_most_played_character_Pick_a_character_above_for_another() const { return Get("Their most played character. Pick a character above for another."); }
+
+        // Their time (%s)
+        inline const char* Their_time_s() const { return Get("Their time (%s)"); }
+
+        // Their win rate against this player
+        inline const char* Their_win_rate_against_this_player() const { return Get("Their win rate against this player"); }
+
+        // Top %s%% of %s ranked players
+        inline const char* Top_s_of_s_ranked_players() const { return Get("Top %s%% of %s ranked players"); }
+
+        // Uploaded by them
+        inline const char* Uploaded_by_them() const { return Get("Uploaded by them"); }
+
+        // VIEW WITH
+        inline const char* VIEW_WITH() const { return Get("VIEW WITH"); }
+
+        // WORST MATCHUP
+        inline const char* WORST_MATCHUP() const { return Get("WORST MATCHUP"); }
+
+        // WR
+        inline const char* WR() const { return Get("WR"); }
+
+        // When their %s matches with a known time were played. Busiest: %s
+        inline const char* When_their_s_matches_with_a_known_time_were_played_Busiest_s() const { return Get("When their %s matches with a known time were played. Busiest: %s"); }
+
+        // Win rate
+        inline const char* Win_rate() const { return Get("Win rate"); }
+
+        // Your time (%s)
+        inline const char* Your_time_s() const { return Get("Your time (%s)"); }
+
+        // Your time.
+        inline const char* Your_time() const { return Get("Your time."); }
+
+        // beat
+        inline const char* beat() const { return Get("beat"); }
+
+        // first reached %s
+        inline const char* first_reached_s() const { return Get("first reached %s"); }
+
+        // in the database
+        inline const char* in_the_database() const { return Get("in the database"); }
+
+        // lost to
+        inline const char* lost_to() const { return Get("lost to"); }
+
+        // vs %s
+        inline const char* vs_s() const { return Get("vs %s"); }
+
+        // Most played  (1 character)
+        inline const char* Most_played_1_character() const { return Get("Most played  (1 character)"); }
+
+        // playlist "%s" plays instead
+        inline const char* playlist_s_plays_instead() const { return Get("playlist \"%s\" plays instead"); }
+
+        // Opens the Jukebox to pick the song character select will play: double-click one to pick it.
+        inline const char* Opens_the_Jukebox_to_pick_the_song_character_select_will_play_double_click_one_to_pick_it() const { return Get("Opens the Jukebox to pick the song character select will play: double-click one to pick it."); }
+
+        // in training or a replay
+        inline const char* in_training_or_a_replay() const { return Get("in training or a replay"); }
+
+        // A PNG keeps its see-through parts.
+        inline const char* A_PNG_keeps_its_see_through_parts() const { return Get("A PNG keeps its see-through parts."); }
+
+        // A game CD
+        inline const char* A_game_CD() const { return Get("A game CD"); }
+
+        // Add a background or a front picture to move it here.
+        inline const char* Add_a_background_or_a_front_picture_to_move_it_here() const { return Get("Add a background or a front picture to move it here."); }
+
+        // An image
+        inline const char* An_image() const { return Get("An image"); }
+
+        // As the Jukebox shows it
+        inline const char* As_the_Jukebox_shows_it() const { return Get("As the Jukebox shows it"); }
+
+        // Background
+        inline const char* Background() const { return Get("Background"); }
+
+        // Character colour
+        inline const char* Character_colour() const { return Get("Character colour"); }
+
+        // Crest
+        inline const char* Crest() const { return Get("Crest"); }
+
+        // Disc
+        inline const char* Disc() const { return Get("Disc"); }
+
+        // Drag the picture to move the background; the mouse wheel zooms it.
+        inline const char* Drag_the_picture_to_move_the_background_the_mouse_wheel_zooms_it() const { return Get("Drag the picture to move the background; the mouse wheel zooms it."); }
+
+        // Drag the picture to move the front picture; the mouse wheel zooms it.
+        inline const char* Drag_the_picture_to_move_the_front_picture_the_mouse_wheel_zooms_it() const { return Get("Drag the picture to move the front picture; the mouse wheel zooms it."); }
+
+        // Front picture
+        inline const char* Front_picture() const { return Get("Front picture"); }
+
+        // Its colour (white keeps the game's grey).
+        inline const char* Its_colour_white_keeps_the_game_s_grey() const { return Get("Its colour (white keeps the game's grey)."); }
+
+        // Its colour and how see-through it is (the game's: half).
+        inline const char* Its_colour_and_how_see_through_it_is_the_game_s_half() const { return Get("Its colour and how see-through it is (the game's: half)."); }
+
+        // Its colour.
+        inline const char* Its_colour() const { return Get("Its colour."); }
+
+        // Laid out like Rebellion III's CD: the disc in a character's colour, their crest, your picture in front, the frame.
+        inline const char* Laid_out_like_Rebellion_III_s_CD_the_disc_in_a_character_s_colour_their_crest_your_picture_in_front_the_frame() const { return Get("Laid out like Rebellion III's CD: the disc in a character's colour, their crest, your picture in front, the frame."); }
+
+        // Like a character CD
+        inline const char* Like_a_character_CD() const { return Get("Like a character CD"); }
+
+        // Make a picture...
+        inline const char* Make_a_picture() const { return Get("Make a picture..."); }
+
+        // Move the background
+        inline const char* Move_the_background() const { return Get("Move the background"); }
+
+        // Move the front picture
+        inline const char* Move_the_front_picture() const { return Get("Move the front picture"); }
+
+        // Now playing
+        inline const char* Now_playing_2() const { return Get("Now playing"); }
+
+        // Opacity %.0f%%
+        inline const char* Opacity_0f() const { return Get("Opacity %.0f%%"); }
+
+        // Pick another of the game's CDs
+        inline const char* Pick_another_of_the_game_s_CDs() const { return Get("Pick another of the game's CDs"); }
+
+        // Pick one of the game's CD pictures
+        inline const char* Pick_one_of_the_game_s_CD_pictures() const { return Get("Pick one of the game's CD pictures"); }
+
+        // Plain disc
+        inline const char* Plain_disc() const { return Get("Plain disc"); }
+
+        // Shelf
+        inline const char* Shelf() const { return Get("Shelf"); }
+
+        // Show it
+        inline const char* Show_it() const { return Get("Show it"); }
+
+        // Small
+        inline const char* Small() const { return Get("Small"); }
+
+        // Start from
+        inline const char* Start_from_2() const { return Get("Start from"); }
+
+        // The colour that fills the disc.
+        inline const char* The_colour_that_fills_the_disc() const { return Get("The colour that fills the disc."); }
+
+        // The disc in the colour of the crest's character, as the game's character CDs have it.
+        inline const char* The_disc_in_the_colour_of_the_crest_s_character_as_the_game_s_character_CDs_have_it() const { return Get("The disc in the colour of the crest's character, as the game's character CDs have it."); }
+
+        // The game's CD pieces
+        inline const char* The_game_s_CD_pieces() const { return Get("The game's CD pieces"); }
+
+        // The game's CD
+        inline const char* The_game_s_CD() const { return Get("The game's CD"); }
+
+        // The game's disc and frame with your picture in it (how CD pictures were made before).
+        inline const char* The_game_s_disc_and_frame_with_your_picture_in_it_how_CD_pictures_were_made_before() const { return Get("The game's disc and frame with your picture in it (how CD pictures were made before)."); }
+
+        // This song's own picture from the game, to change from there.
+        inline const char* This_song_s_own_picture_from_the_game_to_change_from_there() const { return Get("This song's own picture from the game, to change from there."); }
+
+        // Turn %.0f degrees
+        inline const char* Turn_0f_degrees() const { return Get("Turn %.0f degrees"); }
+
+        // VS mark
+        inline const char* VS_mark() const { return Get("VS mark"); }
+
+        // %s vs %s
+        inline const char* s_vs_s() const { return Get("%s vs %s"); }
+
+        // Best and worst count only matchups with %d+ games.
+        inline const char* Best_and_worst_count_only_matchups_with_d_games() const { return Get("Best and worst count only matchups with %d+ games."); }
+
+        // Their time
+        inline const char* Their_time() const { return Get("Their time"); }
+
+        // Your time
+        inline const char* Your_time_2() const { return Get("Your time"); }
+
+        // Share of the day
+        inline const char* Share_of_the_day() const { return Get("Share of the day"); }
+
+        // Their busiest hour
+        inline const char* Their_busiest_hour() const { return Get("Their busiest hour"); }
+
+        // Highest rank
+        inline const char* Highest_rank_3() const { return Get("Highest rank"); }
+
+        // First reached
+        inline const char* First_reached() const { return Get("First reached"); }
+
+        // Games with a LV1 / AUTH player left out.
+        inline const char* Games_with_a_LV1_AUTH_player_left_out() const { return Get("Games with a LV1 / AUTH player left out."); }
+
+        // Against them as %s
+        inline const char* Against_them_as_s() const { return Get("Against them as %s"); }
+
+        // Games together
+        inline const char* Games_together() const { return Get("Games together"); }
+
+        // Last replay together
+        inline const char* Last_replay_together() const { return Get("Last replay together"); }
+
+        // LAST GAME
+        inline const char* LAST_GAME() const { return Get("LAST GAME"); }
+
+        // Their last replay together in the database
+        inline const char* Their_last_replay_together_in_the_database() const { return Get("Their last replay together in the database"); }
+
+        // Won against %s
+        inline const char* Won_against_s() const { return Get("Won against %s"); }
+
+        // Lost to %s
+        inline const char* Lost_to_s() const { return Get("Lost to %s"); }
+
+        // Their rank
+        inline const char* Their_rank() const { return Get("Their rank"); }
+
+        // Own rank
+        inline const char* Own_rank() const { return Get("Own rank"); }
+
+        // Played
+        inline const char* Played() const { return Get("Played"); }
+
+        // Unranked
+        inline const char* Unranked() const { return Get("Unranked"); }
+
+        // %s on %s
+        inline const char* s_on_s() const { return Get("%s on %s"); }
+
+        // Ranked players of %s
+        inline const char* Ranked_players_of_s() const { return Get("Ranked players of %s"); }
+
+        // Ranked players
+        inline const char* Ranked_players_2() const { return Get("Ranked players"); }
+
+        // Reached a higher rank
+        inline const char* Reached_a_higher_rank() const { return Get("Reached a higher rank"); }
+
+        // Reached the same one
+        inline const char* Reached_the_same_one() const { return Get("Reached the same one"); }
+
+        // Standing
+        inline const char* Standing() const { return Get("Standing"); }
+
+        // Highest in the stretch
+        inline const char* Highest_in_the_stretch() const { return Get("Highest in the stretch"); }
+
+        // Sort
+        inline const char* Sort_2() const { return Get("Sort"); }
+
+        // Ping at most
+        inline const char* Ping_at_most() const { return Get("Ping at most"); }
+
+        // ms (no limit)
+        inline const char* ms_no_limit() const { return Get("ms (no limit)"); }
+
+        // ping above your limit
+        inline const char* ping_above_your_limit() const { return Get("ping above your limit"); }
+
+        // Hides rooms whose ping to you is above this many milliseconds. 0 shows every room. Rooms whose ping hasn't been measured yet stay visible until it is; rows are hidden and restored live as the ping changes.
+        inline const char* Hides_rooms_whose_ping_to_you_is_above_this_many_milliseconds_0_shows_every_room_Rooms_whose_ping_hasn_t_been_measured_yet_stay_visible_until_it_is_rows_are_hidden_and_restored_live_as_the_ping_changes() const { return Get("Hides rooms whose ping to you is above this many milliseconds. 0 shows every room. Rooms whose ping hasn't been measured yet stay visible until it is; rows are hidden and restored live as the ping changes."); }
+
+        // Hides players whose ping to you is above this many milliseconds. 0 shows everyone. Players whose ping hasn't been measured yet stay visible until it is; rows are hidden and restored live as the ping changes.
+        inline const char* Hides_players_whose_ping_to_you_is_above_this_many_milliseconds_0_shows_everyone_Players_whose_ping_hasn_t_been_measured_yet_stay_visible_until_it_is_rows_are_hidden_and_restored_live_as_the_ping_changes() const { return Get("Hides players whose ping to you is above this many milliseconds. 0 shows everyone. Players whose ping hasn't been measured yet stay visible until it is; rows are hidden and restored live as the ping changes."); }
+
+        // a playlist
+        inline const char* a_playlist() const { return Get("a playlist"); }
+
+        // replacements
+        inline const char* replacements_2() const { return Get("replacements"); }
+
+        // a folder
+        inline const char* a_folder() const { return Get("a folder"); }
+
+        // a CD
+        inline const char* a_CD() const { return Get("a CD"); }
+
+        // a whole Jukebox
+        inline const char* a_whole_Jukebox() const { return Get("a whole Jukebox"); }
+
+        // Make "%s" play every match
+        inline const char* Make_s_play_every_match() const { return Get("Make \"%s\" play every match"); }
+
+        // It plays every match in the file. Yours now: "%s" (it stops if this is on).
+        inline const char* It_plays_every_match_in_the_file_Yours_now_s_it_stops_if_this_is_on() const { return Get("It plays every match in the file. Yours now: \"%s\" (it stops if this is on)."); }
+
+        // It plays every match in the file. You have none playing every match now.
+        inline const char* It_plays_every_match_in_the_file_You_have_none_playing_every_match_now() const { return Get("It plays every match in the file. You have none playing every match now."); }
+
+        // Use their names, pictures and volumes for CDs you already have
+        inline const char* Use_their_names_pictures_and_volumes_for_CDs_you_already_have() const { return Get("Use their names, pictures and volumes for CDs you already have"); }
+
+        // Off: songs and game songs you already have keep the names, pictures and volumes you gave them (theirs are used only where you have none). Songs new to you always come with theirs.
+        inline const char* Off_songs_and_game_songs_you_already_have_keep_the_names_pictures_and_volumes_you_gave_them_theirs_are_used_only_where_you_have_none_Songs_new_to_you_always_come_with_theirs() const { return Get("Off: songs and game songs you already have keep the names, pictures and volumes you gave them (theirs are used only where you have none). Songs new to you always come with theirs."); }
+
+        // Everything that meets something of yours:
+        inline const char* Everything_that_meets_something_of_yours() const { return Get("Everything that meets something of yours:"); }
+
+        // Where that choice does not fit an item (a replacement cannot be merged), the item keeps its own.
+        inline const char* Where_that_choice_does_not_fit_an_item_a_replacement_cannot_be_merged_the_item_keeps_its_own() const { return Get("Where that choice does not fit an item (a replacement cannot be merged), the item keeps its own."); }
+
+        // you have no such ready-made playlist
+        inline const char* you_have_no_such_ready_made_playlist() const { return Get("you have no such ready-made playlist"); }
+
+        // new to you
+        inline const char* new_to_you() const { return Get("new to you"); }
+
+        // you have it already
+        inline const char* you_have_it_already() const { return Get("you have it already"); }
+
+        // your ready-made "%s", in another order
+        inline const char* your_ready_made_s_in_another_order() const { return Get("your ready-made \"%s\", in another order"); }
+
+        // you have one with this name
+        inline const char* you_have_one_with_this_name() const { return Get("you have one with this name"); }
+
+        // same CDs as your "%s"
+        inline const char* same_CDs_as_your_s() const { return Get("same CDs as your \"%s\""); }
+
+        // yours: %s
+        inline const char* yours_s() const { return Get("yours: %s"); }
+
+        // Folders
+        inline const char* Folders() const { return Get("Folders"); }
+
+        // you have its songs sorted already
+        inline const char* you_have_its_songs_sorted_already() const { return Get("you have its songs sorted already"); }
+
+        // you have a folder with this name
+        inline const char* you_have_a_folder_with_this_name() const { return Get("you have a folder with this name"); }
+
+        // Songs
+        inline const char* Songs() const { return Get("Songs"); }
+
+        // %d of them you have already (the same file, whatever its name): yours is used, nothing is copied. Untick a new song to leave it out (and out of what uses it).
+        inline const char* d_of_them_you_have_already_the_same_file_whatever_its_name_yours_is_used_nothing_is_copied_Untick_a_new_song_to_leave_it_out_and_out_of_what_uses_it() const { return Get("%d of them you have already (the same file, whatever its name): yours is used, nothing is copied. Untick a new song to leave it out (and out of what uses it)."); }
+
+        // Bring this song in
+        inline const char* Bring_this_song_in() const { return Get("Bring this song in"); }
+
+        // you have it: %s
+        inline const char* you_have_it_s() const { return Get("you have it: %s"); }
+
+        // left out
+        inline const char* left_out() const { return Get("left out"); }
+
+        // Nothing would change: you have everything this file holds.
+        inline const char* Nothing_would_change_you_have_everything_this_file_holds() const { return Get("Nothing would change: you have everything this file holds."); }
+
+        // Your Jukebox after the import. Marked: what the import adds or changes; the rest is yours as it is now.
+        inline const char* Your_Jukebox_after_the_import_Marked_what_the_import_adds_or_changes_the_rest_is_yours_as_it_is_now() const { return Get("Your Jukebox after the import. Marked: what the import adds or changes; the rest is yours as it is now."); }
+
+        // %d now, %d after
+        inline const char* d_now_d_after() const { return Get("%d now, %d after"); }
+
+        // %d new
+        inline const char* d_new() const { return Get("%d new"); }
+
+        // %d you have already (reused, not copied)
+        inline const char* d_you_have_already_reused_not_copied() const { return Get("%d you have already (reused, not copied)"); }
+
+        // %d playlists, replacements and folders of yours cleared
+        inline const char* d_playlists_replacements_and_folders_of_yours_cleared() const { return Get("%d playlists, replacements and folders of yours cleared"); }
+
+        // This file could not be read.
+        inline const char* This_file_could_not_be_read() const { return Get("This file could not be read."); }
+
+        // Done: nothing changed, you had everything already.
+        inline const char* Done_nothing_changed_you_had_everything_already() const { return Get("Done: nothing changed, you had everything already."); }
+
+        // Imported.
+        inline const char* Imported_2() const { return Get("Imported."); }
+
+        // Imported, with problems (below).
+        inline const char* Imported_with_problems_below() const { return Get("Imported, with problems (below)."); }
+
+        // Songs: %d added, %d you had already (reused), %d left out
+        inline const char* Songs_d_added_d_you_had_already_reused_d_left_out() const { return Get("Songs: %d added, %d you had already (reused), %d left out"); }
+
+        // Playlists, replacements and folders: %d added, %d replaced, %d merged, %d kept both, %d skipped, %d unchanged
+        inline const char* Playlists_replacements_and_folders_d_added_d_replaced_d_merged_d_kept_both_d_skipped_d_unchanged() const { return Get("Playlists, replacements and folders: %d added, %d replaced, %d merged, %d kept both, %d skipped, %d unchanged"); }
+
+        // Names, pictures and volumes: %d changed
+        inline const char* Names_pictures_and_volumes_d_changed() const { return Get("Names, pictures and volumes: %d changed"); }
+
+        // New songs are converted for the game now; each one can play once it is done. You can close this.
+        inline const char* New_songs_are_converted_for_the_game_now_each_one_can_play_once_it_is_done_You_can_close_this() const { return Get("New songs are converted for the game now; each one can play once it is done. You can close this."); }
+
+        // Undo this import
+        inline const char* Undo_this_import() const { return Get("Undo this import"); }
+
+        // Puts your Jukebox back as it was before this import (it was saved first) and deletes the songs this import brought in.
+        inline const char* Puts_your_Jukebox_back_as_it_was_before_this_import_it_was_saved_first_and_deletes_the_songs_this_import_brought_in() const { return Get("Puts your Jukebox back as it was before this import (it was saved first) and deletes the songs this import brought in."); }
+
+        // Restore a backup of your Jukebox
+        inline const char* Restore_a_backup_of_your_Jukebox() const { return Get("Restore a backup of your Jukebox"); }
+
+        // Your Jukebox is saved before every import (the newest 10 of those are kept), and whenever you make a backup by hand (those stay until you delete them). Restoring one puts its playlists, replacements, folders, names and pictures back; what you have now is saved first, so a restore can be undone too.
+        inline const char* Your_Jukebox_is_saved_before_every_import_the_newest_10_of_those_are_kept_and_whenever_you_make_a_backup_by_hand_those_stay_until_you_delete_them_Restoring_one_puts_its_playlists_replacements_folders_names_and_pictures_back_what_you_have_now_is_saved_first_so_a_restore_can_be_undone_too() const { return Get("Your Jukebox is saved before every import (the newest 10 of those are kept), and whenever you make a backup by hand (those stay until you delete them). Restoring one puts its playlists, replacements, folders, names and pictures back; what you have now is saved first, so a restore can be undone too."); }
+
+        // No backups yet: one is made before every import, or make one yourself with "Make a backup now".
+        inline const char* No_backups_yet_one_is_made_before_every_import_or_make_one_yourself_with_Make_a_backup_now() const { return Get("No backups yet: one is made before every import, or make one yourself with \"Make a backup now\"."); }
+
+        // Put your Jukebox back as it was on %s?
+        inline const char* Put_your_Jukebox_back_as_it_was_on_s() const { return Get("Put your Jukebox back as it was on %s?"); }
+
+        // Also delete the %d song(s) the import after it brought in
+        inline const char* Also_delete_the_d_song_s_the_import_after_it_brought_in() const { return Get("Also delete the %d song(s) the import after it brought in"); }
+
+        // Restore it
+        inline const char* Restore_it() const { return Get("Restore it"); }
+
+        // Import "%s"
+        inline const char* Import_s() const { return Get("Import \"%s\""); }
+
+        // Reading the file: what is in it, and which songs you have already...
+        inline const char* Reading_the_file_what_is_in_it_and_which_songs_you_have_already() const { return Get("Reading the file: what is in it, and which songs you have already..."); }
+
+        // Bringing the new songs and pictures in...
+        inline const char* Bringing_the_new_songs_and_pictures_in() const { return Get("Bringing the new songs and pictures in..."); }
+
+        // Song %d of %d
+        inline const char* Song_d_of_d() const { return Get("Song %d of %d"); }
+
+        // File %d of %d
+        inline const char* File_d_of_d() const { return Get("File %d of %d"); }
+
+        // Songs you have already are not copied again. Your Jukebox was saved first: if anything goes wrong, Import > Restore a backup.
+        inline const char* Songs_you_have_already_are_not_copied_again_Your_Jukebox_was_saved_first_if_anything_goes_wrong_Import_Restore_a_backup() const { return Get("Songs you have already are not copied again. Your Jukebox was saved first: if anything goes wrong, Import > Restore a backup."); }
+
+        // %d songs (%d you have already)
+        inline const char* d_songs_d_you_have_already() const { return Get("%d songs (%d you have already)"); }
+
+        // %d playlists
+        inline const char* d_playlists() const { return Get("%d playlists"); }
+
+        // %d replacements
+        inline const char* d_replacements() const { return Get("%d replacements"); }
+
+        // %d folders
+        inline const char* d_folders() const { return Get("%d folders"); }
+
+        // %d pictures
+        inline const char* d_pictures() const { return Get("%d pictures"); }
+
+        // In it:
+        inline const char* In_it() const { return Get("In it:"); }
+
+        // Replace mine: your playlists, replacements and folders are cleared, then the file's are put in.
+        inline const char* Replace_mine_your_playlists_replacements_and_folders_are_cleared_then_the_file_s_are_put_in() const { return Get("Replace mine: your playlists, replacements and folders are cleared, then the file's are put in."); }
+
+        // Your songs stay on the shelf, and the ready-made playlists stay. Your Jukebox is saved first: "Undo this import" at the end, or Import > Restore a backup, puts it back.
+        inline const char* Your_songs_stay_on_the_shelf_and_the_ready_made_playlists_stay_Your_Jukebox_is_saved_first_Undo_this_import_at_the_end_or_Import_Restore_a_backup_puts_it_back() const { return Get("Your songs stay on the shelf, and the ready-made playlists stay. Your Jukebox is saved first: \"Undo this import\" at the end, or Import > Restore a backup, puts it back."); }
+
+        // Add to mine: what the file holds joins yours; for each thing that meets one of yours, pick what happens. Songs you have already are reused, never copied twice.
+        inline const char* Add_to_mine_what_the_file_holds_joins_yours_for_each_thing_that_meets_one_of_yours_pick_what_happens_Songs_you_have_already_are_reused_never_copied_twice() const { return Get("Add to mine: what the file holds joins yours; for each thing that meets one of yours, pick what happens. Songs you have already are reused, never copied twice."); }
+
+        // Nothing would change.
+        inline const char* Nothing_would_change() const { return Get("Nothing would change."); }
+
+        // %d new song(s) to copy; your Jukebox is saved first.
+        inline const char* d_new_song_s_to_copy_your_Jukebox_is_saved_first() const { return Get("%d new song(s) to copy; your Jukebox is saved first."); }
+
+        // Replace mine and import
+        inline const char* Replace_mine_and_import() const { return Get("Replace mine and import"); }
+
+        // Add to mine
+        inline const char* Add_to_mine() const { return Get("Add to mine"); }
+
+        // Replace mine
+        inline const char* Replace_mine() const { return Get("Replace mine"); }
+
+        // Choices
+        inline const char* Choices() const { return Get("Choices"); }
+
+        // Rename this playlist
+        inline const char* Rename_this_playlist() const { return Get("Rename this playlist"); }
+
+        // Plays every match
+        inline const char* Plays_every_match() const { return Get("Plays every match"); }
+
+        // Play every match
+        inline const char* Play_every_match() const { return Get("Play every match"); }
+
+        // This playlist plays in every match, moving on to the next CD when a song ends. Click to stop: the game picks the song again (a game song with a playlist or replacement of its own still plays that).
+        inline const char* This_playlist_plays_in_every_match_moving_on_to_the_next_CD_when_a_song_ends_Click_to_stop_the_game_picks_the_song_again_a_game_song_with_a_playlist_or_replacement_of_its_own_still_plays_that() const { return Get("This playlist plays in every match, moving on to the next CD when a song ends. Click to stop: the game picks the song again (a game song with a playlist or replacement of its own still plays that)."); }
+
+        // Make this the playlist that plays in every match, moving on to the next CD when a song ends. "%s" plays every match now; it stops.
+        inline const char* Make_this_the_playlist_that_plays_in_every_match_moving_on_to_the_next_CD_when_a_song_ends_s_plays_every_match_now_it_stops() const { return Get("Make this the playlist that plays in every match, moving on to the next CD when a song ends. \"%s\" plays every match now; it stops."); }
+
+        // Make this the playlist that plays in every match, moving on to the next CD when a song ends. You can also right-click any playlist.
+        inline const char* Make_this_the_playlist_that_plays_in_every_match_moving_on_to_the_next_CD_when_a_song_ends_You_can_also_right_click_any_playlist() const { return Get("Make this the playlist that plays in every match, moving on to the next CD when a song ends. You can also right-click any playlist."); }
+
+        // Every match: this playlist plays in every match, its next CD when a song ends.
+        inline const char* Every_match_this_playlist_plays_in_every_match_its_next_CD_when_a_song_ends() const { return Get("Every match: this playlist plays in every match, its next CD when a song ends."); }
+
+        // Click to select (Ctrl: add, Shift: a run). Drag to move them, or onto another playlist to copy them there. Double-click to play it.
+        inline const char* Click_to_select_Ctrl_add_Shift_a_run_Drag_to_move_them_or_onto_another_playlist_to_copy_them_there_Double_click_to_play_it() const { return Get("Click to select (Ctrl: add, Shift: a run). Drag to move them, or onto another playlist to copy them there. Double-click to play it."); }
+
+        // Take the %d selected CDs out of the playlist.
+        inline const char* Take_the_d_selected_CDs_out_of_the_playlist() const { return Get("Take the %d selected CDs out of the playlist."); }
+
+        // It plays in every match now. Click to stop: the game picks the song again.
+        inline const char* It_plays_in_every_match_now_Click_to_stop_the_game_picks_the_song_again() const { return Get("It plays in every match now. Click to stop: the game picks the song again."); }
+
+        // Make it the playlist that plays in every match, moving on to the next CD when a song ends (only one playlist does).
+        inline const char* Make_it_the_playlist_that_plays_in_every_match_moving_on_to_the_next_CD_when_a_song_ends_only_one_playlist_does() const { return Get("Make it the playlist that plays in every match, moving on to the next CD when a song ends (only one playlist does)."); }
+
+        // Play it now
+        inline const char* Play_it_now_2() const { return Get("Play it now"); }
+
+        // Copied as "%s".
+        inline const char* Copied_as_s() const { return Get("Copied as \"%s\"."); }
+
+        // A copy of it right below, with the same CDs, order and ending (not what it plays in place of: a game song has one playlist).
+        inline const char* A_copy_of_it_right_below_with_the_same_CDs_order_and_ending_not_what_it_plays_in_place_of_a_game_song_has_one_playlist() const { return Get("A copy of it right below, with the same CDs, order and ending (not what it plays in place of: a game song has one playlist)."); }
+
+        // A ready-made playlist cannot be renamed or deleted; duplicate it to have one of your own.
+        inline const char* A_ready_made_playlist_cannot_be_renamed_or_deleted_duplicate_it_to_have_one_of_your_own() const { return Get("A ready-made playlist cannot be renamed or deleted; duplicate it to have one of your own."); }
+
+        // Rename playlist
+        inline const char* Rename_playlist() const { return Get("Rename playlist"); }
+
+        // A playlist needs a name.
+        inline const char* A_playlist_needs_a_name() const { return Get("A playlist needs a name."); }
+
+        // Delete this playlist?
+        inline const char* Delete_this_playlist() const { return Get("Delete this playlist?"); }
+
+        // Delete "%s"? Its CDs stay on the shelf.
+        inline const char* Delete_s_Its_CDs_stay_on_the_shelf() const { return Get("Delete \"%s\"? Its CDs stay on the shelf."); }
+
+        // It plays every match: after it, the game picks the song again.
+        inline const char* It_plays_every_match_after_it_the_game_picks_the_song_again() const { return Get("It plays every match: after it, the game picks the song again."); }
+
+        // Only matters while a playlist plays every match (right-click a playlist: Play every match). What a match starts with:
+        inline const char* Only_matters_while_a_playlist_plays_every_match_right_click_a_playlist_Play_every_match_What_a_match_starts_with() const { return Get("Only matters while a playlist plays every match (right-click a playlist: Play every match). What a match starts with:"); }
+
+        // the song picked: the song chosen at character select (say Rebellion II); the every-match playlist takes over when it ends.
+        inline const char* the_song_picked_the_song_chosen_at_character_select_say_Rebellion_II_the_every_match_playlist_takes_over_when_it_ends() const { return Get("the song picked: the song chosen at character select (say Rebellion II); the every-match playlist takes over when it ends."); }
+
+        // the next CD: straight to the next CD of the every-match playlist (match 1 plays CD 1, match 2 plays CD 2...).
+        inline const char* the_next_CD_straight_to_the_next_CD_of_the_every_match_playlist_match_1_plays_CD_1_match_2_plays_CD_2() const { return Get("the next CD: straight to the next CD of the every-match playlist (match 1 plays CD 1, match 2 plays CD 2...)."); }
+
+        // Open a Jukebox file (a playlist, replacements or a whole Jukebox, yours or someone else's): you see what is in it and choose what to bring in, added to yours or in place of yours, before anything changes. Songs you have already are never copied twice. Old (8.x) playlist and replacement files open the same way. Or make a backup, or put one back (one is made before every import).
+        inline const char* Open_a_Jukebox_file_a_playlist_replacements_or_a_whole_Jukebox_yours_or_someone_else_s_you_see_what_is_in_it_and_choose_what_to_bring_in_added_to_yours_or_in_place_of_yours_before_anything_changes_Songs_you_have_already_are_never_copied_twice_Old_8_x_playlist_and_replacement_files_open_the_same_way_Or_make_a_backup_or_put_one_back_one_is_made_before_every_import() const { return Get("Open a Jukebox file (a playlist, replacements or a whole Jukebox, yours or someone else's): you see what is in it and choose what to bring in, added to yours or in place of yours, before anything changes. Songs you have already are never copied twice. Old (8.x) playlist and replacement files open the same way. Or make a backup, or put one back (one is made before every import)."); }
+
+        // Open a Jukebox file...
+        inline const char* Open_a_Jukebox_file() const { return Get("Open a Jukebox file..."); }
+
+        // Restore a backup...
+        inline const char* Restore_a_backup() const { return Get("Restore a backup..."); }
+
+        // Add
+        inline const char* Add() const { return Get("Add"); }
+
+        // Skip
+        inline const char* Skip() const { return Get("Skip"); }
+
+        // Keep both
+        inline const char* Keep_both() const { return Get("Keep both"); }
+
+        // Merge
+        inline const char* Merge() const { return Get("Merge"); }
+
+        // Bring it in.
+        inline const char* Bring_it_in() const { return Get("Bring it in."); }
+
+        // Leave it out; yours stays as it is.
+        inline const char* Leave_it_out_yours_stays_as_it_is() const { return Get("Leave it out; yours stays as it is."); }
+
+        // Theirs takes the place of yours.
+        inline const char* Theirs_takes_the_place_of_yours() const { return Get("Theirs takes the place of yours."); }
+
+        // Bring it in next to yours, with a number after its name.
+        inline const char* Bring_it_in_next_to_yours_with_a_number_after_its_name() const { return Get("Bring it in next to yours, with a number after its name."); }
+
+        // Add what it has that yours does not to yours.
+        inline const char* Add_what_it_has_that_yours_does_not_to_yours() const { return Get("Add what it has that yours does not to yours."); }
+
+        // Replaced
+        inline const char* Replaced() const { return Get("Replaced"); }
+
+        // Merged
+        inline const char* Merged() const { return Get("Merged"); }
+
+        // Kept both
+        inline const char* Kept_both() const { return Get("Kept both"); }
+
+        // Changed
+        inline const char* Changed() const { return Get("Changed"); }
+
+        // Skipped
+        inline const char* Skipped() const { return Get("Skipped"); }
+
+        // Unchanged
+        inline const char* Unchanged() const { return Get("Unchanged"); }
+
+        // Failed
+        inline const char* Failed_3() const { return Get("Failed"); }
+
+        // Replacement
+        inline const char* Replacement() const { return Get("Replacement"); }
+
+        // Folder
+        inline const char* Folder_2() const { return Get("Folder"); }
+
+        // not in the file
+        inline const char* not_in_the_file() const { return Get("not in the file"); }
+
+        // not a kind of song the mod plays
+        inline const char* not_a_kind_of_song_the_mod_plays() const { return Get("not a kind of song the mod plays"); }
+
+        // too large (over 400 MB)
+        inline const char* too_large_over_400_MB() const { return Get("too large (over 400 MB)"); }
+
+        // Page by HaiKamDesu  -  Hosted by libreoffice
+        inline const char* Page_by_HaiKamDesu_Hosted_by_libreoffice() const { return Get("Page by HaiKamDesu  -  Hosted by libreoffice"); }
+
+        // Track
+        inline const char* Track() const { return Get("Track"); }
+
+        // Colour %d
+        inline const char* Colour_d() const { return Get("Colour %d"); }
+
+        // Biggest rivalries
+        inline const char* Biggest_rivalries() const { return Get("Biggest rivalries"); }
+
+        // The two players who met each other most often. Click a pair for their replays together.
+        inline const char* The_two_players_who_met_each_other_most_often_Click_a_pair_for_their_replays_together() const { return Get("The two players who met each other most often. Click a pair for their replays together."); }
+
+        // RECORD
+        inline const char* RECORD_2() const { return Get("RECORD"); }
+
+        // Wins of each, left - right
+        inline const char* Wins_of_each_left_right() const { return Get("Wins of each, left - right"); }
+
+        // GAMES
+        inline const char* GAMES_2() const { return Get("GAMES"); }
+
+        // No two players have met that often yet.
+        inline const char* No_two_players_have_met_that_often_yet() const { return Get("No two players have met that often yet."); }
+
+        // wins
+        inline const char* wins_2() const { return Get("wins"); }
+
+        // Draws
+        inline const char* Draws() const { return Get("Draws"); }
+
+        // Last game
+        inline const char* Last_game_2() const { return Get("Last game"); }
+
+        // %s games against each other
+        inline const char* s_games_against_each_other() const { return Get("%s games against each other"); }
+
+        // Click: their profile
+        inline const char* Click_their_profile() const { return Get("Click: their profile"); }
+
+        // Click: their replays together
+        inline const char* Click_their_replays_together() const { return Get("Click: their replays together"); }
+
+        // Show more
+        inline const char* Show_more() const { return Get("Show more"); }
+
+        // How they play
+        inline const char* How_they_play() const { return Get("How they play"); }
+
+        // From the settings each replay file keeps.
+        inline const char* From_the_settings_each_replay_file_keeps() const { return Get("From the settings each replay file keeps."); }
+
+        // online
+        inline const char* online_2() const { return Get("online"); }
+
+        // on one PC
+        inline const char* on_one_PC() const { return Get("on one PC"); }
+
+        // %s online matches\n%s local versus matches (two players on one PC)
+        inline const char* s_online_matches_s_local_versus_matches_two_players_on_one_PC() const { return Get("%s online matches\n%s local versus matches (two players on one PC)"); }
+
+        // Stylish controls
+        inline const char* Stylish_controls() const { return Get("Stylish controls"); }
+
+        // of the players in a match
+        inline const char* of_the_players_in_a_match() const { return Get("of the players in a match"); }
+
+        // MOST STYLISH CHARACTERS
+        inline const char* MOST_STYLISH_CHARACTERS() const { return Get("MOST STYLISH CHARACTERS"); }
+
+        // %s: %s of %s played with Stylish controls
+        inline const char* s_s_of_s_played_with_Stylish_controls() const { return Get("%s: %s of %s played with Stylish controls"); }
+
+        // No stage read from the replays yet.
+        inline const char* No_stage_read_from_the_replays_yet() const { return Get("No stage read from the replays yet."); }
+
+        // No music read from the replays yet.
+        inline const char* No_music_read_from_the_replays_yet() const { return Get("No music read from the replays yet."); }
+
+        // %s matches (%s)
+        inline const char* s_matches_s() const { return Get("%s matches (%s)"); }
+
+        // Favourite colours
+        inline const char* Favourite_colours() const { return Get("Favourite colours"); }
+
+        // The colour each character is picked in most. Hover for the runners-up.
+        inline const char* The_colour_each_character_is_picked_in_most_Hover_for_the_runners_up() const { return Get("The colour each character is picked in most. Hover for the runners-up."); }
+
+        // Most picked colours
+        inline const char* Most_picked_colours() const { return Get("Most picked colours"); }
+
+        // Ignore Colour 1
+        inline const char* Ignore_Colour_1() const { return Get("Ignore Colour 1"); }
+
+        // Colour 1 is every character's default colour, so it tops nearly every character. Leaving it out shows which of the other colours people actually pick; the percentages count only those.
+        inline const char* Colour_1_is_every_character_s_default_colour_so_it_tops_nearly_every_character_Leaving_it_out_shows_which_of_the_other_colours_people_actually_pick_the_percentages_count_only_those() const { return Get("Colour 1 is every character's default colour, so it tops nearly every character. Leaving it out shows which of the other colours people actually pick; the percentages count only those."); }
+
+        // Click: their replays
+        inline const char* Click_their_replays() const { return Get("Click: their replays"); }
+
+        // Most played stages
+        inline const char* Most_played_stages() const { return Get("Most played stages"); }
+
+        // Where the matches were fought.
+        inline const char* Where_the_matches_were_fought() const { return Get("Where the matches were fought."); }
+
+        // Most heard music
+        inline const char* Most_heard_music() const { return Get("Most heard music"); }
+
+        // The battle theme each match played to.
+        inline const char* The_battle_theme_each_match_played_to() const { return Get("The battle theme each match played to."); }
+
+        // Favourite stage
+        inline const char* Favourite_stage() const { return Get("Favourite stage"); }
+
+        // %s of their matches
+        inline const char* s_of_their_matches() const { return Get("%s of their matches"); }
+
+        // not known yet
+        inline const char* not_known_yet() const { return Get("not known yet"); }
+
+        // Favourite music
+        inline const char* Favourite_music() const { return Get("Favourite music"); }
+
+        // Signature colour
+        inline const char* Signature_colour() const { return Get("Signature colour"); }
+
+        // on %s, %s of the time
+        inline const char* on_s_s_of_the_time() const { return Get("on %s, %s of the time"); }
+
+        // %s's colours they pick most
+        inline const char* s_s_colours_they_pick_most() const { return Get("%s's colours they pick most"); }
+
+        // %s with Stylish controls
+        inline const char* s_with_Stylish_controls() const { return Get("%s with Stylish controls"); }
+
+        // %s on one PC
+        inline const char* s_on_one_PC() const { return Get("%s on one PC"); }
+
+        // This CD's volume, wherever it plays: as itself, in place of other songs, in playlists. Drag up or down; double-click for 0 dB (the original). While it plays you hear the change at once; Apply keeps it.
+        inline const char* This_CD_s_volume_wherever_it_plays_as_itself_in_place_of_other_songs_in_playlists_Drag_up_or_down_double_click_for_0_dB_the_original_While_it_plays_you_hear_the_change_at_once_Apply_keeps_it() const { return Get("This CD's volume, wherever it plays: as itself, in place of other songs, in playlists. Drag up or down; double-click for 0 dB (the original). While it plays you hear the change at once; Apply keeps it."); }
+
+        // as loud as the original
+        inline const char* as_loud_as_the_original() const { return Get("as loud as the original"); }
+
+        // louder than the original
+        inline const char* louder_than_the_original() const { return Get("louder than the original"); }
+
+        // quieter than the original
+        inline const char* quieter_than_the_original() const { return Get("quieter than the original"); }
+
+        // Volume: %s
+        inline const char* Volume_s() const { return Get("Volume: %s"); }
+
+        // Keeps %s for this CD everywhere it plays (from %s). The song is made again at it in the background; you keep hearing the new volume meanwhile.
+        inline const char* Keeps_s_for_this_CD_everywhere_it_plays_from_s_The_song_is_made_again_at_it_in_the_background_you_keep_hearing_the_new_volume_meanwhile() const { return Get("Keeps %s for this CD everywhere it plays (from %s). The song is made again at it in the background; you keep hearing the new volume meanwhile."); }
+
+        // Could not make it at this volume: %s
+        inline const char* Could_not_make_it_at_this_volume_s() const { return Get("Could not make it at this volume: %s"); }
+
+        // You are hearing it now. Apply keeps it.
+        inline const char* You_are_hearing_it_now_Apply_keeps_it() const { return Get("You are hearing it now. Apply keeps it."); }
+
+        // Press play below to hear it before you apply it.
+        inline const char* Press_play_below_to_hear_it_before_you_apply_it() const { return Get("Press play below to hear it before you apply it."); }
+
+        // Making it at this volume... it plays as before until then.
+        inline const char* Making_it_at_this_volume_it_plays_as_before_until_then() const { return Get("Making it at this volume... it plays as before until then."); }
+
+        // %s of it goes into the song's file; the other %s is played by turning the game's music up while it plays.
+        inline const char* s_of_it_goes_into_the_song_s_file_the_other_s_is_played_by_turning_the_game_s_music_up_while_it_plays() const { return Get("%s of it goes into the song's file; the other %s is played by turning the game's music up while it plays."); }
+
+        // The original volume again, everywhere this CD plays.
+        inline const char* The_original_volume_again_everywhere_this_CD_plays() const { return Get("The original volume again, everywhere this CD plays."); }
+
+        // volume %s
+        inline const char* volume_s_2() const { return Get("volume %s"); }
+
+        // Search a player
+        inline const char* Search_a_player() const { return Get("Search a player"); }
+
+        // %s of %s pairs
+        inline const char* s_of_s_pairs() const { return Get("%s of %s pairs"); }
+
+        // %s pairs with %s+ games
+        inline const char* s_pairs_with_s_games() const { return Get("%s pairs with %s+ games"); }
+
+        // No rivalry with a player of that name.
+        inline const char* No_rivalry_with_a_player_of_that_name() const { return Get("No rivalry with a player of that name."); }
+
+        // Their place among the biggest rivalries
+        inline const char* Their_place_among_the_biggest_rivalries() const { return Get("Their place among the biggest rivalries"); }
+
+        // Wins of each, left - right. Sorted by the left player's share of the wins
+        inline const char* Wins_of_each_left_right_Sorted_by_the_left_player_s_share_of_the_wins() const { return Get("Wins of each, left - right. Sorted by the left player's share of the wins"); }
+
+        // STYLISH BY CHARACTER
+        inline const char* STYLISH_BY_CHARACTER() const { return Get("STYLISH BY CHARACTER"); }
+
+        // Search a character
+        inline const char* Search_a_character() const { return Get("Search a character"); }
+
+        // STYLISH
+        inline const char* STYLISH() const { return Get("STYLISH"); }
+
+        // Share of their players who used Stylish controls
+        inline const char* Share_of_their_players_who_used_Stylish_controls() const { return Get("Share of their players who used Stylish controls"); }
+
+        // PLAYED
+        inline const char* PLAYED_2() const { return Get("PLAYED"); }
+
+        // Times the character was played (each side of a match counts)
+        inline const char* Times_the_character_was_played_each_side_of_a_match_counts() const { return Get("Times the character was played (each side of a match counts)"); }
+
+        // No character by that name.
+        inline const char* No_character_by_that_name() const { return Get("No character by that name."); }
+
+        // Any
+        inline const char* Any() const { return Get("Any"); }
+
+        // Click: another character
+        inline const char* Click_another_character() const { return Get("Click: another character"); }
+
+        // Click: pick one
+        inline const char* Click_pick_one() const { return Get("Click: pick one"); }
+
+        // Click: remove this filter
+        inline const char* Click_remove_this_filter() const { return Get("Click: remove this filter"); }
+
+        // No timer
+        inline const char* No_timer() const { return Get("No timer"); }
+
+        // 99 s (usual)
+        inline const char* _99_s_usual() const { return Get("99 s (usual)"); }
+
+        // First to 2 (usual)
+        inline const char* First_to_2_usual() const { return Get("First to 2 (usual)"); }
+
+        // First to %d
+        inline const char* First_to_d() const { return Get("First to %d"); }
+
+        // from %s
+        inline const char* from_s_2() const { return Get("from %s"); }
+
+        // until %s
+        inline const char* until_s() const { return Get("until %s"); }
+
+        // Winner: %s
+        inline const char* Winner_s() const { return Get("Winner: %s"); }
+
+        // Played %s
+        inline const char* Played_s() const { return Get("Played %s"); }
+
+        // Uploaded %s
+        inline const char* Uploaded_s() const { return Get("Uploaded %s"); }
+
+        // Stage: %s
+        inline const char* Stage_s() const { return Get("Stage: %s"); }
+
+        // On one PC
+        inline const char* On_one_PC_2() const { return Get("On one PC"); }
+
+        // Timer: %s
+        inline const char* Timer_s() const { return Get("Timer: %s"); }
+
+        // Technical controls
+        inline const char* Technical_controls() const { return Get("Technical controls"); }
+
+        // Uploaded by %s
+        inline const char* Uploaded_by_s() const { return Get("Uploaded by %s"); }
+
+        // More filters
+        inline const char* More_filters() const { return Get("More filters"); }
+
+        // Newest matches
+        inline const char* Newest_matches() const { return Get("Newest matches"); }
+
+        // Oldest matches
+        inline const char* Oldest_matches() const { return Get("Oldest matches"); }
+
+        // Newest uploads
+        inline const char* Newest_uploads() const { return Get("Newest uploads"); }
+
+        // Winner, ranks, dates, stage, online or local, rules, controls, uploader
+        inline const char* Winner_ranks_dates_stage_online_or_local_rules_controls_uploader() const { return Get("Winner, ranks, dates, stage, online or local, rules, controls, uploader"); }
+
+        // The order of the list
+        inline const char* The_order_of_the_list() const { return Get("The order of the list"); }
+
+        // Clear all
+        inline const char* Clear_all_2() const { return Get("Clear all"); }
+
+        // The online database's replays only.
+        inline const char* The_online_database_s_replays_only() const { return Get("The online database's replays only."); }
+
+        // This replay database cannot filter by this yet.
+        inline const char* This_replay_database_cannot_filter_by_this_yet() const { return Get("This replay database cannot filter by this yet."); }
+
+        // Winner
+        inline const char* Winner_2() const { return Get("Winner"); }
+
+        // Online or on one PC
+        inline const char* Online_or_on_one_PC() const { return Get("Online or on one PC"); }
+
+        // On one PC (local versus)
+        inline const char* On_one_PC_local_versus() const { return Get("On one PC (local versus)"); }
+
+        // Played between
+        inline const char* Played_between_2() const { return Get("Played between"); }
+
+        // Uploaded between
+        inline const char* Uploaded_between() const { return Get("Uploaded between"); }
+
+        // Any stage
+        inline const char* Any_stage() const { return Get("Any stage"); }
+
+        // CONTROLS OF %s
+        inline const char* CONTROLS_OF_s() const { return Get("CONTROLS OF %s"); }
+
+        // Stylish or Technical
+        inline const char* Stylish_or_Technical() const { return Get("Stylish or Technical"); }
+
+        // Stylish
+        inline const char* Stylish_2() const { return Get("Stylish"); }
+
+        // Technical
+        inline const char* Technical() const { return Get("Technical"); }
+
+        // Rounds
+        inline const char* Rounds() const { return Get("Rounds"); }
+
+        // Round timer
+        inline const char* Round_timer() const { return Get("Round timer"); }
+
+        // Uploaded by
+        inline const char* Uploaded_by() const { return Get("Uploaded by"); }
+
+        // Anyone (a name)
+        inline const char* Anyone_a_name() const { return Get("Anyone (a name)"); }
+
+        // Reset these
+        inline const char* Reset_these() const { return Get("Reset these"); }
+
+        // Any rank
+        inline const char* Any_rank_2() const { return Get("Any rank"); }
+
+        // RANK OF %s, AT LEAST
+        inline const char* RANK_OF_s_AT_LEAST() const { return Get("RANK OF %s, AT LEAST"); }
+
+        // %s is also your game's %s button - pressing it in training or a replay will freeze the game.
+        inline const char* s_is_also_your_game_s_s_button_pressing_it_in_training_or_a_replay_will_freeze_the_game() const { return Get("%s is also your game's %s button - pressing it in training or a replay will freeze the game."); }
+
+        // %s is also your game's %s button - pressing it while the game is frozen will step it forward.
+        inline const char* s_is_also_your_game_s_s_button_pressing_it_while_the_game_is_frozen_will_step_it_forward() const { return Get("%s is also your game's %s button - pressing it while the game is frozen will step it forward."); }
+
+        // %s is also your game's %s button - pressing it while you play will also do what this hotkey does.
+        inline const char* s_is_also_your_game_s_s_button_pressing_it_while_you_play_will_also_do_what_this_hotkey_does() const { return Get("%s is also your game's %s button - pressing it while you play will also do what this hotkey does."); }
+
+        // Freeze key
+        inline const char* Freeze_key() const { return Get("Freeze key"); }
+
+        // Step key
+        inline const char* Step_key() const { return Get("Step key"); }
+
+        // Rank over time
+        inline const char* Rank_over_time() const { return Get("Rank over time"); }
+
+        // Rank over time on %s
+        inline const char* Rank_over_time_on_s() const { return Get("Rank over time on %s"); }
+
+        // Their rank in every ranked match
+        inline const char* Their_rank_in_every_ranked_match() const { return Get("Their rank in every ranked match"); }
+
+        // %s ranked matches, oldest to newest
+        inline const char* s_ranked_matches_oldest_to_newest() const { return Get("%s ranked matches, oldest to newest"); }
+
+        // %s ranked matches, oldest to newest, a line per character
+        inline const char* s_ranked_matches_oldest_to_newest_a_line_per_character() const { return Get("%s ranked matches, oldest to newest, a line per character"); }
+
+        // No ranked matches
+        inline const char* No_ranked_matches() const { return Get("No ranked matches"); }
+
+        // No ranked matches on this character
+        inline const char* No_ranked_matches_on_this_character() const { return Get("No ranked matches on this character"); }
+
+        // No ranked matches for %s
+        inline const char* No_ranked_matches_for_s() const { return Get("No ranked matches for %s"); }
+
+        // %d days
+        inline const char* d_days() const { return Get("%d days"); }
+
+        // %d weeks
+        inline const char* d_weeks() const { return Get("%d weeks"); }
+
+        // %d months
+        inline const char* d_months() const { return Get("%d months"); }
+
+        // Peak
+        inline const char* Peak() const { return Get("Peak"); }
+
+        // Peak:
+        inline const char* Peak_2() const { return Get("Peak:"); }
+
+        // First time at %s
+        inline const char* First_time_at_s() const { return Get("First time at %s"); }
+
+        // %s of %s
+        inline const char* s_of_s() const { return Get("%s of %s"); }
+
+        // New high
+        inline const char* New_high() const { return Get("New high"); }
+
+        // Time off
+        inline const char* Time_off() const { return Get("Time off"); }
+
+        // Click: that day's matches of this matchup
+        inline const char* Click_that_day_s_matches_of_this_matchup() const { return Get("Click: that day's matches of this matchup"); }
+
+        // Adv at the right end
+        inline const char* Adv_at_the_right_end() const { return Get("Adv at the right end"); }
+
+        // also shows Gap
+        inline const char* also_shows_Gap() const { return Get("also shows Gap"); }
+
+        // Both
+        inline const char* Both() const { return Get("Both"); }
+
+        // Every ranked match: drag the lit part, or click where to look
+        inline const char* Every_ranked_match_drag_the_lit_part_or_click_where_to_look() const { return Get("Every ranked match: drag the lit part, or click where to look"); }
+
+        // Length
+        inline const char* Length() const { return Get("Length"); }
+
+        // Local
+        inline const char* Local() const { return Get("Local"); }
+
+        // Mouse wheel: zoom. Drag: move along.
+        inline const char* Mouse_wheel_zoom_Drag_move_along() const { return Get("Mouse wheel: zoom. Drag: move along."); }
+
+        // Music:
+        inline const char* Music_2() const { return Get("Music:"); }
+
+        // Own
+        inline const char* Own() const { return Get("Own"); }
+
+        // Played on one PC (local versus)
+        inline const char* Played_on_one_PC_local_versus() const { return Get("Played on one PC (local versus)"); }
+
+        // Played with Stylish controls
+        inline const char* Played_with_Stylish_controls() const { return Get("Played with Stylish controls"); }
+
+        // Round %d: %s won (%s)
+        inline const char* Round_d_s_won_s() const { return Get("Round %d: %s won (%s)"); }
+
+        // Round %d: draw (%s)
+        inline const char* Round_d_draw_s() const { return Get("Round %d: draw (%s)"); }
+
+        // Rounds %s, %s of fighting
+        inline const char* Rounds_s_s_of_fighting() const { return Get("Rounds %s, %s of fighting"); }
+
+        // Show every match again (or double click the chart)
+        inline const char* Show_every_match_again_or_double_click_the_chart() const { return Get("Show every match again (or double click the chart)"); }
+
+        // Stage:
+        inline const char* Stage_2() const { return Get("Stage:"); }
+
+        // Theirs
+        inline const char* Theirs() const { return Get("Theirs"); }
+
+        // Zoom in (or turn the mouse wheel over the chart)
+        inline const char* Zoom_in_or_turn_the_mouse_wheel_over_the_chart() const { return Get("Zoom in (or turn the mouse wheel over the chart)"); }
+
+        // Zoom out
+        inline const char* Zoom_out() const { return Get("Zoom out"); }
+
+        // Steam, replays, Ghost Bot...
+        inline const char* Steam_replays_Ghost_Bot() const { return Get("Steam, replays, Ghost Bot..."); }
+
+        // Steam is not available.
+        inline const char* Steam_is_not_available() const { return Get("Steam is not available."); }
+
+        // My Steam profile
+        inline const char* My_Steam_profile() const { return Get("My Steam profile"); }
+
+        // Steam profile
+        inline const char* Steam_profile() const { return Get("Steam profile"); }
+
+        // Add as a Steam friend
+        inline const char* Add_as_a_Steam_friend() const { return Get("Add as a Steam friend"); }
+
+        // Already your Steam friend.
+        inline const char* Already_your_Steam_friend() const { return Get("Already your Steam friend."); }
+
+        // Copy Steam ID
+        inline const char* Copy_Steam_ID() const { return Get("Copy Steam ID"); }
+
+        // Copy name
+        inline const char* Copy_name() const { return Get("Copy name"); }
+
+        // Their name is not known yet.
+        inline const char* Their_name_is_not_known_yet() const { return Get("Their name is not known yet."); }
+
+        // The replay database is not available.
+        inline const char* The_replay_database_is_not_available() const { return Get("The replay database is not available."); }
+
+        // My replay database profile
+        inline const char* My_replay_database_profile() const { return Get("My replay database profile"); }
+
+        // Replay database profile
+        inline const char* Replay_database_profile() const { return Get("Replay database profile"); }
+
+        // This player has no replays in the database yet
+        inline const char* This_player_has_no_replays_in_the_database_yet() const { return Get("This player has no replays in the database yet"); }
+
+        // Nothing from this Steam account is on the replay database. Their matches show up here once they play online against someone who uploads replays with the Improvement Mod, unless they have turned replay uploads off.
+        inline const char* Nothing_from_this_Steam_account_is_on_the_replay_database_Their_matches_show_up_here_once_they_play_online_against_someone_who_uploads_replays_with_the_Improvement_Mod_unless_they_have_turned_replay_uploads_off() const { return Get("Nothing from this Steam account is on the replay database. Their matches show up here once they play online against someone who uploads replays with the Improvement Mod, unless they have turned replay uploads off."); }
+
+        // Their replays
+        inline const char* Their_replays() const { return Get("Their replays"); }
+
+        // Replays against me
+        inline const char* Replays_against_me() const { return Get("Replays against me"); }
+
+        // Make a Ghost Bot of me (%s)
+        inline const char* Make_a_Ghost_Bot_of_me_s() const { return Get("Make a Ghost Bot of me (%s)"); }
+
+        // Make a Ghost Bot of this player (%s)
+        inline const char* Make_a_Ghost_Bot_of_this_player_s() const { return Get("Make a Ghost Bot of this player (%s)"); }
+
+        // Make a Ghost Bot of me
+        inline const char* Make_a_Ghost_Bot_of_me() const { return Get("Make a Ghost Bot of me"); }
+
+        // Make a Ghost Bot of this player
+        inline const char* Make_a_Ghost_Bot_of_this_player() const { return Get("Make a Ghost Bot of this player"); }
+
+        // Unblock their palettes
+        inline const char* Unblock_their_palettes() const { return Get("Unblock their palettes"); }
+
+        // Block their palettes
+        inline const char* Block_their_palettes() const { return Get("Block their palettes"); }
+
+        // Their custom palettes show again online.
+        inline const char* Their_custom_palettes_show_again_online() const { return Get("Their custom palettes show again online."); }
+
+        // Their custom palettes are never shown to you online. The list is in Palettes, Blocked.
+        inline const char* Their_custom_palettes_are_never_shown_to_you_online_The_list_is_in_Palettes_Blocked() const { return Get("Their custom palettes are never shown to you online. The list is in Palettes, Blocked."); }
+
+        // Show their room in the list again
+        inline const char* Show_their_room_in_the_list_again() const { return Get("Show their room in the list again"); }
+
+        // Show them in the ranked list again
+        inline const char* Show_them_in_the_ranked_list_again() const { return Get("Show them in the ranked list again"); }
+
+        // The list's filters hid them. They may be hidden again when the reason comes back.
+        inline const char* The_list_s_filters_hid_them_They_may_be_hidden_again_when_the_reason_comes_back() const { return Get("The list's filters hid them. They may be hidden again when the reason comes back."); }
+
+        // Click: Steam profile. Right-click: more (replays, Ghost Bot, palettes).
+        inline const char* Click_Steam_profile_Right_click_more_replays_Ghost_Bot_palettes() const { return Get("Click: Steam profile. Right-click: more (replays, Ghost Bot, palettes)."); }
+
+        // Role, block, Steam, replays...
+        inline const char* Role_block_Steam_replays() const { return Get("Role, block, Steam, replays..."); }
+
+        // Unblock their music
+        inline const char* Unblock_their_music() const { return Get("Unblock their music"); }
+
+        // Block their music
+        inline const char* Block_their_music() const { return Get("Block their music"); }
+
+        // Hats on characters
+        inline const char* Hats_on_characters() const { return Get("Hats on characters"); }
+
+        // Kokonoe wears the seasonal look's head piece in matches and on the character select's picture of her: a Santa hat at Christmas and New Year, bunny ears at Easter, a party hat on BBCF's anniversary, a witch hat at Halloween. No hat when no holiday look is on. Only on your screen - the other player's game, replays and the match itself are untouched. Only Kokonoe for now.
+        inline const char* Kokonoe_wears_the_seasonal_look_s_head_piece_in_matches_and_on_the_character_select_s_picture_of_her_a_Santa_hat_at_Christmas_and_New_Year_bunny_ears_at_Easter_a_party_hat_on_BBCF_s_anniversary_a_witch_hat_at_Halloween_No_hat_when_no_holiday_look_is_on_Only_on_your_screen_the_other_player_s_game_replays_and_the_match_itself_are_untouched_Only_Kokonoe_for_now() const { return Get("Kokonoe wears the seasonal look's head piece in matches and on the character select's picture of her: a Santa hat at Christmas and New Year, bunny ears at Easter, a party hat on BBCF's anniversary, a witch hat at Halloween. No hat when no holiday look is on. Only on your screen - the other player's game, replays and the match itself are untouched. Only Kokonoe for now."); }
+
+        // Seasonal snow
+        inline const char* Seasonal_snow() const { return Get("Seasonal snow"); }
+
+        // The falling snow, petals, leaves or confetti inside the mod's windows, and the fireworks and bats behind the main menu, while a holiday look is on.
+        inline const char* The_falling_snow_petals_leaves_or_confetti_inside_the_mod_s_windows_and_the_fireworks_and_bats_behind_the_main_menu_while_a_holiday_look_is_on() const { return Get("The falling snow, petals, leaves or confetti inside the mod's windows, and the fireworks and bats behind the main menu, while a holiday look is on."); }
+
+        // Plays during Bang's Overdrive (Fu-Rin-Ka-Zan), over the match's song. Replace this one to change his Overdrive theme.
+        inline const char* Plays_during_Bang_s_Overdrive_Fu_Rin_Ka_Zan_over_the_match_s_song_Replace_this_one_to_change_his_Overdrive_theme() const { return Get("Plays during Bang's Overdrive (Fu-Rin-Ka-Zan), over the match's song. Replace this one to change his Overdrive theme."); }
+
+        // Replacing this one does not change Bang's Overdrive theme: that one is %s.
+        inline const char* Replacing_this_one_does_not_change_Bang_s_Overdrive_theme_that_one_is_s() const { return Get("Replacing this one does not change Bang's Overdrive theme: that one is %s."); }
+
+        // Skip (use mine)
+        inline const char* Skip_use_mine() const { return Get("Skip (use mine)"); }
+
+        // Theirs takes the name of your song, everywhere yours is used. Your file is kept aside in the backups folder: restoring the backup made before this import brings it back.
+        inline const char* Theirs_takes_the_name_of_your_song_everywhere_yours_is_used_Your_file_is_kept_aside_in_the_backups_folder_restoring_the_backup_made_before_this_import_brings_it_back() const { return Get("Theirs takes the name of your song, everywhere yours is used. Your file is kept aside in the backups folder: restoring the backup made before this import brings it back."); }
+
+        // Theirs is left out; your song with this name is used wherever theirs would be.
+        inline const char* Theirs_is_left_out_your_song_with_this_name_is_used_wherever_theirs_would_be() const { return Get("Theirs is left out; your song with this name is used wherever theirs would be."); }
+
+        // Bring theirs in next to yours, with a number after its name.
+        inline const char* Bring_theirs_in_next_to_yours_with_a_number_after_its_name() const { return Get("Bring theirs in next to yours, with a number after its name."); }
+
+        // %d things in this file meet something of yours (%d with the same name as yours). Each is marked below with what happens to it; change any of them, or all at once:
+        inline const char* d_things_in_this_file_meet_something_of_yours_d_with_the_same_name_as_yours_Each_is_marked_below_with_what_happens_to_it_change_any_of_them_or_all_at_once() const { return Get("%d things in this file meet something of yours (%d with the same name as yours). Each is marked below with what happens to it; change any of them, or all at once:"); }
+
+        // you have a different song with this name
+        inline const char* you_have_a_different_song_with_this_name() const { return Get("you have a different song with this name"); }
+
+        // Step 1 of 2: copying the new songs out of the file
+        inline const char* Step_1_of_2_copying_the_new_songs_out_of_the_file() const { return Get("Step 1 of 2: copying the new songs out of the file"); }
+
+        // Step 2 of 2: converting the new songs for the game
+        inline const char* Step_2_of_2_converting_the_new_songs_for_the_game() const { return Get("Step 2 of 2: converting the new songs for the game"); }
+
+        // No new songs to convert; finishing.
+        inline const char* No_new_songs_to_convert_finishing() const { return Get("No new songs to convert; finishing."); }
+
+        // working out the time left (after the first song)...
+        inline const char* working_out_the_time_left_after_the_first_song() const { return Get("working out the time left (after the first song)..."); }
+
+        // about %s left
+        inline const char* about_s_left_2() const { return Get("about %s left"); }
+
+        // Game songs' replacements: %d of %d
+        inline const char* Game_songs_replacements_d_of_d() const { return Get("Game songs' replacements: %d of %d"); }
+
+        // Each new song can play as soon as it is converted. Hide this to keep using the Jukebox: the bar at its bottom shows the progress, and clicking it brings this back.
+        inline const char* Each_new_song_can_play_as_soon_as_it_is_converted_Hide_this_to_keep_using_the_Jukebox_the_bar_at_its_bottom_shows_the_progress_and_clicking_it_brings_this_back() const { return Get("Each new song can play as soon as it is converted. Hide this to keep using the Jukebox: the bar at its bottom shows the progress, and clicking it brings this back."); }
+
+        // Problems: %d
+        inline const char* Problems_d() const { return Get("Problems: %d"); }
+
+        // none so far
+        inline const char* none_so_far() const { return Get("none so far"); }
+
+        // Took %s.
+        inline const char* Took_s() const { return Get("Took %s."); }
+
+        // Keeps going in the background; the bar at the bottom of the Jukebox shows it, and clicking it brings this back.
+        inline const char* Keeps_going_in_the_background_the_bar_at_the_bottom_of_the_Jukebox_shows_it_and_clicking_it_brings_this_back() const { return Get("Keeps going in the background; the bar at the bottom of the Jukebox shows it, and clicking it brings this back."); }
+
+        // Importing: converting song %d of %d
+        inline const char* Importing_converting_song_d_of_d() const { return Get("Importing: converting song %d of %d"); }
+
+        // Importing: copying file %d of %d
+        inline const char* Importing_copying_file_d_of_d() const { return Get("Importing: copying file %d of %d"); }
+
+        // Make a backup now
+        inline const char* Make_a_backup_now() const { return Get("Make a backup now"); }
+
+        // The backup could not be made.
+        inline const char* The_backup_could_not_be_made() const { return Get("The backup could not be made."); }
+
+        // Backup made: your Jukebox as it is now is at the top of the list.
+        inline const char* Backup_made_your_Jukebox_as_it_is_now_is_at_the_top_of_the_list() const { return Get("Backup made: your Jukebox as it is now is at the top of the list."); }
+
+        // Backup made: Import > Restore a backup... lists it.
+        inline const char* Backup_made_Import_Restore_a_backup_lists_it() const { return Get("Backup made: Import > Restore a backup... lists it."); }
+
+        // Saves your playlists, replacements, folders, names and pictures as they are now. Backups you make yourself are never pushed out by the automatic ones.
+        inline const char* Saves_your_playlists_replacements_folders_names_and_pictures_as_they_are_now_Backups_you_make_yourself_are_never_pushed_out_by_the_automatic_ones() const { return Get("Saves your playlists, replacements, folders, names and pictures as they are now. Backups you make yourself are never pushed out by the automatic ones."); }
+
+        // made by you
+        inline const char* made_by_you() const { return Get("made by you"); }
+
+        // Made by hand
+        inline const char* Made_by_hand() const { return Get("Made by hand"); }
+
+        // Delete this backup (one you made yourself; the automatic ones go on their own).
+        inline const char* Delete_this_backup_one_you_made_yourself_the_automatic_ones_go_on_their_own() const { return Get("Delete this backup (one you made yourself; the automatic ones go on their own)."); }
+
+        // Click to see the import's progress.
+        inline const char* Click_to_see_the_import_s_progress() const { return Get("Click to see the import's progress."); }
+
+        // An old (8.x) playlist file: its songs, its playlist (named after the file) and the replacements it carries, read the same way as a Jukebox file.
+        inline const char* An_old_8_x_playlist_file_its_songs_its_playlist_named_after_the_file_and_the_replacements_it_carries_read_the_same_way_as_a_Jukebox_file() const { return Get("An old (8.x) playlist file: its songs, its playlist (named after the file) and the replacements it carries, read the same way as a Jukebox file."); }
+
+        // An old (8.x) music replacement file: its replacements and their songs, read the same way as a Jukebox file.
+        inline const char* An_old_8_x_music_replacement_file_its_replacements_and_their_songs_read_the_same_way_as_a_Jukebox_file() const { return Get("An old (8.x) music replacement file: its replacements and their songs, read the same way as a Jukebox file."); }
+
+        // Only your own songs can be deleted; the game's stay.
+        inline const char* Only_your_own_songs_can_be_deleted_the_game_s_stay() const { return Get("Only your own songs can be deleted; the game's stay."); }
+
+        // Delete %d songs?
+        inline const char* Delete_d_songs() const { return Get("Delete %d songs?"); }
+
+        // Remove %d songs from the Jukebox?
+        inline const char* Remove_d_songs_from_the_Jukebox() const { return Get("Remove %d songs from the Jukebox?"); }
+
+        // %d of them go from every playlist and replacement and from disk.
+        inline const char* d_of_them_go_from_every_playlist_and_replacement_and_from_disk() const { return Get("%d of them go from every playlist and replacement and from disk."); }
+
+        // %d of them are files you keep elsewhere: they only leave the Jukebox, the files stay where they are.
+        inline const char* d_of_them_are_files_you_keep_elsewhere_they_only_leave_the_Jukebox_the_files_stay_where_they_are() const { return Get("%d of them are files you keep elsewhere: they only leave the Jukebox, the files stay where they are."); }
+
+        // Delete %d
+        inline const char* Delete_d() const { return Get("Delete %d"); }
+
+        // Remove %d
+        inline const char* Remove_d() const { return Get("Remove %d"); }
+
+        // Deleted %d songs.
+        inline const char* Deleted_d_songs() const { return Get("Deleted %d songs."); }
+
+        // Took %d songs out of the Jukebox.
+        inline const char* Took_d_songs_out_of_the_Jukebox() const { return Get("Took %d songs out of the Jukebox."); }
+
+        // Use the game's picture for %d CDs?
+        inline const char* Use_the_game_s_picture_for_d_CDs() const { return Get("Use the game's picture for %d CDs?"); }
+
+        // %d CDs go back to the game's own picture; the pictures you made for them are removed.
+        inline const char* d_CDs_go_back_to_the_game_s_own_picture_the_pictures_you_made_for_them_are_removed() const { return Get("%d CDs go back to the game's own picture; the pictures you made for them are removed."); }
+
+        // %d CDs selected
+        inline const char* d_CDs_selected() const { return Get("%d CDs selected"); }
+
+        // Add %d to a playlist
+        inline const char* Add_d_to_a_playlist() const { return Get("Add %d to a playlist"); }
+
+        // Added %d CDs to "%s".
+        inline const char* Added_d_CDs_to_s() const { return Get("Added %d CDs to \"%s\"."); }
+
+        // Move %d to a folder
+        inline const char* Move_d_to_a_folder() const { return Get("Move %d to a folder"); }
+
+        // Duplicate %d
+        inline const char* Duplicate_d() const { return Get("Duplicate %d"); }
+
+        // Copied %d of %d songs.
+        inline const char* Copied_d_of_d_songs() const { return Get("Copied %d of %d songs."); }
+
+        // A copy of each of your selected songs (its own file, same volume and picture).
+        inline const char* A_copy_of_each_of_your_selected_songs_its_own_file_same_volume_and_picture() const { return Get("A copy of each of your selected songs (its own file, same volume and picture)."); }
+
+        // Volume back to 0 dB (%d)
+        inline const char* Volume_back_to_0_dB_d() const { return Get("Volume back to 0 dB (%d)"); }
+
+        // The original volume again, everywhere these CDs play.
+        inline const char* The_original_volume_again_everywhere_these_CDs_play() const { return Get("The original volume again, everywhere these CDs play."); }
+
+        // Remove the replacements (%d)
+        inline const char* Remove_the_replacements_d() const { return Get("Remove the replacements (%d)"); }
+
+        // Use the game's picture (%d)...
+        inline const char* Use_the_game_s_picture_d() const { return Get("Use the game's picture (%d)..."); }
+
+        // Delete %d...
+        inline const char* Delete_d_2() const { return Get("Delete %d..."); }
+
+        // Your selected songs only: the game's own cannot be deleted.
+        inline const char* Your_selected_songs_only_the_game_s_own_cannot_be_deleted() const { return Get("Your selected songs only: the game's own cannot be deleted."); }
+
+        // Delete key: the same.
+        inline const char* Delete_key_the_same() const { return Get("Delete key: the same."); }
+
+        // Clear the selection
+        inline const char* Clear_the_selection() const { return Get("Clear the selection"); }
+
+        // Proximity block
+        inline const char* Proximity_block() const { return Get("Proximity block"); }
+
+        // When the dummy is set to block, it guards as soon as an attack is near, the way a player holding back does, instead of only on impact. Moves that act differently against a guarding opponent then behave as they would in a match. Uses the game's own Guard setting: a dummy that does not block is unchanged.
+        inline const char* When_the_dummy_is_set_to_block_it_guards_as_soon_as_an_attack_is_near_the_way_a_player_holding_back_does_instead_of_only_on_impact_Moves_that_act_differently_against_a_guarding_opponent_then_behave_as_they_would_in_a_match_Uses_the_game_s_own_Guard_setting_a_dummy_that_does_not_block_is_unchanged() const { return Get("When the dummy is set to block, it guards as soon as an attack is near, the way a player holding back does, instead of only on impact. Moves that act differently against a guarding opponent then behave as they would in a match. Uses the game's own Guard setting: a dummy that does not block is unchanged."); }
+
+        // This game version's code did not match, so this is unavailable.
+        inline const char* This_game_version_s_code_did_not_match_so_this_is_unavailable() const { return Get("This game version's code did not match, so this is unavailable."); }
+
+        // Dummy proximity block
+        inline const char* Dummy_proximity_block() const { return Get("Dummy proximity block"); }
+
+        // When the training dummy is set to block, it guards as soon as an attack is near, the way a player holding back does, instead of only at the moment it is hit. Training mode only, while the Training page's Training tools switch is on. Off by default: the plain game's dummy never does this.
+        inline const char* When_the_training_dummy_is_set_to_block_it_guards_as_soon_as_an_attack_is_near_the_way_a_player_holding_back_does_instead_of_only_at_the_moment_it_is_hit_Training_mode_only_while_the_Training_page_s_Training_tools_switch_is_on_Off_by_default_the_plain_game_s_dummy_never_does_this() const { return Get("When the training dummy is set to block, it guards as soon as an attack is near, the way a player holding back does, instead of only at the moment it is hit. Training mode only, while the Training page's Training tools switch is on. Off by default: the plain game's dummy never does this."); }
+
+        // Character scripts
+        inline const char* Character_scripts() const { return Get("Character scripts"); }
+
+        // not available on this version of the game
+        inline const char* not_available_on_this_version_of_the_game() const { return Get("not available on this version of the game"); }
+
+        // training mode only
+        inline const char* training_mode_only_2() const { return Get("training mode only"); }
+
+        // not while an online search or lobby is open
+        inline const char* not_while_an_online_search_or_lobby_is_open() const { return Get("not while an online search or lobby is open"); }
+
+        // the characters are not loaded yet
+        inline const char* the_characters_are_not_loaded_yet() const { return Get("the characters are not loaded yet"); }
+
+        // Rebalanced or edited characters. The game's own files are never changed.
+        inline const char* Rebalanced_or_edited_characters_The_game_s_own_files_are_never_changed() const { return Get("Rebalanced or edited characters. The game's own files are never changed."); }
+
+        // Open the versions folder
+        inline const char* Open_the_versions_folder() const { return Get("Open the versions folder"); }
+
+        // Put each version in a folder of its own, with its char_XX_scr.pac or scr_XX.bin files.
+        inline const char* Put_each_version_in_a_folder_of_its_own_with_its_char_XX_scr_pac_or_scr_XX_bin_files() const { return Get("Put each version in a folder of its own, with its char_XX_scr.pac or scr_XX.bin files."); }
+
+        // When a battle loads
+        inline const char* When_a_battle_loads() const { return Get("When a battle loads"); }
+
+        // Training and local versus. Changes count from the next character select.
+        inline const char* Training_and_local_versus_Changes_count_from_the_next_character_select() const { return Get("Training and local versus. Changes count from the next character select."); }
+
+        // Set every character...
+        inline const char* Set_every_character() const { return Get("Set every character..."); }
+
+        // Game's own for everyone
+        inline const char* Game_s_own_for_everyone() const { return Get("Game's own for everyone"); }
+
+        // Takes effect from each move's next use. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.
+        inline const char* Takes_effect_from_each_move_s_next_use_Saving_the_version_s_files_swaps_it_again_Health_speeds_and_the_move_list_change_at_the_next_round() const { return Get("Takes effect from each move's next use. Saving the version's files swaps it again. Health, speeds and the move list change at the next round."); }
+
+        // As loaded
+        inline const char* As_loaded() const { return Get("As loaded"); }
+
+        // Edit numbers
+        inline const char* Edit_numbers() const { return Get("Edit numbers"); }
+
+        // Starts from the script the battle loaded. Each change runs at once.
+        inline const char* Starts_from_the_script_the_battle_loaded_Each_change_runs_at_once() const { return Get("Starts from the script the battle loaded. Each change runs at once."); }
+
+        // Projectiles and effects
+        inline const char* Projectiles_and_effects() const { return Get("Projectiles and effects"); }
+
+        // Undo all edits
+        inline const char* Undo_all_edits() const { return Get("Undo all edits"); }
+
+        // Save as a version
+        inline const char* Save_as_a_version() const { return Get("Save as a version"); }
+
+        // This version is not ready, or part of it was refused.
+        inline const char* This_version_is_not_ready_or_part_of_it_was_refused() const { return Get("This version is not ready, or part of it was refused."); }
+
+        // Waiting for an opponent to sit down.
+        inline const char* Waiting_for_an_opponent_to_sit_down() const { return Get("Waiting for an opponent to sit down."); }
+
+        // Only in player rooms and lobbies, never in ranked.
+        inline const char* Only_in_player_rooms_and_lobbies_never_in_ranked() const { return Get("Only in player rooms and lobbies, never in ranked."); }
+
+        // Someone is watching: this match uses the game's own scripts.
+        inline const char* Someone_is_watching_this_match_uses_the_game_s_own_scripts() const { return Get("Someone is watching: this match uses the game's own scripts."); }
+
+        // Your opponent's mod does not have script versions.
+        inline const char* Your_opponent_s_mod_does_not_have_script_versions() const { return Get("Your opponent's mod does not have script versions."); }
+
+        // Waiting for your opponent's answer.
+        inline const char* Waiting_for_your_opponent_s_answer() const { return Get("Waiting for your opponent's answer."); }
+
+        // Your opponent has another version: this match uses the game's own scripts.
+        inline const char* Your_opponent_has_another_version_this_match_uses_the_game_s_own_scripts() const { return Get("Your opponent has another version: this match uses the game's own scripts."); }
+
+        // Agreed: the next match uses this version.
+        inline const char* Agreed_the_next_match_uses_this_version() const { return Get("Agreed: the next match uses this version."); }
+
+        // Play it online
+        inline const char* Play_it_online() const { return Get("Play it online"); }
+
+        // When your opponent offers the same version.
+        inline const char* When_your_opponent_offers_the_same_version() const { return Get("When your opponent offers the same version."); }
+
+        // Only in player rooms and lobbies with nobody watching, and only when both of you have the exact same files. Otherwise the match uses the game's own scripts. Replays of these matches are not uploaded, and only play back correctly with the same version installed.
+        inline const char* Only_in_player_rooms_and_lobbies_with_nobody_watching_and_only_when_both_of_you_have_the_exact_same_files_Otherwise_the_match_uses_the_game_s_own_scripts_Replays_of_these_matches_are_not_uploaded_and_only_play_back_correctly_with_the_same_version_installed() const { return Get("Only in player rooms and lobbies with nobody watching, and only when both of you have the exact same files. Otherwise the match uses the game's own scripts. Replays of these matches are not uploaded, and only play back correctly with the same version installed."); }
+
+        // You and your opponent did not load the same character scripts. This match will desync: leave it and start again.
+        inline const char* You_and_your_opponent_did_not_load_the_same_character_scripts_This_match_will_desync_leave_it_and_start_again() const { return Get("You and your opponent did not load the same character scripts. This match will desync: leave it and start again."); }
 };
 
 

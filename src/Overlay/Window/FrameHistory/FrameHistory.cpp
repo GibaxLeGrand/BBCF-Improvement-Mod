@@ -1,5 +1,6 @@
 #include "FrameHistory.h"
 #include "Game/Playbacks/UnlimitedPlaybackManager.h"
+#include "Game/Scripts/ScriptHotSwap.h"
 #include "Game/TrainingSide.h"
 #include "Overlay/Window/FrameAdvantage/PlayerExtendedData.h"
 #include <cstddef>
@@ -400,7 +401,9 @@ void FrameHistory::updateHistory(bool resetting, bool countEmptyFrames, int maxH
     CharData* p1 = g_interfaces.player1.GetData();
     CharData* p2 = g_interfaces.player2.GetData();
 
-    if (p1->charIndex != p1_charIndex || p2->charIndex != p2_charIndex) {
+    if (p1->charIndex != p1_charIndex || p2->charIndex != p2_charIndex
+        || m_scriptGeneration != ScriptHotSwap::Generation()) {
+        m_scriptGeneration = ScriptHotSwap::Generation();
         loadCharData();
     }
 

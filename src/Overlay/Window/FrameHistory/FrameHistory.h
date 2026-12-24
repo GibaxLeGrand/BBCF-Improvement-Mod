@@ -159,6 +159,7 @@ private:
 
     // to check if characters changed
     int32_t p1_charIndex = -1;
+    unsigned m_scriptGeneration = 0;   // ScriptHotSwap::Generation() the states were parsed at
     int32_t p2_charIndex = -1;
     // to track frames
     int32_t p1_frameCountMinus_1 = -2;

@@ -170,6 +170,7 @@ private:
 	PlaybackManager playback_manager;
 	bool m_showDemoWindow = false;
 	void* p2_old_char_data = NULL;
+	unsigned m_scriptGeneration = 0;   // ScriptHotSwap::Generation() the states were parsed at
 	std::vector<scrState*> gap_register{};
 	std::vector<int> gap_register_delays{};
 	std::vector<scrState*> wakeup_register{};

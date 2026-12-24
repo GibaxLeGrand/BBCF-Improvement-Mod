@@ -45,6 +45,7 @@ namespace MainMenu
 		Game_Mode,
 		Game_Stage,
 		Game_Hud,
+		Game_Scripts,
 
 		Training_Dummy,
 		Training_Positions,

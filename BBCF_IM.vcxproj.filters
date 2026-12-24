@@ -1,6 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="src\Game\Scripts">
+      <UniqueIdentifier>{33b564a4-fabe-4c13-ab16-78b6312d4fbb}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src">
       <UniqueIdentifier>{61c84107-6b51-4060-a4db-5e2a0d561d98}</UniqueIdentifier>
     </Filter>
@@ -39,6 +42,27 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\Game\Scripts\ScriptFormat.cpp">
+      <Filter>src\Game\Scripts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\Scripts\ScriptLibrary.cpp">
+      <Filter>src\Game\Scripts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\Scripts\ScriptPreload.cpp">
+      <Filter>src\Game\Scripts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\Scripts\ScriptHotSwap.cpp">
+      <Filter>src\Game\Scripts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\Scripts\ScriptOnline.cpp">
+      <Filter>src\Game\Scripts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\Scripts\ScriptTuner.cpp">
+      <Filter>src\Game\Scripts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Overlay\Window\MainMenu\ScriptVersionsCard.cpp">
+      <Filter>src\Game\Scripts</Filter>
+    </ClCompile>
     <ClCompile Include="src\Game\TrainingTools.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -51,6 +75,30 @@
     <ClCompile Include="src\Overlay\Widget\LabUi.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClInclude Include="src\Game\Scripts\ScriptFormat.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Game\Scripts\ScriptLibrary.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Game\Scripts\ScriptPreload.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Game\Scripts\ScriptHotSwap.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Game\Scripts\ScriptOnline.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Game\Scripts\ScriptTuner.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Game\Scripts\ScriptAgreement.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Overlay\Window\MainMenu\ScriptVersionsCard.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
     <ClInclude Include="src\Game\TrainingTools.h">
       <Filter>include</Filter>
     </ClInclude>

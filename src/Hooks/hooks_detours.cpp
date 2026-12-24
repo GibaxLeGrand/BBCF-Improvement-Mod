@@ -15,6 +15,7 @@
 #include "D3D9EXWrapper/ID3D9EXWrapper.h"
 #include "D3D9EXWrapper/ID3D9EXWrapper_Device.h"
 #include "Game/FrameStallDiagnostics.h"
+#include "Game/Scripts/ScriptPreload.h"
 #include "Hooks/hooks_bbcf.h"
 #include "Network/LobbyFixes.h"
 #include "Network/LobbyTrace.h"
@@ -2468,6 +2469,10 @@ namespace
 		//    unchanged. D:\Temp\matchload has the runs.
 		if (access == GENERIC_READ && disposition == OPEN_EXISTING && (flags & FILE_FLAG_NO_BUFFERING))
 			flags &= ~FILE_FLAG_NO_BUFFERING;
+		// A chosen script version instead of the character's own file.
+		HANDLE version;
+		if (access == GENERIC_READ && disposition == OPEN_EXISTING && ScriptPreload::Open(name, _ReturnAddress(), version))
+			return version;
 		return g_gameCreateFileA(name, access, share, security, disposition, flags, templateFile);
 	}
 }

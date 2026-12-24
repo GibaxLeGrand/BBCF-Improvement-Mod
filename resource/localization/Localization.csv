@@ -4928,3 +4928,34 @@ Proximity block,Proximity block,Bloqueo por proximidad
 "This game version's code did not match, so this is unavailable.","This game version's code did not match, so this is unavailable.","El código de esta versión del juego no coincide, así que esto no está disponible."
 Dummy proximity block,Dummy proximity block,Bloqueo por proximidad del muñeco
 "When the training dummy is set to block, it guards as soon as an attack is near, the way a player holding back does, instead of only at the moment it is hit. Training mode only, while the Training page's Training tools switch is on. Off by default: the plain game's dummy never does this.","When the training dummy is set to block, it guards as soon as an attack is near, the way a player holding back does, instead of only at the moment it is hit. Training mode only, while the Training page's Training tools switch is on. Off by default: the plain game's dummy never does this.","Si el muñeco de entrenamiento está configurado para bloquear, se cubre en cuanto un ataque está cerca, como un jugador que mantiene atrás, en vez de hacerlo solo en el momento del golpe. Solo en modo entrenamiento, con el interruptor Herramientas de training de la página Entrenamiento activado. Desactivado por defecto: el muñeco del juego normal nunca lo hace."
+Character scripts,Character scripts,Scripts de personajes
+not available on this version of the game,not available on this version of the game,no disponible en esta versión del juego
+training mode only,training mode only,solo en modo entrenamiento
+not while an online search or lobby is open,not while an online search or lobby is open,no mientras haya una búsqueda o sala en línea abierta
+the characters are not loaded yet,the characters are not loaded yet,los personajes aún no se han cargado
+Rebalanced or edited characters. The game's own files are never changed.,Rebalanced or edited characters. The game's own files are never changed.,Personajes reequilibrados o editados. Los archivos del juego nunca se modifican.
+Open the versions folder,Open the versions folder,Abrir la carpeta de versiones
+"Put each version in a folder of its own, with its char_XX_scr.pac or scr_XX.bin files.","Put each version in a folder of its own, with its char_XX_scr.pac or scr_XX.bin files.","Pon cada versión en su propia carpeta, con sus archivos char_XX_scr.pac o scr_XX.bin."
+When a battle loads,When a battle loads,Al cargar un combate
+Training and local versus. Changes count from the next character select.,Training and local versus. Changes count from the next character select.,Entrenamiento y versus local. Los cambios cuentan desde la próxima selección de personaje.
+Set every character...,Set every character...,Poner a todos los personajes...
+Game's own for everyone,Game's own for everyone,Los del juego para todos
+"Takes effect from each move's next use. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.","Takes effect from each move's next use. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.","Tiene efecto desde el próximo uso de cada movimiento. Al guardar los archivos de la versión se vuelve a cambiar. La vida, las velocidades y la lista de movimientos cambian en la siguiente ronda."
+As loaded,As loaded,Como se cargó
+Edit numbers,Edit numbers,Editar números
+Starts from the script the battle loaded. Each change runs at once.,Starts from the script the battle loaded. Each change runs at once.,Parte del script que cargó el combate. Cada cambio se aplica al momento.
+Projectiles and effects,Projectiles and effects,Proyectiles y efectos
+Undo all edits,Undo all edits,Deshacer todos los cambios
+Save as a version,Save as a version,Guardar como versión
+"This version is not ready, or part of it was refused.","This version is not ready, or part of it was refused.","Esta versión no está lista, o parte de ella fue rechazada."
+Waiting for an opponent to sit down.,Waiting for an opponent to sit down.,Esperando a que se siente un rival.
+"Only in player rooms and lobbies, never in ranked.","Only in player rooms and lobbies, never in ranked.","Solo en salas de jugadores y lobbies, nunca en ranked."
+Someone is watching: this match uses the game's own scripts.,Someone is watching: this match uses the game's own scripts.,Alguien está mirando: esta partida usa los scripts del juego.
+Your opponent's mod does not have script versions.,Your opponent's mod does not have script versions.,El mod de tu rival no tiene versiones de scripts.
+Waiting for your opponent's answer.,Waiting for your opponent's answer.,Esperando la respuesta de tu rival.
+Your opponent has another version: this match uses the game's own scripts.,Your opponent has another version: this match uses the game's own scripts.,Tu rival tiene otra versión: esta partida usa los scripts del juego.
+Agreed: the next match uses this version.,Agreed: the next match uses this version.,Acordado: la próxima partida usa esta versión.
+Play it online,Play it online,Jugarla en línea
+When your opponent offers the same version.,When your opponent offers the same version.,Cuando tu rival ofrece la misma versión.
+"Only in player rooms and lobbies with nobody watching, and only when both of you have the exact same files. Otherwise the match uses the game's own scripts. Replays of these matches are not uploaded, and only play back correctly with the same version installed.","Only in player rooms and lobbies with nobody watching, and only when both of you have the exact same files. Otherwise the match uses the game's own scripts. Replays of these matches are not uploaded, and only play back correctly with the same version installed.","Solo en salas de jugadores y lobbies sin espectadores, y solo si ambos tenéis exactamente los mismos archivos. Si no, la partida usa los scripts del juego. Las repeticiones de estas partidas no se suben, y solo se reproducen bien con la misma versión instalada."
+You and your opponent did not load the same character scripts. This match will desync: leave it and start again.,You and your opponent did not load the same character scripts. This match will desync: leave it and start again.,Tú y tu rival no habéis cargado los mismos scripts de personajes. Esta partida se desincronizará: salid y empezad de nuevo.

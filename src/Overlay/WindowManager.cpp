@@ -2,6 +2,10 @@
 #include "Audio/RebellionIII.h"
 #include "Game/ReplayAi/BotNotes.h"
 #include "Game/ReplayAi/ReplaySim.h"
+#include "Game/Scripts/ScriptHotSwap.h"
+#include "Game/Scripts/ScriptLibrary.h"
+#include "Game/Scripts/ScriptOnline.h"
+#include "Game/Scripts/ScriptPreload.h"
 #include "WindowManager.h"
 #include "Overlay/TestUi.h"
 #include "Game/ReplayAi/BotBuilder.h"
@@ -949,6 +953,13 @@ void WindowManager::Render()
 		// have the fix (mod against mod; DesyncChecksumFix.h says why). Written only on a change.
 		DesyncChecksumFix::SetEnabled(DesyncChecksumFix::BothSidesHaveFix());
 	}
+
+	// Character script versions: what is on disk, what is agreed online, what the next battle
+	// loads. In that order.
+	ScriptLibrary::Update();
+	ScriptOnline::Update();
+	ScriptPreload::Update();
+	ScriptHotSwap::Update();
 
 	if (g_interfaces.pSteamApiHelper->IsSteamOverlayActive())
 	{

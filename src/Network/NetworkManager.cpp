@@ -11,6 +11,7 @@
 #include "Core/utils.h"
 #include "Game/gamestates.h"
 #include "Game/PerformanceMonitor.h"
+#include "Game/Scripts/ScriptOnline.h"
 #include "Overlay/Logger/ImGuiLogger.h"
 
 #include <algorithm>
@@ -243,6 +244,10 @@ void NetworkManager::RecvTaggedPacket(Packet* packet)
 		// The song choice's mod-only variant, from a player of this match: 0 or 1.
 		if (payload[0] <= 1 && g_interfaces.pRoomManager->IsPacketFromSameMatchNonSpectator(packet))
 			RebellionIII::SetChosenByOpponent(payload[0] != 0);
+		break;
+	case TaggedTag_ScriptVersion:
+		if (g_interfaces.pRoomManager->IsPacketFromSameMatchNonSpectator(packet))
+			ScriptOnline::Receive(packet->steamID, payload);
 		break;
 	}
 }

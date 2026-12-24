@@ -6,6 +6,7 @@
 #include "Core/info.h"
 #include "Core/logger.h"
 #include "Core/interfaces.h"
+#include "Game/Scripts/ScriptPreload.h"
 #include "Overlay/Logger/ImGuiLogger.h"
 #include "Overlay/WindowManager.h"
 #include "Updater/GitHubReleaseClient.h"
@@ -110,6 +111,11 @@ void StartAsyncReplayUpload() {
 	// (2026-12-13: the recording tests had sent such matches to the database as "Offline player" vs "Offline player").
 	if (ReplaySim::RecordingBotMatch()) {
 		LOG(1, "[Upload] skipped: a recorded Ghost Bot match is not uploaded\n");
+		return;
+	}
+	// Played on other scripts, it would desync for everyone who downloads it.
+	if (ScriptPreload::LastBattleWasModified()) {
+		LOG(1, "[Upload] skipped: the match used a character script version\n");
 		return;
 	}
 		CloseHandle(CreateThread(nullptr, 0, (LPTHREAD_START_ROUTINE)UploadReplayBinary, nullptr, 0, nullptr));

@@ -121,11 +121,13 @@ enum ModFeature : uint32_t
 {
 	ModFeature_SongVariant = 1u << 0,      // "R3SV": reads TaggedTag_SongVariant
 	ModFeature_BurstDesyncFix = 1u << 1,   // "BDSF": DesyncChecksumFix on (both players need it)
+	ModFeature_ScriptVersions = 1u << 2,   // "SCRV": reads TaggedTag_ScriptVersion
 };
 struct ModFeatureTag { uint32_t tag; uint32_t bit; };
 constexpr ModFeatureTag kModFeatureTags[] = {
 	{ FourCC("R3SV"), ModFeature_SongVariant },
 	{ FourCC("BDSF"), ModFeature_BurstDesyncFix },
+	{ FourCC("SCRV"), ModFeature_ScriptVersions },
 };
 
 // The feature bits in a feature list (data = the ack's data AFTER the ModVersionInfo). 0 for a
@@ -185,6 +187,8 @@ enum TaggedTag : uint32_t
 	// instead of the Rebellion II the game sent, 0 = not. From the side choosing the song, to match
 	// players and spectators with ModFeature_SongVariant.
 	TaggedTag_SongVariant = FourCC("R3SV"),
+	// Which character script version a match player offers and loaded: ScriptAgreement::Wire.
+	TaggedTag_ScriptVersion = FourCC("SCRV"),
 };
 
 // The one payload size (after the TaggedHead) of a tag; -1 for a tag this build does not know.
@@ -193,6 +197,7 @@ inline int TaggedPayloadSize(uint32_t tag)
 	switch (tag)
 	{
 	case TaggedTag_SongVariant: return 1;
+	case TaggedTag_ScriptVersion: return 100;
 	default: return -1;
 	}
 }
@@ -203,6 +208,7 @@ inline uint32_t TaggedRequiredFeature(uint32_t tag)
 	switch (tag)
 	{
 	case TaggedTag_SongVariant: return ModFeature_SongVariant;
+	case TaggedTag_ScriptVersion: return ModFeature_ScriptVersions;
 	default: return 0;
 	}
 }

@@ -27,6 +27,7 @@ namespace MainMenu
 			{ Page_Game, Item_Loose,   "Game mode",             "versus training switch change gameplay settings" },
 			{ Page_Game, Item_Loose,   "Stage",                 "background level stage select music bgm song track default star preview listen" },
 			{ Page_Game, Item_Loose,   "Hide the game HUD",     "hud health bar timer meter clean screenshot recording" },
+			{ Page_Game, Item_Loose,   "Character scripts",     "bbscript script version balance patch mod hot swap reload frame data edit damage state scr pac" },
 
 			{ Page_Training, Item_Group,   "Dummy actions",       "states scr script reversal wakeup gap on hit throw tech ai action notation playback slot library loop hotkey animation" },
 			{ Page_Training, Item_Group,   "Positions & timings", "swap coordinates sides corner switch position wakeup delay emergency tech roll okizeme knockdown" },
