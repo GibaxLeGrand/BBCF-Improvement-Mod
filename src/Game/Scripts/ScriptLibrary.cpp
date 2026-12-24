@@ -101,6 +101,8 @@ namespace ScriptLibrary
 
 		bool IsTag(const std::string& tag)
 		{
+			if (tag == kCommonTag)
+				return true;
 			for (int i = 0; i < getCharactersCount(); ++i)
 			{
 				const char* known = NativePalettes::CharTag(i);
@@ -110,14 +112,24 @@ namespace ScriptLibrary
 			return false;
 		}
 
-		enum FileKind { File_None, File_Scr, File_Col, File_Main, File_Objects };
+		std::string Lower(std::string text)
+		{
+			for (char& c : text)
+				if (c >= 'A' && c <= 'Z')
+					c += 'a' - 'A';
+			return text;
+		}
+
+		enum FileKind { File_None, File_Scr, File_Col, File_Main, File_Objects, File_Rules };
 
 		FileKind Recognise(const std::wstring& fileName, std::string& tag)
 		{
-			std::string name = ToUtf8(fileName);
-			for (char& c : name)
-				if (c >= 'A' && c <= 'Z')
-					c += 'a' - 'A';
+			const std::string name = Lower(ToUtf8(fileName));
+			if (name == "system.ini")
+			{
+				tag = kCommonTag;
+				return File_Rules;
+			}
 			FileKind kind = File_None;
 			if (name.size() == 15 && name.compare(0, 5, "char_") == 0)
 			{
@@ -137,6 +149,7 @@ namespace ScriptLibrary
 		struct FolderContents
 		{
 			std::map<std::string, std::map<int, std::wstring>> files;   // tag -> kind -> path
+			std::map<std::string, std::map<std::string, std::wstring>> boxes;   // tag -> name.jonbin -> path
 			unsigned long long stamp = 14695981039346656037ull;
 		};
 
@@ -147,30 +160,63 @@ namespace ScriptLibrary
 				stamp = (stamp ^ p[i]) * 1099511628211ull;
 		}
 
-		FolderContents ListFolder(const std::wstring& folder)
+		// Sorted, so the stamp is stable.
+		std::map<std::wstring, WIN32_FIND_DATAW> List(const std::wstring& folder)
 		{
-			FolderContents contents;
-			std::map<std::wstring, WIN32_FIND_DATAW> found;   // sorted, so the stamp is stable
+			std::map<std::wstring, WIN32_FIND_DATAW> found;
 			WIN32_FIND_DATAW data;
 			HANDLE find = FindFirstFileW((folder + L"\\*").c_str(), &data);
 			if (find == INVALID_HANDLE_VALUE)
-				return contents;
+				return found;
 			do
-			{
-				if (!(data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
-					found[data.cFileName] = data;
-			} while (FindNextFileW(find, &data));
+				found[data.cFileName] = data;
+			while (FindNextFileW(find, &data));
 			FindClose(find);
-			for (const auto& item : found)
+			return found;
+		}
+
+		void MixFile(unsigned long long& stamp, const std::wstring& name, const WIN32_FIND_DATAW& data)
+		{
+			Mix(stamp, name.data(), name.size() * sizeof(wchar_t));
+			Mix(stamp, &data.ftLastWriteTime, sizeof(FILETIME));
+			Mix(stamp, &data.nFileSizeLow, sizeof(DWORD));
+		}
+
+		// col_XX\*.jonbin
+		void ListBoxes(const std::wstring& folder, const std::wstring& name, FolderContents& contents)
+		{
+			const std::string lower = Lower(ToUtf8(name));
+			if (lower.size() != 6 || lower.compare(0, 4, "col_") != 0 || !IsTag(lower.substr(4)))
+				return;
+			const std::string tag = lower.substr(4);
+			for (const auto& item : List(folder + L"\\" + name))
 			{
+				const std::string file = Lower(ToUtf8(item.first));
+				if (item.second.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY || file.size() < 8 ||
+					file.compare(file.size() - 7, 7, ".jonbin") != 0)
+					continue;
+				contents.boxes[tag][file] = folder + L"\\" + name + L"\\" + item.first;
+				contents.files[tag];
+				MixFile(contents.stamp, name + item.first, item.second);
+			}
+		}
+
+		FolderContents ListFolder(const std::wstring& folder)
+		{
+			FolderContents contents;
+			for (const auto& item : List(folder))
+			{
+				if (item.second.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+				{
+					ListBoxes(folder, item.first, contents);
+					continue;
+				}
 				std::string tag;
 				const FileKind kind = Recognise(item.first, tag);
 				if (kind == File_None)
 					continue;
 				contents.files[tag][kind] = folder + L"\\" + item.first;
-				Mix(contents.stamp, item.first.data(), item.first.size() * sizeof(wchar_t));
-				Mix(contents.stamp, &item.second.ftLastWriteTime, sizeof(FILETIME));
-				Mix(contents.stamp, &item.second.nFileSizeLow, sizeof(DWORD));
+				MixFile(contents.stamp, item.first, item.second);
 			}
 			return contents;
 		}
@@ -229,7 +275,7 @@ namespace ScriptLibrary
 		}
 
 		bool BuildArchive(const std::string& tag, bool boxes, const std::map<int, std::wstring>& sources,
-			Bytes& fpac, std::string& error)
+			const std::map<std::string, std::wstring>& looseBoxes, Bytes& fpac, std::string& error)
 		{
 			const std::wstring gameFile = GamePathW(L"data\\Char\\char_" + ToWide(tag) + (boxes ? L"_col.pac" : L"_scr.pac"));
 			Bytes raw, original;
@@ -272,6 +318,26 @@ namespace ScriptLibrary
 					}
 				}
 			}
+			else if (!looseBoxes.empty())
+			{
+				if (!ScriptFormat::ReadEntries(fpac, after, error))
+					return false;
+				for (const auto& source : looseBoxes)
+				{
+					const auto entry = std::find_if(after.begin(), after.end(),
+						[&](const ScriptFormat::PacEntry& e) { return Lower(e.name) == source.first; });
+					if (entry == after.end())
+					{
+						error = "no sprite has boxes named " + source.first;
+						return false;
+					}
+					if (!ReadWholeFile(source.second, loose[entry->name]))
+					{
+						error = "could not read " + source.first;
+						return false;
+					}
+				}
+			}
 			if (!loose.empty())
 			{
 				Bytes replaced;
@@ -281,14 +347,35 @@ namespace ScriptLibrary
 			}
 			if (!ScriptFormat::ReadEntries(fpac, after, error))
 				return false;
+			std::map<std::string, const ScriptFormat::PacEntry*> own, now;
+			for (const auto& entry : after)
+				now[entry.name] = &entry;
 			for (const auto& entry : before)
-				if (!FindEntry(after, entry.name))
+			{
+				own[entry.name] = &entry;
+				if (!now.count(entry.name))
 				{
 					error = "its archive lacks " + entry.name;
 					return false;
 				}
+			}
 			if (boxes)
+			{
+				// What the game itself ships is not for this check to judge.
+				for (const auto& entry : after)
+				{
+					const auto old = own.find(entry.name);
+					if (old != own.end() && old->second->size == entry.size &&
+						std::equal(fpac.begin() + entry.offset, fpac.begin() + entry.offset + entry.size, original.begin() + old->second->offset))
+						continue;
+					if (!ScriptFormat::CheckBoxes(fpac.data() + entry.offset, entry.size, error))
+					{
+						error = entry.name + ": " + error;
+						return false;
+					}
+				}
 				return true;
+			}
 			// The rest of the mod reads the character's script right after a two-entry directory.
 			if (after[0].name != before[0].name || after[0].offset != before[0].offset)
 			{
@@ -318,10 +405,27 @@ namespace ScriptLibrary
 			Bytes identity;   // what the digest is taken over
 			for (const auto& character : contents.files)
 			{
+				const auto& kinds = character.second;
+				const auto found = contents.boxes.find(character.first);
+				const std::map<std::string, std::wstring> looseBoxes =
+					found != contents.boxes.end() ? found->second : std::map<std::string, std::wstring>();
+				if (kinds.count(File_Rules))
+				{
+					Bytes text;
+					std::string error = "could not read it";
+					if (!ReadWholeFile(kinds.at(File_Rules), text) ||
+						!SystemRules::Parse(std::string(text.begin(), text.end()), prepared->rules, error))
+					{
+						prepared->rules.clear();
+						prepared->errors.push_back("system.ini: " + error);
+						LOG(1, "[Scripts] %s / system.ini refused: %s\n", id.c_str(), error.c_str());
+					}
+					const std::string same = "system " + SystemRules::Print(prepared->rules);
+					identity.insert(identity.end(), same.begin(), same.end());
+				}
 				for (int boxes = 0; boxes < 2; ++boxes)
 				{
-					const auto& kinds = character.second;
-					const bool has = boxes ? kinds.count(File_Col) != 0
+					const bool has = boxes ? kinds.count(File_Col) || !looseBoxes.empty()
 						: kinds.count(File_Scr) || kinds.count(File_Main) || kinds.count(File_Objects);
 					if (!has)
 						continue;
@@ -329,7 +433,7 @@ namespace ScriptLibrary
 					Bytes fpac, packed, existing;
 					ScriptAgreement::Digest plainHash, fileHash;
 					std::string error;
-					bool ok = BuildArchive(character.first, boxes != 0, kinds, fpac, error);
+					bool ok = BuildArchive(character.first, boxes != 0, kinds, looseBoxes, fpac, error);
 					if (ok && (!ScriptFormat::PackArchive(fpac, packed, error) ||
 						!Sha256(fpac.data(), fpac.size(), plainHash) || !Sha256(packed.data(), packed.size(), fileHash)))
 					{

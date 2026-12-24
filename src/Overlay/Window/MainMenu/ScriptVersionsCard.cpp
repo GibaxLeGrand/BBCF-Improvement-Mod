@@ -1,14 +1,17 @@
 #include "ScriptVersionsCard.h"
 
+#include "BoxEditorPanel.h"
 #include "MainMenuNav.h"
 
 #include "Core/interfaces.h"
 #include "Core/Localization.h"
 #include "Game/characters.h"
+#include "Game/Scripts/BoxEditor.h"
 #include "Game/Scripts/ScriptHotSwap.h"
 #include "Game/Scripts/ScriptLibrary.h"
 #include "Game/Scripts/ScriptOnline.h"
 #include "Game/Scripts/ScriptTuner.h"
+#include "Game/Scripts/SystemRules.h"
 #include "Overlay/Widget/LabUi.h"
 #include "Overlay/imgui_utils.h"
 #include "Palette/NativePalettes.h"
@@ -36,6 +39,28 @@ namespace MainMenu
 		char g_editFilter[32] = {};
 		char g_saveName[48] = {};
 		std::string g_editMessage;
+		bool g_editRules = false;
+		char g_rulesName[48] = {};
+		std::string g_rulesMessage;
+
+		std::string CommonName() { return L("System (bursts, Barrier, rules)"); }
+
+		// Whose script `owner` runs now: its tag, null when there is none.
+		const char* TagOf(int owner)
+		{
+			if (owner == ScriptHotSwap::kCommon)
+				return ScriptLibrary::kCommonTag;
+			const CharData* data = (owner ? g_interfaces.player2 : g_interfaces.player1).GetData();
+			return data ? NativePalettes::CharTag(data->charIndex) : nullptr;
+		}
+
+		std::string NameOf(int owner, bool shared)
+		{
+			if (owner == ScriptHotSwap::kCommon)
+				return CommonName();
+			const CharData* data = (owner ? g_interfaces.player2 : g_interfaces.player1).GetData();
+			return std::string(shared ? "P1 + P2 " : owner ? "P2 " : "P1 ") + getCharacterNameByIndexA(data->charIndex);
+		}
 
 		bool Changes(const Version& version, const std::string& tag)
 		{
@@ -115,9 +140,9 @@ namespace MainMenu
 				selection.byCharacter.clear();
 				changed = true;
 			}
-			for (int i = 0; i < getCharactersCount(); ++i)
+			for (int i = -1; i < getCharactersCount(); ++i)
 			{
-				const char* tag = NativePalettes::CharTag(i);
+				const char* tag = i < 0 ? ScriptLibrary::kCommonTag : NativePalettes::CharTag(i);
 				if (!tag || !std::any_of(versions.begin(), versions.end(), [&](const Version& v) { return Changes(v, tag); }))
 					continue;
 				ImGui::PushID(tag);
@@ -133,7 +158,7 @@ namespace MainMenu
 					changed = true;
 				}
 				ImGui::SameLine();
-				ImGui::TextUnformatted(getCharacterNameByIndexA(i).c_str());
+				ImGui::TextUnformatted((i < 0 ? CommonName() : getCharacterNameByIndexA(i)).c_str());
 				ImGui::PopID();
 			}
 			ImGui::PopItemWidth();
@@ -149,16 +174,16 @@ namespace MainMenu
 			if (!ready)
 			{
 				g_editor.End();
+				g_editRules = false;
 				LabUi::Hint(L(why.c_str()).c_str());
 				return;
 			}
-			LabUi::Hint(L("Takes effect from each move's next use. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.").c_str());
+			LabUi::Hint(L("Takes effect from each move's next use, boxes from the next sprite. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.").c_str());
 			const bool shared = ScriptHotSwap::SharesScript();
-			for (int owner = 0; owner < (shared ? 1 : 2); ++owner)
+			for (int owner = 0; owner < ScriptHotSwap::kOwners; ++owner)
 			{
-				const CharData* data = (owner ? g_interfaces.player2 : g_interfaces.player1).GetData();
-				const char* tag = NativePalettes::CharTag(data->charIndex);
-				if (!tag)
+				const char* tag = TagOf(owner);
+				if (!tag || (owner == 1 && shared))
 					continue;
 				ImGui::PushID(owner);
 				const ScriptHotSwap::Status status = ScriptHotSwap::GetStatus(owner);
@@ -167,6 +192,7 @@ namespace MainMenu
 				if (VersionCombo("##live", versions, tag, status.label, L("As loaded"), picked))
 				{
 					g_editor.End();
+					BoxEditor::g_session.End();
 					if (picked.empty())
 						ScriptHotSwap::RequestLoaded(owner);
 					else
@@ -174,7 +200,7 @@ namespace MainMenu
 				}
 				ImGui::PopItemWidth();
 				ImGui::SameLine();
-				ImGui::Text("%s %s", shared ? "P1 + P2" : owner ? "P2" : "P1", getCharacterNameByIndexA(data->charIndex).c_str());
+				ImGui::TextUnformatted(NameOf(owner, shared).c_str());
 				if (status.state == ScriptHotSwap::State_Working)
 				{
 					ImGui::SameLine();
@@ -187,6 +213,15 @@ namespace MainMenu
 					g_editBlock = -1;
 					if (!g_editor.Begin(owner, tag, g_editMessage))
 						g_editor.End();
+				}
+				ImGui::SameLine();
+				if (LabUi::Button(L("Edit boxes").c_str()))
+					g_editMessage = OpenBoxEditor(owner, tag);
+				if (owner == ScriptHotSwap::kCommon)
+				{
+					ImGui::SameLine();
+					if (LabUi::Button(L("Edit rules").c_str(), g_editRules))
+						g_editRules = !g_editRules;
 				}
 				if (status.state == ScriptHotSwap::State_Failed)
 					ImGui::TextWrapped("%s", status.error.c_str());
@@ -201,8 +236,7 @@ namespace MainMenu
 			if (!g_editor.Active())
 				return;
 			// The character this was opened on is gone.
-			const CharData* data = (g_editor.Owner() ? g_interfaces.player2 : g_interfaces.player1).GetData();
-			const char* tag = data ? NativePalettes::CharTag(data->charIndex) : nullptr;
+			const char* tag = TagOf(g_editor.Owner());
 			if (!tag || g_editor.Tag() != tag)
 			{
 				g_editor.End();
@@ -210,7 +244,7 @@ namespace MainMenu
 			}
 			const float em = LabUi::Em();
 			ImGui::Separator();
-			ImGui::Text("%s: P%d %s", L("Edit numbers").c_str(), g_editor.Owner() + 1, getCharacterNameByIndexA(data->charIndex).c_str());
+			ImGui::Text("%s: %s", L("Edit numbers").c_str(), NameOf(g_editor.Owner(), false).c_str());
 			LabUi::Hint(L("Starts from the script the battle loaded. Each change runs at once.").c_str());
 			if (ImGui::Checkbox(L("Projectiles and effects").c_str(), &g_editObjects))
 				g_editBlock = -1;
@@ -289,6 +323,74 @@ namespace MainMenu
 				ImGui::TextWrapped("%s", g_editMessage.c_str());
 		}
 
+		void DrawRules()
+		{
+			if (!g_editRules)
+				return;
+			const float em = LabUi::Em();
+			ImGui::Separator();
+			ImGui::TextUnformatted(L("Edit rules").c_str());
+			LabUi::Hint(L("For both sides. Each change runs at once.").c_str());
+			SystemRules::Values values = ScriptHotSwap::CurrentRules();
+			bool run = false;
+			for (const SystemRules::Rule& rule : SystemRules::Rules())
+			{
+				if (!rule.available)
+					continue;
+				const auto set = values.find(rule.key);
+				std::vector<int> numbers = set != values.end() ? set->second : rule.original;
+				ImGui::PushID(rule.key.c_str());
+				ImGui::PushItemWidth(em * 40.0f);
+				for (size_t n = 0; n < numbers.size(); ++n)
+				{
+					ImGui::PushID((int)n);
+					if (n)
+						ImGui::SameLine();
+					ImGui::InputInt("##n", &numbers[n], 0, 0);
+					if (ImGui::IsItemDeactivatedAfterEdit())
+					{
+						numbers[n] = (std::max)(rule.low, (std::min)(rule.high, numbers[n]));
+						if (numbers == rule.original)
+							values.erase(rule.key);
+						else
+							values[rule.key] = numbers;
+						run = true;
+					}
+					if (ImGui::IsItemHovered())
+						ImGui::SetTooltip("%d", rule.original[n]);
+					ImGui::PopID();
+				}
+				ImGui::PopItemWidth();
+				ImGui::SameLine();
+				ImGui::TextUnformatted(rule.key.c_str());
+				if (ImGui::IsItemHovered())
+					ImGui::SetTooltip("%s", L(rule.about.c_str()).c_str());
+				ImGui::PopID();
+			}
+			if (LabUi::Button(L("Undo all edits").c_str(), false, values.empty()))
+			{
+				values.clear();
+				run = true;
+			}
+			if (run)
+				ScriptHotSwap::RequestRules(values, "live edit");
+			ImGui::SameLine();
+			ImGui::PushItemWidth(em * 120.0f);
+			ImGui::InputText("##rulesname", g_rulesName, sizeof(g_rulesName));
+			ImGui::PopItemWidth();
+			ImGui::SameLine();
+			if (LabUi::Button(L("Save as a version").c_str(), true, values.empty() || !g_rulesName[0]))
+			{
+				const std::string text = SystemRules::Print(values);
+				const bool saved = ScriptLibrary::IsFolderName(g_rulesName) && ScriptLibrary::EnsureFolder() &&
+					ScriptLibrary::WriteWholeFile(ScriptLibrary::Folder() + L"\\" + ScriptLibrary::ToWide(g_rulesName) + L"\\system.ini",
+						ScriptFormat::Bytes(text.begin(), text.end()), false);
+				g_rulesMessage = saved ? L("Saved.") : L("Could not save: this version may already have rules.");
+			}
+			if (!g_rulesMessage.empty())
+				ImGui::TextWrapped("%s", g_rulesMessage.c_str());
+		}
+
 		std::string OnlineText(ScriptOnline::Status status)
 		{
 			switch (status)
@@ -343,7 +445,7 @@ namespace MainMenu
 				ShellExecuteW(nullptr, L"open", ScriptLibrary::Folder().c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 			const std::vector<Version> versions = ScriptLibrary::Versions();
 			if (versions.empty())
-				LabUi::Hint(L("Put each version in a folder of its own, with its char_XX_scr.pac or scr_XX.bin files.").c_str());
+				LabUi::Hint(L("Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or system.ini files.").c_str());
 			else
 			{
 				DrawLoading(versions);
@@ -358,6 +460,8 @@ namespace MainMenu
 			ImGui::Separator();
 			DrawLive(versions);
 			DrawEditor();
+			DrawBoxEditor();
+			DrawRules();
 			if (!versions.empty())
 			{
 				ImGui::Separator();

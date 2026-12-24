@@ -2,6 +2,7 @@
 #include "Audio/RebellionIII.h"
 #include "Game/ReplayAi/BotNotes.h"
 #include "Game/ReplayAi/ReplaySim.h"
+#include "Game/Scripts/BoxEditor.h"
 #include "Game/Scripts/ScriptHotSwap.h"
 #include "Game/Scripts/ScriptLibrary.h"
 #include "Game/Scripts/ScriptOnline.h"
@@ -960,6 +961,8 @@ void WindowManager::Render()
 	ScriptOnline::Update();
 	ScriptPreload::Update();
 	ScriptHotSwap::Update();
+	if (BoxEditor::g_session.Active() && !ScriptHotSwap::Available())
+		BoxEditor::g_session.End();
 
 	if (g_interfaces.pSteamApiHelper->IsSteamOverlayActive())
 	{

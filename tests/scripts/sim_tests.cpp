@@ -2,13 +2,14 @@
 // memory with the script tables, file slots and command sizes where BBCF.exe has them, and a table
 // builder with the game's calling convention. It shows that this code does what it means to on
 // real scripts; not that the game's memory is what this code thinks it is. See README.md.
-//   sim_tests <opcode_sizes.txt> <folder with char_XX_scr.pac files> <empty work folder>
+//   sim_tests <opcode_sizes.txt> <folder with char_XX_scr.pac files> <empty work folder> <rule_places.txt>
 #include "Core/interfaces.h"
 #include "Core/logger.h"
 #include "Core/utils.h"
 #include "Game/characters.h"
 #include "Game/gamestates.h"
 #include "Game/ReplayAi/BotFarm.h"
+#include "Game/Scripts/BoxEditor.h"
 #include "Game/Scripts/ScriptHotSwap.h"
 #include "Game/Scripts/ScriptLibrary.h"
 #include "Game/Scripts/ScriptOnline.h"
@@ -17,6 +18,7 @@
 #include "Game/SnapshotApparatus/SnapshotApparatus.h"
 #include "Palette/NativePalettes.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <fstream>
 #include <functional>
@@ -24,7 +26,8 @@
 using namespace ScriptFormat;
 
 static int g_failed = 0, g_run = 0;
-#define CHECK(x) do { ++g_run; if (!(x)) { ++g_failed; printf("FAILED line %d: %s\n", __LINE__, #x); } } while (0)
+static int g_line = 0;
+#define CHECK(x) do { ++g_run; g_line = __LINE__; if (!(x)) { ++g_failed; printf("FAILED line %d: %s\n", __LINE__, #x); } } while (0)
 
 // ---- the stand-in -------------------------------------------------------------------------
 static char* g_base;
@@ -32,7 +35,7 @@ static std::wstring g_root;
 static int g_state = GameState_CharacterSelectionScreen, g_mode = GameMode_Training, g_net = -1;
 static bool g_worker = false;
 static std::shared_ptr<const ScriptLibrary::Prepared> g_agreed;
-static const char* const kTags[] = { "rg", "jn", "no", "rc" };
+static const char* const kTags[] = { "rg", "jn", "es", "ha" };
 
 interfaces_t g_interfaces;
 gameVals_t g_gameVals;
@@ -64,6 +67,20 @@ static void __cdecl Build(GameBlock* block, char* file, int size)
 
 static GameBlock* BlockAt(int index, bool objects) { return (GameBlock*)(g_base + 0xDB6AE0 + 0x48 + index * 0x30 + (objects ? 0x18 : 0)); }
 
+// The instructions the rules are in, as disassembled: "<rva> <bytes>" per line.
+static void PlaceRules(const char* path)
+{
+	std::ifstream in(path);
+	std::string rva, bytes;
+	int count = 0;
+	for (; in >> rva >> bytes; ++count)
+		for (size_t i = 0; i < bytes.size(); i += 2)
+			g_base[strtoul(rva.c_str(), nullptr, 16) + i / 2] = (char)strtoul(bytes.substr(i, 2).c_str(), nullptr, 16);
+	CHECK(count == 92);
+	const int hitstun[6] = { 10, 12, 14, 17, 19, 21 };   // a table of the game's data, not in the disassembly
+	memcpy(g_base + 0x550784, hitstun, sizeof(hitstun));
+}
+
 static void MakeGame(const char* sizes)
 {
 	g_base = (char*)VirtualAlloc(nullptr, 0x1000000, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
@@ -93,10 +110,10 @@ static Bytes ReadAll(HANDLE file)
 }
 
 // What the game does for one file: a size query, a buffer, then the read. `between` runs in the middle.
-static bool GameLoad(const std::string& tag, Bytes& fpac, std::function<void()> between = nullptr)
+static bool GameLoad(const std::string& tag, Bytes& fpac, std::function<void()> between = nullptr, const std::string& kind = "_scr.pac")
 {
-	const std::string name = "data/Char/char_" + tag + "_scr.pac";
-	const std::wstring own = GamePathW(L"data\\Char\\char_" + ScriptLibrary::ToWide(tag) + L"_scr.pac");
+	const std::string name = "data/Char/char_" + tag + kind;
+	const std::wstring own = GamePathW(L"data\\Char\\char_" + ScriptLibrary::ToWide(tag + kind));
 	HANDLE first, second;
 	const bool version = ScriptPreload::Open(name.c_str(), kSizeQuery(), first);
 	Bytes a, b;
@@ -111,7 +128,23 @@ static bool GameLoad(const std::string& tag, Bytes& fpac, std::function<void()> 
 	return version;
 }
 
-static Bytes g_archive[2];
+static Bytes g_archive[3], g_boxArchive[3];
+static bool g_keepBoxes = false;   // the game does not load the box archives again
+static char** SlotAt(int slot) { return (char**)(g_base + 0x88E4C8) + slot * 2; }
+static void Fill(int slot, Bytes& data) { SlotAt(slot)[0] = (char*)data.data(); SlotAt(slot)[1] = (char*)data.size(); }
+
+// 0x00457B50 and 0x00457AD0: the boxes of a sprite, by name, as the game finds them.
+static unsigned char* FindBoxes(int slot, const std::string& name)
+{
+	unsigned char* pac = (unsigned char*)SlotAt(slot)[0];
+	const uint32_t* header = (uint32_t*)pac;
+	const uint32_t names = header[5], stride = names + 12 - ((names + 12) & 15) + 16;
+	for (uint32_t i = 0; i < header[3]; ++i)
+		if (name == (char*)pac + 32 + i * stride)
+			return pac + header[1] + *(uint32_t*)(pac + 32 + i * stride + names + 4);
+	return nullptr;
+}
+static int RuleAt(uint32_t rva) { return *(int*)(g_base + rva); }
 static char* g_players[2];
 static CharData* g_playerSlots[2];
 
@@ -122,19 +155,32 @@ static void StartBattle(int p1, int p2, bool expectVersion = false)
 	g_state = GameState_VersusScreen;
 	ScriptPreload::Update();
 	const int chars[2] = { p1, p2 };
-	for (int i = 0; i < (p1 == p2 ? 1 : 2); ++i)
+	static const int kSlots[3] = { 0x45, 0x51, 0x60 }, kBoxes[3] = { 0x47, 0x53, 0x62 };
+	for (int i = 0; i < 3; ++i)
 	{
-		CHECK(GameLoad(kTags[chars[i]], g_archive[i]) == expectVersion);
-		char** slot = (char**)(g_base + 0x88E4C8) + (i ? 0x51 : 0x45) * 2;
-		slot[0] = (char*)g_archive[i].data();
-		slot[1] = (char*)g_archive[i].size();
+		if (i == 1 && p1 == p2)
+			continue;
+		const std::string tag = i == 2 ? "e0" : kTags[chars[i]];
+		SlotAt(kSlots[i])[0] = SlotAt(kSlots[i])[1] = nullptr;
+		const bool version = GameLoad(tag, g_archive[i]);
+		CHECK(i == 2 || version == expectVersion);
+		Fill(kSlots[i], g_archive[i]);
+		char** slot = SlotAt(kSlots[i]);
+		if (!g_keepBoxes)
+		{
+			SlotAt(kBoxes[i])[0] = SlotAt(kBoxes[i])[1] = nullptr;
+			Bytes boxes;
+			GameLoad(tag, boxes, nullptr, "_col.pac");
+			g_boxArchive[i].swap(boxes);
+			Fill(kBoxes[i], g_boxArchive[i]);
+		}
 		std::vector<PacEntry> entries; std::string error;
 		CHECK(ReadEntries(g_archive[i], entries, error));
 		for (int k = 0; k < 2; ++k)
 			Build(BlockAt(i, k != 0), slot[0] + entries[k].offset, entries[k].size);
 	}
 	int* owners = (int*)(g_base + 0xDB6AE0 + 0x3C);
-	owners[0] = 0; owners[1] = p1 == p2 ? 0 : 1;
+	owners[0] = 0; owners[1] = p1 == p2 ? 0 : 1; owners[2] = 2;
 	for (int i = 0; i < 2; ++i)
 	{
 		if (!g_players[i]) g_players[i] = (char*)calloc(1, sizeof(CharData));
@@ -183,10 +229,304 @@ static int32_t* Damage(char* file, size_t size, const std::string& name)
 static void Write(const std::wstring& path, const Bytes& data) { CHECK(ScriptLibrary::WriteWholeFile(GamePathW(path), data, true)); }
 static void Put(Bytes& b, uint32_t v) { for (int i = 0; i < 4; ++i) b.push_back((unsigned char)(v >> (8 * i))); }
 
+// Boxes, the common script and the rules.
+static void SystemTests()
+{
+	const auto own = [](const wchar_t* file)
+	{
+		Bytes raw, archive; std::string error;
+		CHECK(ScriptLibrary::ReadWholeFile(GamePathW(std::wstring(L"data\\Char\\char_") + file + L".pac"), raw) && UnpackArchive(raw, archive, error));
+		return archive;
+	};
+	const auto file = [](const Bytes& archive, const std::string& name)
+	{
+		std::vector<PacEntry> entries; std::string error;
+		CHECK(ReadEntries(archive, entries, error));
+		for (const PacEntry& e : entries)
+			if (e.name == name) return Bytes(archive.begin() + e.offset, archive.begin() + e.offset + e.size);
+		CHECK(!"no such entry");
+		return Bytes();
+	};
+	const auto version = [](const char* id) { return L"BBCF_IM\\ScriptVersions\\" + ScriptLibrary::ToWide(id) + L"\\"; };
+	const auto text = [](const std::string& s) { return Bytes(s.begin(), s.end()); };
+	const auto prepared = [](const char* id)
+	{
+		CHECK(Until([=] { return ScriptLibrary::Get(id) != nullptr; }));
+		return ScriptLibrary::Get(id);
+	};
+	std::string error;
+
+	// One hitbox-less sprite gets a bigger hurtbox and one more box: the file grows.
+	const Bytes esBoxes = own(L"es_col");
+	const std::string sprite = "es000_00.jonbin", other = "es000_01.jonbin";
+	const Bytes before = file(esBoxes, sprite);
+	CHECK(CheckBoxes(before.data(), before.size(), error));
+	Bytes bigger = before;
+	const Bytes box(before.end() - 0x14, before.end());
+	bigger.insert(bigger.end(), box.begin(), box.end());
+	++*(uint16_t*)&bigger[6 + 32 + 7];
+	CHECK(CheckBoxes(bigger.data(), bigger.size(), error) && !CheckBoxes(bigger.data(), bigger.size() - 1, error));
+	Write(version("Boxes") + L"col_es\\ES000_00.jonbin", bigger);
+	Write(version("BadBoxes") + L"col_es\\es000_00.jonbin", Bytes(bigger.begin(), bigger.end() - 3));
+	Write(version("NoSprite") + L"col_es\\es999_99.jonbin", bigger);
+	Bytes whole, packed;
+	CHECK(ReplaceEntries(esBoxes, { { other, bigger } }, whole, error) && PackArchive(whole, packed, error));
+	Write(version("Archive") + L"char_es_col.pac", packed);
+	CHECK(prepared("Boxes")->errors.empty() && prepared("Boxes")->files.count("es_col") && !ScriptAgreement::IsZero(prepared("Boxes")->digest));
+	for (const char* id : { "BadBoxes", "NoSprite" })
+	{
+		CHECK(prepared(id)->files.empty() && prepared(id)->errors.size() == 1 && ScriptAgreement::IsZero(prepared(id)->digest));
+		for (const std::string& line : prepared(id)->errors) printf("  refused as it should: %s\n", line.c_str());
+	}
+
+	StartBattle(2, 3); Frame();
+	const Bytes archive = g_boxArchive[0];
+	unsigned char* const loaded = FindBoxes(0x47, sprite);
+	CHECK(loaded && !memcmp(loaded, before.data(), before.size()));
+	char* const script = BlockAt(0, false)->file;
+	const unsigned generation = ScriptHotSwap::Generation();
+	ScriptHotSwap::RequestVersion(0, "es", "Boxes");
+	CHECK(Settle(0) == ScriptHotSwap::State_Swapped);
+	unsigned char* const mine = FindBoxes(0x47, sprite);
+	CHECK(mine != loaded && !memcmp(mine, bigger.data(), bigger.size()));
+	CHECK(FindBoxes(0x47, other) > g_boxArchive[0].data() && FindBoxes(0x47, other) < g_boxArchive[0].data() + g_boxArchive[0].size());
+	CHECK(SlotAt(0x47)[0] == (char*)g_boxArchive[0].data());            // the game frees it itself
+	CHECK(!memcmp(loaded, before.data(), before.size()));               // a sprite on screen still reads it
+	CHECK(BlockAt(0, false)->file == script && ScriptHotSwap::Generation() != generation);
+	CHECK(ScriptPreload::LastBattleWasModified());
+	ScriptHotSwap::RequestVersion(0, "es", "Archive");                  // from one version to another
+	CHECK(Settle(0) == ScriptHotSwap::State_Swapped);
+	CHECK(FindBoxes(0x47, sprite) == loaded && !memcmp(FindBoxes(0x47, other), bigger.data(), bigger.size()));
+	CHECK(!memcmp(mine, bigger.data(), bigger.size()));
+	ScriptHotSwap::RequestVersion(0, "es", "BadBoxes");
+	CHECK(Settle(0) == ScriptHotSwap::State_Failed && FindBoxes(0x47, sprite) == loaded);
+	ScriptHotSwap::RequestLoaded(0);
+	CHECK(Settle(0) == ScriptHotSwap::State_Idle && g_boxArchive[0] == archive);
+
+	// Boxes and script in one version, the script fails: the boxes do not stay
+	Bytes scripts = own(L"es_scr"), es = file(scripts, "scr_es.bin");
+	Script parsed; CHECK(ParseScript(es.data(), es.size(), ScriptLibrary::Sizes(), parsed, error));
+	Write(version("Both") + L"col_es\\es000_00.jonbin", bigger);
+	Write(version("Both") + L"scr_es.bin", es);
+	CHECK(prepared("Both")->errors.empty() && prepared("Both")->files.size() == 2);
+	g_failBuild = 2;
+	ScriptHotSwap::RequestVersion(0, "es", "Both");
+	CHECK(Settle(0) == ScriptHotSwap::State_Failed && g_failBuild == 0 && g_boxArchive[0] == archive && BlockAt(0, false)->file == script);
+	ScriptHotSwap::RequestVersion(0, "es", "Both");
+	CHECK(Settle(0) == ScriptHotSwap::State_Swapped && !memcmp(FindBoxes(0x47, sprite), bigger.data(), bigger.size()) && BlockAt(0, false)->file != script);
+
+	// The game keeps the box archive for the next battle: what was changed in it goes
+	g_keepBoxes = true; StartBattle(2, 3); Frame(); g_keepBoxes = false;
+	CHECK(g_boxArchive[0] == archive && ScriptHotSwap::GetStatus(0).label.empty());
+	// The same, with only boxes changed and nothing loaded again
+	ScriptHotSwap::RequestVersion(0, "es", "Boxes");
+	CHECK(Settle(0) == ScriptHotSwap::State_Swapped && g_boxArchive[0] != archive);
+	g_state = GameState_CharacterSelectionScreen; Frame();
+	g_state = GameState_InMatch; Frame();
+	CHECK(g_boxArchive[0] == archive);
+	// ... or it loads another at once
+	ScriptHotSwap::RequestVersion(0, "es", "Boxes");
+	CHECK(Settle(0) == ScriptHotSwap::State_Swapped);
+	StartBattle(3, 2); Frame();
+	const Bytes ha = own(L"ha_col");
+	CHECK(g_boxArchive[0] == ha && g_boxArchive[1] == archive);
+
+	// Boxes with a battle load
+	const auto choose = [](const char* tag, const char* id) { ScriptLibrary::Selection s; if (*id) s.byCharacter[tag] = id; ScriptLibrary::SetSelection(s); };
+	choose("es", "Archive");
+	StartBattle(2, 3); Frame();
+	CHECK(g_boxArchive[0] == whole);
+	choose("", "");
+
+	// The box editor
+	{
+		using BoxEditor::Box;
+		StartBattle(2, 3); Frame();
+		BoxEditor::Session& editor = BoxEditor::g_session;
+		CHECK(editor.Begin(0, "es", error) && editor.Sprites().size() > 100 && editor.Has("es000_00") && !editor.Has("nothing") && !editor.Edited());
+		std::vector<Box> boxes = editor.Boxes("es000_00");
+		CHECK(!boxes.empty() && editor.Set("es000_00", boxes) && !editor.Edited());       // written back the same
+		boxes.push_back({ BoxEditor::kHitbox, -300, -200, 150, 80 });
+		CHECK(editor.Set("es000_00", boxes) && editor.SpriteEdited("es000_00") && editor.Boxes("es000_00").size() == boxes.size());
+		const std::vector<Box> many(BoxEditor::kMaxBoxes + 1);
+		CHECK(!editor.Set("es000_00", many) && !editor.Set("nothing", boxes));
+		std::vector<Box> shown; int selected;
+		BoxEditor::g_sprite = "es000_01"; BoxEditor::g_box = 0;
+		CHECK(BoxEditor::Preview("es000_00", shown, selected) && shown.size() == boxes.size() && selected == -1);
+		CHECK(BoxEditor::Preview("es000_01", shown, selected) && selected == 0 && !BoxEditor::Preview("es000_02", shown, selected));
+		editor.Run();
+		CHECK(g_boxArchive[0] == archive);                                               // at the next tick
+		Frame();
+		CHECK(ScriptHotSwap::GetStatus(0).state == ScriptHotSwap::State_Swapped && ScriptHotSwap::GetStatus(0).label == "live edit");
+		std::vector<Box> read;
+		const auto inGame = [&](const char* name, size_t size) { const unsigned char* at = FindBoxes(0x47, name); return Bytes(at, at + size); };
+		const size_t grown = before.size() + sizeof(Box);
+		CHECK(ReadBoxes(inGame("es000_00.jonbin", grown), read, error) && std::any_of(read.begin(), read.end(),
+			[](const Box& b) { return b.kind == 1 && b.x == -300 && b.y == -200 && b.width == 150 && b.height == 80; }));
+		for (size_t i = 1; i < read.size(); ++i) CHECK(read[i - 1].kind <= read[i].kind);
+
+		// The same file again is not another copy
+		const unsigned char* const first = FindBoxes(0x47, "es000_00.jonbin");
+		std::vector<Box> second = editor.Boxes("es000_01");
+		second.push_back({ BoxEditor::kHurtbox, 1, 2, 3, 4 });
+		CHECK(editor.Set("es000_01", second)); editor.Run(); Frame();
+		CHECK(FindBoxes(0x47, "es000_00.jonbin") == first);
+
+		// With numbers edited too: undoing those leaves the boxes, and the other way round
+		ScriptHotSwap::Scripts loadedScripts, edit;
+		CHECK(ScriptHotSwap::CopyLoaded(0, loadedScripts, error));
+		edit.main = std::make_shared<Bytes>(*loadedScripts.main);
+		char* const gameScript = BlockAt(0, false)->file;
+		ScriptHotSwap::Request(0, edit, "live edit");
+		CHECK(Settle(0) == ScriptHotSwap::State_Swapped && BlockAt(0, false)->file != gameScript && FindBoxes(0x47, "es000_00.jonbin") == first);
+		ScriptHotSwap::Request(0, ScriptHotSwap::Scripts(), "");
+		CHECK(Settle(0) == ScriptHotSwap::State_Swapped && BlockAt(0, false)->file == gameScript && FindBoxes(0x47, "es000_00.jonbin") == first);
+
+		// Saved, it is a version with those two sprites only
+		CHECK(!editor.SaveAs("a/b", error));
+		CHECK(editor.SaveAs("Edited", error) && !editor.SaveAs("Edited", error));
+		// Its folder may have been seen before its files
+		CHECK(Until([&] { const auto p = ScriptLibrary::Get("Edited"); return p && p->files.count("es_col"); }));
+		CHECK(prepared("Edited")->errors.empty());
+		Bytes raw, savedArchive;
+		CHECK(ScriptLibrary::ReadWholeFile(prepared("Edited")->files.at("es_col"), raw) && UnpackArchive(raw, savedArchive, error));
+		std::vector<PacEntry> savedEntries; int differ = 0;
+		CHECK(ReadEntries(savedArchive, savedEntries, error));
+		for (const PacEntry& e : savedEntries)
+			differ += file(savedArchive, e.name) != file(esBoxes, e.name);
+		CHECK(differ == 2 && file(savedArchive, "es000_00.jonbin") == inGame("es000_00.jonbin", grown));
+
+		editor.Reset("es000_00"); CHECK(editor.Edited());
+		editor.Reset(); CHECK(!editor.Edited()); editor.Run(); Frame();
+		CHECK(g_boxArchive[0] == archive && ScriptHotSwap::GetStatus(0).state == ScriptHotSwap::State_Idle);
+
+		// From a version that runs: its boxes are where the edit starts, and what undoing gives back
+		ScriptHotSwap::RequestVersion(0, "es", "Edited");
+		CHECK(Settle(0) == ScriptHotSwap::State_Swapped && editor.Begin(0, "es", error) && editor.Boxes("es000_00").size() == boxes.size());
+		CHECK(editor.Set("es000_00", {})); editor.Run(); Frame();
+		CHECK(ScriptHotSwap::GetStatus(0).label == "live edit" && ReadBoxes(inGame("es000_00.jonbin", before.size() - (boxes.size() - 1) * sizeof(Box)), read, error));
+		CHECK(std::none_of(read.begin(), read.end(), [](const Box& b) { return b.kind <= 1; }));
+		editor.Reset(); editor.Run(); Frame();
+		CHECK(ScriptHotSwap::GetStatus(0).label == "Edited" && inGame("es000_00.jonbin", grown) == file(savedArchive, "es000_00.jonbin"));
+
+		// Everything asked for while paused counts at the next tick
+		ScriptHotSwap::RequestLoaded(0);
+		CHECK(editor.Set("es000_01", {})); editor.Run(); Frame();
+		CHECK(ScriptHotSwap::GetStatus(0).state == ScriptHotSwap::State_Swapped && g_boxArchive[0] != archive);
+		ScriptHotSwap::RequestLoaded(0); Frame();
+		CHECK(ScriptHotSwap::GetStatus(0).state == ScriptHotSwap::State_Idle && g_boxArchive[0] == archive);
+
+		// The common ones, then a battle without any
+		CHECK(editor.Begin(ScriptHotSwap::kCommon, "e0", error) && !editor.Sprites().empty());
+		char* const slot = SlotAt(0x47)[0];
+		SlotAt(0x47)[0] = nullptr;
+		CHECK(!editor.Begin(0, "es", error) && !error.empty());
+		SlotAt(0x47)[0] = slot;
+		editor.End(); BoxEditor::g_sprite.clear(); BoxEditor::g_box = -1;
+		CHECK(!BoxEditor::Preview("es000_00", shown, selected));
+		g_state = GameState_CharacterSelectionScreen; Frame();
+	}
+
+	// Rules
+	std::vector<std::string> off;
+	for (const SystemRules::Rule& rule : SystemRules::Rules())
+		if (!rule.available) off.push_back(rule.key);
+	CHECK(off.empty() && SystemRules::Rules().size() == 22);
+	const auto memory = [] { return std::string(g_base + 0x172000, g_base + 0x1CF000) + std::string(g_base + 0x5E2720, g_base + 0x5E9000); };
+	const std::string pristine = memory();
+	SystemRules::Values values;
+	CHECK(SystemRules::Parse("; a comment\r\n[rules]\r\nheat_cooldown = 60 ; less\r\ndecay_loss=0,1,2,3,4\nstarter_time = 100,90,80,70,60\nbarrier_regen=32\nlevel_hitstun=1,2,3,4,5,6", values, error) && values.size() == 5);
+	SystemRules::Values again;
+	CHECK(SystemRules::Parse(SystemRules::Print(values), again, error) && again == values);
+	for (const char* bad : { "nothing = 1", "heat_cooldown = 1, 2", "heat_cooldown = fast", "heat_cooldown =", "heat_cooldown", "heat_cooldown = 1\nheat_cooldown = 2",
+		"barrier_regen = 128", "heat_cooldown = 99999999999", "level_hitstop = 1,2,3,4,5,-6", "heat_cooldown = 5x", "heat_cooldown = 1," })
+		CHECK(!SystemRules::Parse(bad, again, error) && !error.empty());
+	Write(version("Rules") + L"system.ini", text("heat_cooldown = 60\ndecay_loss = 0,1,2,3,4\nstarter_time = 100,90,80,70,60\nbarrier_danger = 300\nbarrier_regen = 32\n"));
+	Write(version("Rules2") + L"system.ini", text("heat_cooldown = 61\n"));
+	Write(version("BadRules") + L"system.ini", text("heat_cooldown = 1\nnothing = 1\n"));
+	CHECK(prepared("Rules")->errors.empty() && prepared("Rules")->files.empty() && !ScriptAgreement::IsZero(prepared("Rules")->digest));
+	CHECK(prepared("Rules")->digest != prepared("Rules2")->digest);
+	CHECK(prepared("BadRules")->errors.size() == 1 && prepared("BadRules")->rules.empty() && ScriptAgreement::IsZero(prepared("BadRules")->digest));
+	const auto changed = [&] { return RuleAt(0x1C1152 + 6) == 60 && RuleAt(0x18CD57 + 3) == -2 && RuleAt(0x1C1849 + 3) == 140 && RuleAt(0x1C0DE4 + 6) == 300 &&
+		RuleAt(0x1C46C5 + 6) == 300 && RuleAt(0x1C477E + 6) == 300 && g_base[0x1C471B + 1] == 32; };
+	const auto original = [&] { return pristine == memory(); };
+
+	choose("e0", "Rules");
+	CHECK(original());                                   // nothing before a battle loads
+	StartBattle(2, 3); Frame();
+	CHECK(changed() && ScriptPreload::LastBattleWasModified());
+	ScriptHotSwap::RequestVersion(ScriptHotSwap::kCommon, "e0", "Rules2");
+	CHECK(Settle(2) == ScriptHotSwap::State_Swapped && RuleAt(0x1C1152 + 6) == 61 && RuleAt(0x1C0DE4 + 6) == 900);
+	ScriptHotSwap::RequestLoaded(ScriptHotSwap::kCommon);
+	CHECK(Settle(2) == ScriptHotSwap::State_Idle && changed());
+	g_state = GameState_CharacterSelectionScreen; Frame();
+	CHECK(original());
+	choose("", "");
+	Sleep(3100);   // sooner, it counts as the same load
+	StartBattle(2, 3); Frame();
+	CHECK(original());
+	CHECK(!ScriptPreload::LastBattleWasModified());
+	ScriptHotSwap::RequestRules({ { "level_damage", { 1, 2, 3, 4, 5, 6 } } }, "live edit");
+	CHECK(ScriptHotSwap::CurrentRules().size() == 1 && original());     // at the next tick
+	Frame();
+	CHECK(RuleAt(0x172429 + 3) == 1 && RuleAt(0x17244C + 3) == 6 && ScriptHotSwap::GetStatus(2).label == "live edit");
+	ScriptHotSwap::RequestRules({ { "level_damage", { 1, 2, 3 } } }, "live edit"); Frame();
+	CHECK(ScriptHotSwap::GetStatus(2).state == ScriptHotSwap::State_Failed && RuleAt(0x172429 + 3) == 1);
+	ScriptHotSwap::RequestRules({ { "rapid_cancel_cost", { 2500 } }, { "heat_gain", { 361, 201, 91, 51 } }, { "overdrive_regen", { 0, 1, 2 } },
+		{ "active_flow_time", { 20 } }, { "active_flow_proration", { 15 } }, { "level_proration", { 76, 81, 86, 90, 93, 95 } }, { "level_guard_crush", { 1, 2, 3, 4, 5, 6 } } }, "live edit");
+	Frame();
+	const auto param = [](int id) { return *(int*)(g_base + 0x5E2720 + id * 56 + 4); };
+	CHECK(RuleAt(0x1B8B1E + 1) == 2500 && RuleAt(0x197818 + 1) == -2500);                       // needed, taken
+	CHECK(param(0x1BD) == 361 && param(0x1BE) == 201 && param(0x1BF) == 91 && param(0x1C0) == 51 && param(0x1C1) == 1100);
+	CHECK(param(0x1C5) == 0 && RuleAt(0x1CC781 + 1) == 0 && param(0x1C7) == 2 && RuleAt(0x1CC77C + 1) == 2);   // a 0 in the table falls back on the code's
+	CHECK(param(0x1CE) == 20 && RuleAt(0x1C36DA + 6) == 1200 && RuleAt(0x1C3C62 + 6) == 1200 && g_base[0x1C1C7C + 3] == 15);
+	CHECK(RuleAt(0x1CEE1C + 6) == 76 && RuleAt(0x1CEE4E + 6) == 95 && RuleAt(0x1725B5 + 3) == 1 && RuleAt(0x172429 + 3) == 300);
+	g_state = GameState_CharacterSelectionScreen; Frame(); Frame();
+	CHECK(original() && ScriptHotSwap::GetStatus(2).label.empty() && ScriptHotSwap::GetStatus(2).state == ScriptHotSwap::State_Idle);
+
+	// Online: only what was agreed, in the digest, and never in another mode
+	g_mode = GameMode_Online; g_agreed = prepared("Rules");
+	StartBattle(2, 3); Frame();
+	CHECK(changed() && ScriptPreload::LoadedOnlineDigest() == prepared("Rules")->digest);
+	g_agreed = nullptr; choose("e0", "Rules");
+	StartBattle(2, 3); Frame();
+	CHECK(original() && ScriptAgreement::IsZero(ScriptPreload::LoadedOnlineDigest()));
+	g_mode = GameMode_ReplayTheater; StartBattle(2, 3); Frame(); CHECK(original());
+	g_mode = GameMode_Training;
+	g_state = GameState_CharacterSelectionScreen; Frame();
+	g_net = 3; g_state = GameState_VersusScreen; ScriptPreload::Update(); CHECK(original());   // a lobby opened since
+	g_net = -1; g_state = GameState_CharacterSelectionScreen; Frame();
+	choose("", "");
+
+	// The common script, live, then a mirror match
+	Bytes objects = file(own(L"e0_scr"), "scr_e0ea.bin");
+	int32_t* burst = Damage((char*)objects.data(), objects.size(), "BurstObj");
+	CHECK(burst != nullptr);
+	if (burst) *burst = 1234;
+	Write(version("Burst") + L"scr_e0ea.bin", objects);
+	StartBattle(2, 3); Frame();
+	char* const common = BlockAt(2, true)->file;
+	ScriptHotSwap::RequestVersion(ScriptHotSwap::kCommon, "e0", "Burst");
+	CHECK(Settle(2) == ScriptHotSwap::State_Swapped && BlockAt(2, true)->file != common);
+	CHECK(*Damage(BlockAt(2, true)->file, objects.size(), "BurstObj") == 1234 && BlockAt(0, false)->file != BlockAt(2, false)->file);
+	CHECK(ScriptHotSwap::GetStatus(0).state == ScriptHotSwap::State_Idle && ScriptHotSwap::GetStatus(1).label.empty());
+	StartBattle(2, 2); Frame();
+	CHECK(ScriptHotSwap::GetStatus(2).label.empty());
+	ScriptHotSwap::RequestVersion(ScriptHotSwap::kCommon, "e0", "Burst");
+	CHECK(Settle(2) == ScriptHotSwap::State_Swapped);
+	Frame();
+	CHECK(ScriptHotSwap::GetStatus(2).label == "Burst");
+	ScriptTuner::Session session;
+	CHECK(session.Begin(ScriptHotSwap::kCommon, "e0", error) && !session.Blocks(true).empty());
+}
+
 int main(int argc, char** argv)
 {
-	if (argc < 4) return 2;
+	setvbuf(stdout, nullptr, _IONBF, 0);   // a crash must not take the failures with it
+	std::set_terminate([] { printf("FAILED: an exception, in or after the check of line %d\n", g_line); _exit(1); });
+	if (argc < 5) return 2;
 	MakeGame(argv[1]);
+	PlaceRules(argv[4]);
 	g_root = ScriptLibrary::ToWide(argv[3]);
 	const std::wstring source = ScriptLibrary::ToWide(argv[2]);
 	CHECK(ScriptLibrary::Sizes().IsLoaded());
@@ -198,6 +538,16 @@ int main(int argc, char** argv)
 		const std::wstring name = L"char_" + ScriptLibrary::ToWide(kTags[i]) + L"_scr.pac";
 		CHECK(ScriptLibrary::ReadWholeFile(source + L"\\" + name, original[i]));
 		Write(L"data\\Char\\" + name, original[i]);
+	}
+	for (const char* file : { "es_scr", "ha_scr", "e0_scr", "es_col", "ha_col", "e0_col" })
+	{
+		Bytes data;
+		const std::wstring name = L"char_" + ScriptLibrary::ToWide(file) + L".pac";
+		CHECK(ScriptLibrary::ReadWholeFile(source + L"\\" + name, data));
+		Write(L"data\\Char\\" + name, data);
+		if (std::string(file) == "es_col")   // rg and jn have none in the test data
+			for (const wchar_t* other : { L"rg", L"jn" })
+				Write(L"data\\Char\\char_" + std::wstring(other) + L"_col.pac", data);
 	}
 	CHECK(UnpackArchive(original[0], fpac, error) && ReadEntries(fpac, entries, error));
 	script.assign(fpac.begin() + entries[0].offset, fpac.begin() + entries[0].offset + entries[0].size);
@@ -275,7 +625,10 @@ int main(int argc, char** argv)
 	g_state = GameState_CharacterSelectionScreen; ScriptPreload::Update();
 	g_mode = GameMode_Online; g_agreed = edited; ScriptPreload::Update();
 	CHECK(ScriptAgreement::IsZero(ScriptPreload::LoadedOnlineDigest()));          // nothing loaded yet
-	CHECK(GameLoad("rg", got) && ScriptPreload::LoadedOnlineDigest() == edited->digest);
+	CHECK(GameLoad("rg", got) && ScriptAgreement::IsZero(ScriptPreload::LoadedOnlineDigest()));   // nor the rules set
+	g_state = GameState_VersusScreen; ScriptPreload::Update();
+	CHECK(ScriptPreload::LoadedOnlineDigest() == edited->digest);
+	g_state = GameState_CharacterSelectionScreen;
 	g_agreed = nullptr; g_mode = GameMode_Training; ScriptPreload::Update();
 
 	// Live swap
@@ -362,6 +715,8 @@ int main(int argc, char** argv)
 	CHECK(Until([&] { return ScriptLibrary::Get("Edited") != stale; }));
 	Settle(1); Until([] { return false; }, 300);
 	CHECK(BlockAt(0, false)->file == mirror);            // the last battle's choice is not this one's
+
+	SystemTests();
 
 	// Battles, one after another, with everything released in between
 	for (int i = 0; i < 6; ++i)

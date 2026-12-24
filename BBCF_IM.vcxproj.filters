@@ -60,6 +60,15 @@
     <ClCompile Include="src\Game\Scripts\ScriptTuner.cpp">
       <Filter>src\Game\Scripts</Filter>
     </ClCompile>
+    <ClCompile Include="src\Game\Scripts\BoxEditor.cpp">
+      <Filter>src\Game\Scripts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Game\Scripts\SystemRules.cpp">
+      <Filter>src\Game\Scripts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Overlay\Window\MainMenu\BoxEditorPanel.cpp">
+      <Filter>src\Game\Scripts</Filter>
+    </ClCompile>
     <ClCompile Include="src\Overlay\Window\MainMenu\ScriptVersionsCard.cpp">
       <Filter>src\Game\Scripts</Filter>
     </ClCompile>
@@ -93,7 +102,16 @@
     <ClInclude Include="src\Game\Scripts\ScriptTuner.h">
       <Filter>src\Game\Scripts</Filter>
     </ClInclude>
+    <ClInclude Include="src\Game\Scripts\BoxEditor.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Game\Scripts\SystemRules.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
     <ClInclude Include="src\Game\Scripts\ScriptAgreement.h">
+      <Filter>src\Game\Scripts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Overlay\Window\MainMenu\BoxEditorPanel.h">
       <Filter>src\Game\Scripts</Filter>
     </ClInclude>
     <ClInclude Include="src\Overlay\Window\MainMenu\ScriptVersionsCard.h">

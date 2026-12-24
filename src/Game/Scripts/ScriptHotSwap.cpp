@@ -12,10 +12,12 @@
 
 #include <Windows.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstring>
 #include <mutex>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 
 namespace ScriptHotSwap
@@ -31,7 +33,9 @@ namespace ScriptHotSwap
 		constexpr uintptr_t kObjectsBlock = 0x18;
 		constexpr uintptr_t kBuildRva = 0x1821F0;
 		constexpr uintptr_t kFileSlotsRva = 0x88E4C8;    // { data, size } per slot (0x0047CA50)
-		constexpr int kScriptSlots[2] = { 0x45, 0x51 };  // the script archives of index 0 and 1
+		constexpr int kIndexes = 3;                      // the characters' and the common one
+		constexpr int kScriptSlots[kIndexes] = { 0x45, 0x51, 0x60 };
+		constexpr int kBoxSlots[kIndexes] = { 0x47, 0x53, 0x62 };
 		constexpr size_t kMaxHeld = 96u * 1024 * 1024;   // the game has 2 GB for everything
 		constexpr size_t kTail = 0x400;                  // zeroes after a script, as in an archive
 		constexpr DWORD kFreeAfterMs = 10000;
@@ -51,7 +55,7 @@ namespace ScriptHotSwap
 
 		struct Slot { char* data; uint32_t size; };
 
-		// One of the two loaded scripts (not a side: a mirror match uses only the first).
+		// One of the loaded scripts (not a side: a mirror match uses only the first).
 		struct Loaded
 		{
 			char* file[2] = {};      // the game's own: character, objects
@@ -60,28 +64,51 @@ namespace ScriptHotSwap
 			std::string label;
 		};
 
-		struct Pending
+		// A box archive whose directory was changed.
+		struct LoadedBoxes
 		{
-			bool set = false, restore = false;
+			char* data = nullptr;    // the game's own; null = nothing changed
+			uint32_t size = 0;
+			Bytes directory, ours;   // its first bytes, before and after
+		};
+
+		struct Swap
+		{
 			Scripts scripts;
+			SharedBoxFiles boxes;       // null = the ones the battle loaded
+			SystemRules::Values rules;
+			bool withScripts = false, withBoxes = false, withRules = false;   // what this one is about
 			std::string label;
 		};
+
+		struct Pending
+		{
+			bool set = false, restore = false;   // restore: everything as loaded first
+			Swap swap;
+		};
+
+		// A box file of ours in g_held.
+		struct KeptBoxes { const char* data; size_t size; };
 
 		struct Held { std::unique_ptr<char[]> memory; size_t size; };
 
 		std::mutex g_lock;
-		Loaded g_loaded[2];
-		Pending g_pending[2];
-		Status g_status[2];
-		unsigned g_jobs[2] = {};   // the newest request per side; an older worker's answer is dropped
+		Loaded g_loaded[kIndexes];
+		LoadedBoxes g_boxes[kIndexes];
+		std::map<std::string, KeptBoxes> g_keptBoxes[kIndexes];
+		Pending g_pending[kOwners];
+		Status g_status[kOwners];
+		unsigned g_jobs[kOwners] = {};   // the newest request per side; an older worker's answer is dropped
 		// The version a side runs, to run it again when its files change. Main thread only.
 		struct Follow { std::string tag, id; std::shared_ptr<const ScriptLibrary::Prepared> prepared; };
-		Follow g_follow[2];
+		Follow g_follow[kOwners];
 		std::vector<Held> g_held;
 		std::vector<Held> g_leaving;
 		DWORD g_leavingSince = 0;
 		bool g_leftMatch = false;   // since the last frame of a match
 		std::atomic<unsigned> g_generation{ 0 };
+
+		const char* OwnerName(int owner) { return owner == kCommon ? "system" : owner ? "P2" : "P1"; }
 
 		char* Scene() { return GetBbcfBaseAdress() + kSceneRva; }
 
@@ -93,6 +120,11 @@ namespace ScriptHotSwap
 		int IndexOf(int owner)
 		{
 			return *reinterpret_cast<int*>(Scene() + kOwnerIndex + owner * 4);
+		}
+
+		const Slot& SlotOf(int slot)
+		{
+			return reinterpret_cast<const Slot*>(GetBbcfBaseAdress() + kFileSlotsRva)[slot];
 		}
 
 		bool BuilderLooksRight()
@@ -155,7 +187,7 @@ namespace ScriptHotSwap
 				error = "the game's script tables are not laid out as expected";
 				return false;
 			}
-			const Slot& slot = reinterpret_cast<const Slot*>(GetBbcfBaseAdress() + kFileSlotsRva)[kScriptSlots[index]];
+			const Slot& slot = SlotOf(kScriptSlots[index]);
 			if (!slot.data || slot.size < 0x60 || slot.size > 64u * 1024 * 1024)
 			{
 				error = "the script archive is not loaded";
@@ -188,6 +220,30 @@ namespace ScriptHotSwap
 			return true;
 		}
 
+		// No C++ objects in here: __try.
+		bool SameBytes(const char* memory, const unsigned char* expected, size_t size)
+		{
+			__try { return memcmp(memory, expected, size) == 0; }
+			__except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+		}
+
+		// The game still has the archive we changed. It clears the slot when it frees one, and
+		// another archive at the same address has another directory.
+		bool BoxesChanged(int index)
+		{
+			const LoadedBoxes& boxes = g_boxes[index];
+			const Slot& slot = SlotOf(kBoxSlots[index]);
+			return boxes.data && slot.data == boxes.data && slot.size == boxes.size &&
+				SameBytes(boxes.data, boxes.ours.data(), boxes.ours.size());
+		}
+
+		void RestoreBoxes(int index)
+		{
+			if (BoxesChanged(index))
+				memcpy(g_boxes[index].data, g_boxes[index].directory.data(), g_boxes[index].directory.size());
+			g_boxes[index] = LoadedBoxes();
+		}
+
 		// Forgets the battle once the match is left, and its scripts once the game has let go of
 		// them. Needs g_lock.
 		void DropFinished()
@@ -197,8 +253,11 @@ namespace ScriptHotSwap
 			const bool back = inMatch && g_leftMatch;
 			g_leftMatch = !inMatch;
 			bool gone = false;
-			for (int index = 0; index < 2; ++index)
+			for (int index = 0; index < kIndexes; ++index)
 			{
+				// A new battle may get the box archive of the last one, without a new load.
+				if (back)
+					RestoreBoxes(index);
 				Loaded& loaded = g_loaded[index];
 				if (!loaded.file[0])
 					continue;
@@ -207,17 +266,19 @@ namespace ScriptHotSwap
 					same = same && BlockOf(index, i != 0)->file == (loaded.ours[i] ? loaded.ours[i] : loaded.file[i]);
 				// A mirror match builds the first script only: the second block keeps the last
 				// battle's, and nobody runs it.
-				const bool unused = back && IndexOf(0) != index && IndexOf(1) != index;
+				const bool unused = back && IndexOf(0) != index && IndexOf(1) != index && IndexOf(kCommon) != index;
 				// Out of the match, ours stay until the game has let go of them.
-				if (same && !unused && (inMatch || loaded.ours[0] || loaded.ours[1]))
+				if (same && !unused && (inMatch || loaded.ours[0] || loaded.ours[1] || BoxesChanged(index)))
 					continue;
+				RestoreBoxes(index);
 				loaded = Loaded();
 				gone = true;
 			}
 			if (gone || left)
 			{
 				// What was asked for in that battle ends with it.
-				for (int owner = 0; owner < 2; ++owner)
+				g_loaded[kCommon].label.clear();
+				for (int owner = 0; owner < kOwners; ++owner)
 				{
 					g_status[owner] = Status();
 					g_pending[owner] = Pending();
@@ -227,8 +288,8 @@ namespace ScriptHotSwap
 				++g_generation;
 			}
 			bool inUse = false;
-			for (const Loaded& loaded : g_loaded)
-				inUse = inUse || loaded.ours[0] || loaded.ours[1];
+			for (int index = 0; index < kIndexes; ++index)
+				inUse = inUse || g_loaded[index].ours[0] || g_loaded[index].ours[1] || BoxesChanged(index);
 			const DWORD now = GetTickCount();
 			// A savestate of this battle may still point into a script that was swapped out, so
 			// nothing goes before the battle does; and then a little later, for whatever still
@@ -238,6 +299,8 @@ namespace ScriptHotSwap
 				for (Held& held : g_held)
 					g_leaving.push_back(std::move(held));
 				g_held.clear();
+				for (auto& kept : g_keptBoxes)
+					kept.clear();
 				g_leavingSince = now;
 			}
 			if (!g_leaving.empty() && now - g_leavingSince > kFreeAfterMs)
@@ -247,8 +310,13 @@ namespace ScriptHotSwap
 		// False when nothing was ever swapped or asked for: no game memory is read then.
 		bool InUse()
 		{
-			return g_loaded[0].file[0] || g_loaded[1].file[0] || g_pending[0].set || g_pending[1].set ||
-				!g_held.empty() || !g_leaving.empty();
+			for (const Loaded& loaded : g_loaded)
+				if (loaded.file[0])
+					return true;
+			for (int owner = 0; owner < kOwners; ++owner)
+				if (g_pending[owner].set || g_status[owner].state != State_Idle)
+					return true;
+			return !g_held.empty() || !g_leaving.empty();
 		}
 
 		char* Keep(const Bytes& script)
@@ -270,54 +338,201 @@ namespace ScriptHotSwap
 			return g_held.back().memory.get();
 		}
 
-		// Needs g_lock.
-		bool Apply(int index, const Pending& pending, std::string& error)
+		// The box archive the game loaded, with its directory as it was. Needs g_lock.
+		bool ReadLoadedBoxes(int index, Bytes& own, std::vector<ScriptFormat::PacEntry>& entries, std::string& error)
 		{
-			if (!FindLoaded(index, error))
+			const Slot& slot = SlotOf(kBoxSlots[index]);
+			if (!slot.data || slot.size < 0x60 || slot.size > 64u * 1024 * 1024)
+			{
+				error = "the box archive is not loaded";
 				return false;
+			}
+			own.assign(slot.data, slot.data + slot.size);
+			if (BoxesChanged(index))
+				std::copy(g_boxes[index].directory.begin(), g_boxes[index].directory.end(), own.begin());
+			return ScriptFormat::ReadEntries(own, entries, error);
+		}
+
+		// Points the loaded archive at `wanted`'s files, those that differ. Needs g_lock.
+		bool ApplyBoxes(int index, const SharedBoxFiles& wanted, std::string& error)
+		{
+			RestoreBoxes(index);
+			if (!wanted)
+				return true;
+			Bytes own;
+			std::vector<ScriptFormat::PacEntry> entries;
+			if (!ReadLoadedBoxes(index, own, entries, error))
+				return false;
+
+			// A file that was swapped in before in this battle is still there: only new ones are
+			// copied, or each edit would keep the whole version again.
+			std::map<std::string, KeptBoxes>& kept = g_keptBoxes[index];
+			struct Move { const ScriptFormat::PacEntry* entry; const Bytes* file; size_t at; bool copy; };
+			std::vector<Move> moves;
+			Bytes files;
+			size_t dataStart = own.size();
+			for (const auto& entry : entries)
+			{
+				dataStart = (std::min)(dataStart, entry.offset);
+				const auto found = wanted->find(entry.name);
+				if (found == wanted->end())
+					continue;
+				const Bytes& file = found->second;
+				if (file.size() == entry.size && std::equal(file.begin(), file.end(), own.begin() + entry.offset))
+					continue;
+				if (!ScriptFormat::CheckBoxes(file.data(), file.size(), error))
+				{
+					error = entry.name + ": " + error;
+					return false;
+				}
+				const auto old = kept.find(entry.name);
+				const bool copy = old == kept.end() || old->second.size != file.size() || memcmp(old->second.data, file.data(), file.size()) != 0;
+				moves.push_back({ &entry, &file, files.size(), copy });
+				if (!copy)
+					continue;
+				files.insert(files.end(), file.begin(), file.end());
+				files.resize((files.size() + 15) & ~(size_t)15);
+			}
+			if (moves.empty())
+				return true;
+			const char* memory = files.empty() ? nullptr : Keep(files);
+			if (!files.empty() && !memory)
+			{
+				error = "too many swaps in this battle: go back to character select";
+				return false;
+			}
+			uint32_t header;   // where the offsets count from
+			memcpy(&header, &own[4], sizeof(header));
+			LoadedBoxes boxes;
+			boxes.data = SlotOf(kBoxSlots[index]).data;
+			boxes.size = SlotOf(kBoxSlots[index]).size;
+			boxes.directory.assign(own.begin(), own.begin() + (std::min)(dataStart, (size_t)header));
+			boxes.ours = boxes.directory;
+			for (const Move& move : moves)
+			{
+				KeptBoxes& file = kept[move.entry->name];
+				if (move.copy)
+					file = { memory + move.at, move.file->size() };
+				const uint32_t record[2] = {
+					(uint32_t)(reinterpret_cast<uintptr_t>(file.data) - reinterpret_cast<uintptr_t>(boxes.data) - header),
+					(uint32_t)file.size };
+				memcpy(&boxes.ours[move.entry->record], record, sizeof(record));
+			}
+			memcpy(boxes.data, boxes.ours.data(), boxes.ours.size());
+			g_boxes[index] = std::move(boxes);
+			return true;
+		}
+
+		// Everything of `index` as the battle loaded it. Needs g_lock and a FindLoaded.
+		void RestoreAll(int index)
+		{
+			Loaded& loaded = g_loaded[index];
+			for (int i = 0; i < 2; ++i)
+			{
+				if (BlockOf(index, i != 0)->file != loaded.file[i])
+					CallBuild(BlockOf(index, i != 0), loaded.file[i], (int)loaded.size[i]);
+				loaded.ours[i] = nullptr;
+			}
+			loaded.label.clear();
+			RestoreBoxes(index);
+			std::string ignored;
+			if (index == kCommon)
+				SystemRules::Apply(SystemRules::OfBattle(), ignored);
+			++g_generation;
+		}
+
+		// Needs g_lock.
+		bool ApplyScripts(int index, const Scripts& wanted, std::string& error)
+		{
 			Loaded& loaded = g_loaded[index];
 			char* next[2] = {};
 			size_t size[2] = { loaded.size[0], loaded.size[1] };
-			if (!pending.restore)
+			const SharedBytes scripts[2] = { wanted.main, wanted.objects };
+			for (int i = 0; i < 2; ++i)
 			{
-				const SharedBytes scripts[2] = { pending.scripts.main, pending.scripts.objects };
-				for (int i = 0; i < 2; ++i)
+				if (!scripts[i])
+					continue;
+				next[i] = Keep(*scripts[i]);
+				if (!next[i])
 				{
-					if (!scripts[i])
-						continue;
-					next[i] = Keep(*scripts[i]);
-					if (!next[i])
-					{
-						error = "too many swaps in this battle: go back to character select";
-						return false;
-					}
-					size[i] = scripts[i]->size();
+					error = "too many swaps in this battle: go back to character select";
+					return false;
 				}
+				size[i] = scripts[i]->size();
 			}
 			for (int i = 0; i < 2; ++i)
 			{
 				Block* block = BlockOf(index, i != 0);
 				char* file = next[i] ? next[i] : loaded.file[i];
-				if (block->file == file)
-					continue;
-				if (!CallBuild(block, file, (int)size[i]) || !Consistent(block) || block->file != file)
+				if (block->file != file &&
+					(!CallBuild(block, file, (int)size[i]) || !Consistent(block) || block->file != file))
 				{
 					error = "the game could not take the script: go back to character select";
 					LOG(0, "[Scripts] building the tables failed (index %d, %s)\n", index, i ? "objects" : "character");
-					// Both back to the game's own: a character on one version and its objects on
-					// another is worse than no swap.
-					for (int k = 0; k < 2; ++k)
-					{
-						CallBuild(BlockOf(index, k != 0), loaded.file[k], (int)loaded.size[k]);
-						loaded.ours[k] = nullptr;
-					}
-					loaded.label.clear();
-					++g_generation;
 					return false;
 				}
 				loaded.ours[i] = next[i];
 			}
-			loaded.label = pending.restore ? std::string() : pending.label;
+			return true;
+		}
+
+		// Adds to what waits for the next tick: parts it is not about stay. Needs g_lock.
+		void Merge(int owner, const Swap& swap)
+		{
+			Pending& pending = g_pending[owner];
+			pending.set = true;
+			if (swap.withScripts)
+			{
+				pending.swap.withScripts = true;
+				pending.swap.scripts = swap.scripts;
+			}
+			if (swap.withBoxes)
+			{
+				pending.swap.withBoxes = true;
+				pending.swap.boxes = swap.boxes;
+			}
+			if (swap.withRules)
+			{
+				pending.swap.withRules = true;
+				pending.swap.rules = swap.rules;
+			}
+			pending.swap.label = swap.label;
+			g_status[owner].state = State_Working;
+			g_status[owner].error.clear();
+		}
+
+		// Needs g_lock.
+		bool Apply(int index, const Pending& pending, std::string& error)
+		{
+			const Swap& swap = pending.swap;
+			Loaded& loaded = g_loaded[index];
+			// The rules are in the game's code, whatever became of the common script.
+			const bool rulesOnly = index == kCommon && !loaded.file[0] && !swap.withScripts && !swap.withBoxes;
+			if (!rulesOnly && !FindLoaded(index, error))
+				return false;
+			if (pending.restore)
+			{
+				if (!rulesOnly)
+					RestoreAll(index);
+				loaded.label.clear();
+				if (index == kCommon && !SystemRules::Apply(SystemRules::OfBattle(), error))
+					return false;
+			}
+			// All of it or none: a script on one version and its boxes or objects on another is
+			// worse than no swap.
+			if ((swap.withScripts && !ApplyScripts(index, swap.scripts, error)) ||
+				(swap.withBoxes && !ApplyBoxes(index, swap.boxes, error)) ||
+				(swap.withRules && !SystemRules::Apply(swap.rules, error)))
+			{
+				if (!rulesOnly)
+					RestoreAll(index);
+				return false;
+			}
+			if (swap.withScripts || swap.withBoxes || swap.withRules)
+				loaded.label = swap.label;
+			// One part went back to the loaded one, another did not.
+			if (loaded.label.empty() && (loaded.ours[0] || loaded.ours[1] || BoxesChanged(index)))
+				loaded.label = "live edit";
 			return true;
 		}
 
@@ -344,13 +559,13 @@ namespace ScriptHotSwap
 			return true;
 		}
 
-		// Worker thread: checks, then hands the scripts to the next pre-tick.
-		void Finish(int owner, unsigned job, const Scripts& loaded, const Scripts& scripts, const std::string& label, std::string error)
+		// Worker thread: checks, then hands the swap to the next pre-tick.
+		void Finish(int owner, unsigned job, const Scripts& loaded, const Swap& swap, std::string error)
 		{
-			if (error.empty() && scripts.main)
-				Check(*loaded.main, *scripts.main, "character", error);
-			if (error.empty() && scripts.objects)
-				Check(*loaded.objects, *scripts.objects, "objects", error);
+			if (error.empty() && swap.scripts.main)
+				Check(*loaded.main, *swap.scripts.main, "character", error);
+			if (error.empty() && swap.scripts.objects)
+				Check(*loaded.objects, *swap.scripts.objects, "objects", error);
 			std::lock_guard<std::mutex> guard(g_lock);
 			if (g_jobs[owner] != job)
 				return;
@@ -358,22 +573,30 @@ namespace ScriptHotSwap
 			{
 				g_status[owner].state = State_Failed;
 				g_status[owner].error = error;
-				LOG(1, "[Scripts] swap refused for P%d: %s\n", owner + 1, error.c_str());
+				LOG(1, "[Scripts] swap refused for %s: %s\n", OwnerName(owner), error.c_str());
 				return;
 			}
-			g_pending[owner].set = true;
-			g_pending[owner].restore = false;
-			g_pending[owner].scripts = scripts;
-			g_pending[owner].label = label;
+			Merge(owner, swap);
 		}
 
-		bool Start(int owner, Scripts& loaded, unsigned& job)
+		bool ReadPrepared(const std::wstring& path, Bytes& archive, std::string& error)
+		{
+			Bytes raw;
+			if (ScriptLibrary::ReadWholeFile(path, raw))
+				return ScriptFormat::UnpackArchive(raw, archive, error);
+			error = "the prepared file is gone";
+			return false;
+		}
+
+		// `replace`: what waits for the next tick no longer counts.
+		bool Start(int owner, Scripts& loaded, unsigned& job, bool replace)
 		{
 			std::string error;
 			const bool ok = Available(&error) && CopyLoaded(owner, loaded, error);
 			std::lock_guard<std::mutex> guard(g_lock);
 			job = ++g_jobs[owner];
-			g_pending[owner] = Pending();
+			if (replace)
+				g_pending[owner] = Pending();
 			g_status[owner].state = ok ? State_Working : State_Failed;
 			g_status[owner].error = error;
 			return ok;
@@ -391,7 +614,7 @@ namespace ScriptHotSwap
 		std::lock_guard<std::mutex> guard(g_lock);
 		DropFinished();
 		const int index = IndexOf(owner);
-		if (index < 0 || index > 1)
+		if (index < 0 || index >= kIndexes)
 		{
 			error = "this character's script is not a player's";
 			return false;
@@ -404,20 +627,60 @@ namespace ScriptHotSwap
 		return true;
 	}
 
+	bool CopyBoxes(int owner, BoxFiles& out, std::string& error)
+	{
+		if (!BattleReady(&error))
+			return false;
+		std::lock_guard<std::mutex> guard(g_lock);
+		DropFinished();
+		error.clear();
+		const int index = IndexOf(owner);
+		Bytes own;
+		std::vector<ScriptFormat::PacEntry> entries;
+		if (index < 0 || index >= kIndexes)
+			error = "this character's script is not a player's";
+		if (!error.empty() || !ReadLoadedBoxes(index, own, entries, error))
+			return false;
+		const bool changed = BoxesChanged(index);
+		uint32_t header;
+		memcpy(&header, &own[4], sizeof(header));
+		out.clear();
+		for (const auto& entry : entries)
+		{
+			const unsigned char* file = own.data() + entry.offset;
+			size_t size = entry.size;
+			const Bytes& ours = g_boxes[index].ours;
+			if (changed && memcmp(&ours[entry.record], &own[entry.record], 8) != 0)
+			{
+				uint32_t record[2];
+				memcpy(record, &ours[entry.record], sizeof(record));
+				file = reinterpret_cast<const unsigned char*>((uintptr_t)(uint32_t)(reinterpret_cast<uintptr_t>(g_boxes[index].data) + header + record[0]));
+				size = record[1];
+			}
+			out.emplace(entry.name, Bytes(file, file + size));
+		}
+		return true;
+	}
+
 	void Request(int owner, const Scripts& scripts, const std::string& label)
 	{
 		g_follow[owner] = Follow();
 		Scripts loaded;
 		unsigned job;
-		if (Start(owner, loaded, job))
-			std::thread([=] { Finish(owner, job, loaded, scripts, label, std::string()); }).detach();
+		if (!Start(owner, loaded, job, false))
+			return;
+		Swap swap;
+		swap.scripts = scripts;
+		swap.withScripts = true;
+		swap.label = label;
+		std::thread([=] { Finish(owner, job, loaded, swap, std::string()); }).detach();
 	}
 
 	void RequestVersion(int owner, const std::string& tag, const std::string& versionId)
 	{
 		Scripts loaded;
 		unsigned job;
-		if (!Start(owner, loaded, job))
+		if (!Start(owner, loaded, job, true))
 			return;
 		const auto prepared = ScriptLibrary::Get(versionId);
 		g_follow[owner].tag = tag;
@@ -425,41 +688,86 @@ namespace ScriptHotSwap
 		g_follow[owner].prepared = prepared;
 		if (!prepared)
 			return;   // Update() comes back once it is ready
-		const auto file = prepared->files.find(tag + "_scr");
-		if (file == prepared->files.end())
+		const auto scriptFile = prepared->files.find(tag + "_scr");
+		const auto boxFile = prepared->files.find(tag + "_col");
+		std::string refused;
+		for (const std::string& line : prepared->errors)
+			if (line.compare(0, tag.size() + 1, tag + "_") == 0 || (owner == kCommon && line.compare(0, 10, "system.ini") == 0))
+				refused = line;
+		if (refused.empty() && scriptFile == prepared->files.end() && boxFile == prepared->files.end() &&
+			(owner != kCommon || prepared->rules.empty()))
+			refused = "this version has nothing for this one";
+		if (!refused.empty())
 		{
 			std::lock_guard<std::mutex> guard(g_lock);
 			g_status[owner].state = State_Failed;
-			g_status[owner].error = "this version has no usable script for this character";
-			for (const std::string& line : prepared->errors)
-				if (line.compare(0, tag.size() + 4, tag + "_scr") == 0)
-					g_status[owner].error = line;
+			g_status[owner].error = refused;
 			return;
 		}
-		const std::wstring path = file->second;
-		std::thread([=]
+		Swap swap;
+		swap.label = versionId;
+		swap.withScripts = swap.withBoxes = true;
+		swap.withRules = owner == kCommon;
+		// Like the files, what a version does not have is what the battle loaded.
+		swap.rules = prepared->rules.empty() ? SystemRules::OfBattle() : prepared->rules;
+		const std::wstring scriptPath = scriptFile != prepared->files.end() ? scriptFile->second : std::wstring();
+		const std::wstring boxPath = boxFile != prepared->files.end() ? boxFile->second : std::wstring();
+		std::thread([=]() mutable
 		{
 			std::string error;
-			Bytes raw, archive;
+			Bytes archive;
 			std::vector<ScriptFormat::PacEntry> entries;
-			Scripts scripts;
-			if (!ScriptLibrary::ReadWholeFile(path, raw))
-				error = "the prepared file is gone";
-			else if (ScriptFormat::UnpackArchive(raw, archive, error) && ScriptFormat::ReadEntries(archive, entries, error))
+			if (!scriptPath.empty() && ReadPrepared(scriptPath, archive, error) && ScriptFormat::ReadEntries(archive, entries, error))
 			{
 				for (const auto& entry : entries)
 				{
 					const auto begin = archive.begin() + entry.offset;
 					if (entry.name == "scr_" + tag + ".bin")
-						scripts.main = std::make_shared<Bytes>(begin, begin + entry.size);
+						swap.scripts.main = std::make_shared<Bytes>(begin, begin + entry.size);
 					else if (entry.name == "scr_" + tag + "ea.bin")
-						scripts.objects = std::make_shared<Bytes>(begin, begin + entry.size);
+						swap.scripts.objects = std::make_shared<Bytes>(begin, begin + entry.size);
 				}
-				if (!scripts.main || !scripts.objects)
+				if (!swap.scripts.main || !swap.scripts.objects)
 					error = "its archive is incomplete";
 			}
-			Finish(owner, job, loaded, scripts, versionId, error);
+			if (error.empty() && !boxPath.empty() && ReadPrepared(boxPath, archive, error) && ScriptFormat::ReadEntries(archive, entries, error))
+			{
+				const auto boxes = std::make_shared<BoxFiles>();
+				for (const auto& entry : entries)
+					boxes->emplace(entry.name, Bytes(archive.begin() + entry.offset, archive.begin() + entry.offset + entry.size));
+				swap.boxes = boxes;
+			}
+			Finish(owner, job, loaded, swap, error);
 		}).detach();
+	}
+
+	void RequestRules(const SystemRules::Values& rules, const std::string& label)
+	{
+		g_follow[kCommon] = Follow();
+		std::lock_guard<std::mutex> guard(g_lock);
+		Swap swap;
+		swap.withRules = true;
+		swap.rules = rules;
+		swap.label = label;
+		Merge(kCommon, swap);
+	}
+
+	void RequestBoxes(int owner, const SharedBoxFiles& boxes, const std::string& label)
+	{
+		g_follow[owner] = Follow();
+		std::lock_guard<std::mutex> guard(g_lock);
+		Swap swap;
+		swap.withBoxes = true;
+		swap.boxes = boxes;
+		swap.label = label;
+		Merge(owner, swap);
+	}
+
+	SystemRules::Values CurrentRules()
+	{
+		std::lock_guard<std::mutex> guard(g_lock);
+		const Pending& pending = g_pending[kCommon];
+		return pending.swap.withRules ? pending.swap.rules : pending.restore ? SystemRules::OfBattle() : SystemRules::Running();
 	}
 
 	void RequestLoaded(int owner)
@@ -481,7 +789,7 @@ namespace ScriptHotSwap
 
 	void Update()
 	{
-		for (int owner = 0; owner < 2; ++owner)
+		for (int owner = 0; owner < kOwners; ++owner)
 		{
 			const Follow follow = g_follow[owner];
 			if (follow.id.empty())
@@ -501,7 +809,7 @@ namespace ScriptHotSwap
 		if (!InUse())
 			return;
 		DropFinished();
-		for (int owner = 0; owner < 2; ++owner)
+		for (int owner = 0; owner < kOwners; ++owner)
 		{
 			if (!g_pending[owner].set)
 				continue;
@@ -510,22 +818,23 @@ namespace ScriptHotSwap
 			const Pending pending = g_pending[owner];
 			g_pending[owner] = Pending();
 			const int index = IndexOf(owner);
-			const bool ok = ready && index >= 0 && index <= 1 && Apply(index, pending, error);
-			for (int side = 0; side < 2; ++side)
+			const bool ok = ready && index >= 0 && index < kIndexes && Apply(index, pending, error);
+			for (int side = 0; side < kOwners; ++side)
 			{
 				if (side != owner && IndexOf(side) != index)
 					continue;
-				g_status[side].state = !ok ? State_Failed : pending.restore ? State_Idle : State_Swapped;
+				g_status[side].state = !ok ? State_Failed : g_loaded[index].label.empty() ? State_Idle : State_Swapped;
 				g_status[side].error = ok ? std::string() : error;
-				if (index >= 0 && index <= 1)
+				if (index >= 0 && index < kIndexes)
 					g_status[side].label = g_loaded[index].label;   // also after a failure
 			}
 			if (!ok)
 				continue;
 			++g_generation;
-			if (!pending.restore)
+			const std::string& label = g_loaded[index].label;
+			if (!label.empty())
 				ScriptPreload::NoteSwapped();
-			LOG(1, "[Scripts] P%d: %s\n", owner + 1, pending.restore ? "back to the loaded script" : pending.label.c_str());
+			LOG(1, "[Scripts] %s: %s\n", OwnerName(owner), label.empty() ? "back to what was loaded" : label.c_str());
 		}
 	}
 

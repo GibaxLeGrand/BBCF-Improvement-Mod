@@ -4,6 +4,7 @@
 #include "Core/interfaces.h"
 #include "Game/gamestates.h"
 #include "Game/Jonb/JonbReader.h"
+#include "Game/Scripts/BoxEditor.h"
 #include "imgui_internal.h"
 #include "Core/utils.h"
 
@@ -462,6 +463,15 @@ void HitboxOverlay::DrawCollisionAreas(const CharData* charObj, const ImVec2 pla
 	const float entityRotationRad = D3DXToRadian(entityRotationDeg);
 
 	std::vector<JonbEntry> entries = JonbReader::getJonbEntries(charObj);
+	// What the box editor changed, before the game has it: it takes boxes at each new sprite.
+	std::vector<BoxEditor::Box> edited;
+	int selected = -1;
+	if (BoxEditor::Preview(charObj->currentSprite, edited, selected))
+	{
+		entries.clear();
+		for (const BoxEditor::Box& box : edited)
+			entries.push_back({ (JonbEntryType_)box.kind, box.x, box.y, box.width, box.height });
+	}
 
 	for (const JonbEntry& entry : entries)
 	{
@@ -514,7 +524,9 @@ void HitboxOverlay::DrawCollisionAreas(const CharData* charObj, const ImVec2 pla
 
 		const unsigned int colorBlue = 0xFF0033CC;
 		const unsigned int colorRed = 0xFFFF0000;
-		const unsigned int rectBorderColor = entry.type == JonbChunkType_Hurtbox ? colorBlue : colorRed;
+		const unsigned int colorYellow = 0xFFFFFF00;
+		const unsigned int rectBorderColor = &entry - entries.data() == selected ? colorYellow :
+			entry.type == JonbChunkType_Hurtbox ? colorBlue : colorRed;
 		if (this->drawHitboxHurtbox) {
 			RenderRect(pointA, pointB, pointC, pointD, rectBorderColor, m_rectThickness);
 		}

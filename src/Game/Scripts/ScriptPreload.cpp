@@ -28,6 +28,7 @@ namespace ScriptPreload
 			bool online = false;
 			ScriptAgreement::Digest digest = {};
 			std::map<std::string, std::wstring> files;
+			SystemRules::Values rules;
 		};
 
 		std::mutex g_lock;
@@ -37,6 +38,8 @@ namespace ScriptPreload
 		std::map<std::string, Decided> g_decided;
 		std::map<std::string, bool> g_loaded;   // per file of the last battle: true = a version
 		bool g_newLoad = true, g_swapped = false, g_failed = false;
+		// The rules are set once per battle, when it starts to load.
+		bool g_rulesSet = false, g_rulesChanged = false, g_rulesFailed = false;
 		DWORD g_lastQuery = 0;
 
 		bool Loading()
@@ -86,8 +89,23 @@ namespace ScriptPreload
 	void Update()
 	{
 		// Fixed from the versus screen until the match is over.
+		std::string error;
 		if (Loading())
+		{
+			std::lock_guard<std::mutex> guard(g_lock);
+			if (g_rulesSet)
+				return;
+			g_rulesSet = true;
+			const bool allowed = Mode() == g_plan.mode && (g_plan.online || SnapshotApparatus::GetNetSessionKind() == -1);
+			const SystemRules::Values rules = allowed ? g_plan.rules : SystemRules::Values();
+			g_rulesFailed = !SystemRules::ApplyForBattle(rules, error) || !allowed;
+			g_rulesChanged = !SystemRules::Running().empty();
+			if (!error.empty())
+				LOG(0, "[Scripts] the rules were not set: %s\n", error.c_str());
 			return;
+		}
+		g_rulesSet = false;
+		SystemRules::ApplyForBattle(SystemRules::Values(), error);
 		Plan plan;
 		plan.mode = Mode();
 		if (!BotFarm::IsWorker())
@@ -101,6 +119,8 @@ namespace ScriptPreload
 					const auto prepared = ScriptLibrary::Get(item.second);
 					if (!prepared)
 						continue;
+					if (item.first == ScriptLibrary::kCommonTag)
+						plan.rules = prepared->rules;
 					for (const char* kind : { "_scr", "_col" })
 					{
 						const auto file = prepared->files.find(item.first + kind);
@@ -116,6 +136,7 @@ namespace ScriptPreload
 					plan.online = true;
 					plan.digest = prepared->digest;
 					plan.files = prepared->files;
+					plan.rules = prepared->rules;
 				}
 			}
 		}
@@ -186,7 +207,7 @@ namespace ScriptPreload
 		for (const auto& item : g_loaded)
 			if (item.second)
 				return true;
-		return g_swapped;
+		return g_swapped || g_rulesChanged;
 	}
 
 	void NoteSwapped()
@@ -198,7 +219,7 @@ namespace ScriptPreload
 	ScriptAgreement::Digest LoadedOnlineDigest()
 	{
 		std::lock_guard<std::mutex> guard(g_lock);
-		return g_plan.online && !g_failed && !g_newLoad ? g_plan.digest : ScriptAgreement::Digest{};
+		return g_plan.online && !g_failed && !g_newLoad && g_rulesSet && !g_rulesFailed ? g_plan.digest : ScriptAgreement::Digest{};
 	}
 
 	bool LastBattleUsed(const char* tag)

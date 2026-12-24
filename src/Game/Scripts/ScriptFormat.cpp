@@ -131,6 +131,7 @@ namespace ScriptFormat
 				return false;
 			}
 			entry.offset = h.dataStart + offset;
+			entry.record = kFpacHeader + i * h.stride + h.nameLength + 4;
 			out.push_back(entry);
 		}
 		return true;
@@ -165,6 +166,71 @@ namespace ScriptFormat
 			out.resize((out.size() + 15) & ~(size_t)15);
 		}
 		WriteU32(&out[8], (uint32_t)out.size());
+		return true;
+	}
+
+	namespace
+	{
+		const size_t kKinds = 43, kCounts = 7, kHeader = kCounts + kKinds * 2, kPiece = 0x50;
+	}
+
+	bool CheckBoxes(const unsigned char* data, size_t size, std::string& error)
+	{
+		error = "damaged box file";
+		if (!data || size < 6 || memcmp(data, "JONB", 4) != 0)
+			return false;
+		const size_t names = 6 + kNameSize * (data[4] | data[5] << 8);
+		if (names > size || size - names < kHeader)
+			return false;
+		const unsigned char* header = data + names;
+		const size_t pieces = ReadU32(header + 3);
+		size_t boxes = 0;
+		for (size_t i = 0; i < kKinds; ++i)
+			boxes += header[kCounts + i * 2] | header[kCounts + i * 2 + 1] << 8;
+		const size_t room = size - names - kHeader;
+		if (pieces > room / kPiece || pieces * kPiece + boxes * sizeof(Box) != room)
+			return false;
+		error.clear();
+		return true;
+	}
+
+	bool ReadBoxes(const Bytes& file, std::vector<Box>& out, std::string& error)
+	{
+		out.clear();
+		if (!CheckBoxes(file.data(), file.size(), error))
+			return false;
+		const size_t header = 6 + kNameSize * (file[4] | file[5] << 8);
+		const size_t first = header + kHeader + ReadU32(&file[header + 3]) * kPiece;
+		out.resize((file.size() - first) / sizeof(Box));
+		if (!out.empty())
+			memcpy(out.data(), &file[first], out.size() * sizeof(Box));
+		return true;
+	}
+
+	bool WriteBoxes(const Bytes& file, std::vector<Box> boxes, Bytes& out, std::string& error)
+	{
+		if (!CheckBoxes(file.data(), file.size(), error))
+			return false;
+		size_t counts[kKinds] = {};
+		for (const Box& box : boxes)
+		{
+			if (box.kind < 0 || box.kind >= (int)kKinds || ++counts[box.kind] > 0xFFFF)
+			{
+				error = "not a kind of box";
+				return false;
+			}
+		}
+		std::stable_sort(boxes.begin(), boxes.end(), [](const Box& a, const Box& b) { return a.kind < b.kind; });
+		const size_t header = 6 + kNameSize * (file[4] | file[5] << 8);
+		const size_t first = header + kHeader + ReadU32(&file[header + 3]) * kPiece;
+		out.assign(file.begin(), file.begin() + first);
+		for (size_t kind = 0; kind < kKinds; ++kind)
+		{
+			out[header + kCounts + kind * 2] = (unsigned char)counts[kind];
+			out[header + kCounts + kind * 2 + 1] = (unsigned char)(counts[kind] >> 8);
+		}
+		const unsigned char* data = reinterpret_cast<const unsigned char*>(boxes.data());
+		out.insert(out.end(), data, data + boxes.size() * sizeof(Box));
 		return true;
 	}
 

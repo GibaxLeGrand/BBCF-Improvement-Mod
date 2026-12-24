@@ -1,6 +1,7 @@
 # Character script versions
 
-Loads, swaps and edits character scripts (bbscript) without touching the game's files.
+Loads, swaps and edits character scripts (bbscript), hitboxes and hurtboxes, the common script and
+some battle rules, without touching the game's files.
 Code: `src/Game/Scripts/`, card on the Game page (`ScriptVersionsCard.cpp`).
 
 **Status: never run in the game.** It builds, and it passes the tests in `tests/scripts` on the 70
@@ -15,12 +16,71 @@ One folder per version in `BBCF_IM\ScriptVersions\`, with any of:
 |---|---|
 | `scr_XX.bin`, `scr_XXea.bin` | one script (character / its objects), as bbscript rebuilds it |
 | `char_XX_scr.pac` | the whole script archive |
-| `char_XX_col.pac` | the boxes (loaded with a battle, not swapped live) |
+| `char_XX_col.pac` | all its boxes |
+| `col_XX\*.jonbin` | the boxes of some sprites only, named as in the archive |
+| `scr_e0ea.bin`, `char_e0_scr.pac`, `char_e0_col.pac` | the common script and its boxes: `BurstObj`, `GoldBurst`, Barrier, freezing, Guard Crush effects |
+| `system.ini` | battle rules, for both sides (below) |
 | `version.ini` | `name=`, `author=`, `notes=` |
 
 Rules, checked before anything is used: every command is known and whole, every index entry points
 at a state, the first block is the game's, and no state or subroutine of the game's is missing. To
 remove a move, stop registering it and keep its state.
+
+A box file must be whole (its counts add up to its size), and no sprite may lose its boxes.
+
+### `system.ini`
+
+One `key = numbers` per line; what is left out stays the game's. Values are the game's own.
+
+| Key | Numbers |
+|---|---|
+| `level_damage` | 300, 300, 500, 700, 800, 1000 (attack level 0 to 5, when a move does not say) |
+| `level_hitstop` | 8, 9, 10, 11, 12, 13 |
+| `level_hitstun` | 10, 12, 14, 17, 19, 21 (counter hit: x1.2 + 2) |
+| `level_untech` | 10, 12, 14, 17, 19, 21 (counter hit: x1.6 + 4) |
+| `level_blockstun` | 9, 11, 13, 16, 18, 20 |
+| `level_air_push_x`, `level_air_push_y` | 5000 to 5600, 23000 to 28000 |
+| `decay_time` | 120, 300, 480, 660: combo time up to which each decay step lasts |
+| `decay_loss` | 0, 2, 5, 10, 9999: hitstun and untechable time lost at each step |
+| `starter_time` | 240, 120, 60, 0, 0: combo time a very short / short / normal / long / very long starter begins with |
+| `heat_cooldown` | 180 |
+| `barrier_danger` | 900 |
+| `barrier_regen` | 16 (every 10 frames) |
+| `overdrive_regen` | 10, 15, 20 (health above 50%, above 35%, below) |
+| `level_guard_crush` | 16, 18, 20, 22, 24, 26: guard crush time, when a move does not say |
+| `level_proration` | 75, 80, 85, 89, 92, 94 (%), from the next round |
+| `heat_gain` | 360, 200, 90, 50: attacker on hit, defender on hit, attacker on block, defender on block |
+| `heat_low_health` | 1100: Heat every frame below 30% health, 1000 = 1 out of 10000 |
+| `rapid_cancel_cost` | 5000 out of 10000: what it needs and what it takes |
+| `active_flow_time` | 10 (seconds) |
+| `active_flow_proration` | 10: added to the proration (%) of hits made in Active Flow |
+| `active_flow_overdrive` | 40: Overdrive regained in Active Flow, 10 = the normal speed |
+
+Supers and Crush Triggers pay their Heat in the character's own script ("add heat", 2058), so that is
+where to change what they take. What they need first (25 or 50) is a condition of the move.
+
+These numbers are in BBCF.exe's code. Some are in its table of parameters
+(0x009E2720, 56 bytes each: name, value, default). Before anything is written, every place is checked
+against the disassembly; a rule that does not match is not offered. The values of `level_hitstun` are the one
+thing not read there (they are in the data section): they are the community's, and the rule switches
+itself off if the game has others.
+
+## The box editor
+
+"Edit boxes", in training, next to "Edit numbers". It starts from the boxes that run now, a swapped
+version's included.
+
+- "Sprite on screen" opens the one the character shows: pause on the frame to change first.
+- Drag a box to move it, a corner to resize it, or type its numbers. X and Y count from the feet:
+  negative X is in front, negative Y is up.
+- "Copy" and "Paste" carry the boxes to the move's other sprites: each has its own.
+- With the hitbox overlay on, edits show on the character at once. The game takes them the next time
+  the sprite appears.
+- "Save as a version" writes `col_XX\*.jonbin`, only the sprites that differ from the game's. It never
+  adds to a version that already has boxes for this character.
+
+A hitbox only hits while the script has the attack on. Boxes other than hurtboxes and hitboxes
+(attachment points) are kept as they are and not shown.
 
 ## How it works
 
@@ -32,6 +92,12 @@ remove a move, stop registering it and keep its state.
   so the first open decides and holds the file.
 - **Live swap** (training): calls the game's table builder `0x5821F0` on the new script, before the
   game's tick. Old scripts stay in memory until the battle is gone. Details in `ScriptHotSwap.h`.
+- **Boxes, live**: the game looks a sprite's boxes up by name in the archive (file slots `0x47`,
+  `0x53`, `0x62`) at every sprite change. The swap changes the offsets in that archive's directory,
+  not the slot: the game frees the slot's memory itself. Sprites without boxes in the loaded
+  archive cannot get any until the next battle.
+- **Common script, live**: script index 2, same calls as a character's.
+- **Rules**: written when a battle starts to load, put back when it ends (`SystemRules.cpp`).
 - **Online**: both sides offer the SHA-256 of everything the version loads. Used only when equal, in
   a player room or lobby with nobody watching; never in ranked. After loading, both compare again
   and warn. Scripts are never sent.
@@ -39,7 +105,9 @@ remove a move, stop registering it and keep its state.
 ## Limits
 
 - Health, speeds and the move list are read when the character is created: next round.
-- The common script (`scr_cmn`), effects, sprites and palettes are not versioned.
+- Other rules (burst, same move proration, the 25 / 50 / 100 Heat conditions of moves, the tag mode) are
+  code, not numbers in one place: each needs its own work.
+- Effects, sprites and palettes are not versioned.
 - A replay of a modified match only plays back with the same version chosen, and the Replay Theater
   always uses the game's own files for now. These matches are not uploaded.
 - A spectator who joins after the match has started on an agreed version will desync.
@@ -61,3 +129,14 @@ In this order; `DEBUG.txt` has a `[Scripts]` line for each step.
 10. Leave training after a swap, start another character, twenty times over.
 11. Online, two PCs, player room: same version; different versions; one side without; ranked.
 12. Frame history and the dummy's move list after a swap.
+13. "Edit rules" lists all 22 rules. Fewer: `DEBUG.txt` says which place did not match.
+14. A bigger 5A hitbox, live, with the hitbox overlay on: the overlay and the hit both follow. Back
+    to "As loaded", then leave training.
+15. A version with only boxes, loaded with a battle, then the next battle without it.
+16. `heat_cooldown`, `level_blockstun` and `decay_time` changed: the effect in training, then nothing
+    left of it in the next battle and in a replay.
+17. `rapid_cancel_cost` at 2500: possible from 25 Heat, and takes 25. `heat_gain` doubled: the gauge.
+18. The box editor: move, resize, add, paste, undo, save, load the saved version. The view faces the
+    same way as the character, on both sides, and the overlay's boxes match it.
+19. Edit boxes and numbers of the same character, undo one: the other stays.
+20. The common script with another `BurstObj` damage: loads (this confirms the file is `char_e0_scr.pac`).

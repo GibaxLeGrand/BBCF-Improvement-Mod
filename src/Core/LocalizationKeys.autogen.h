@@ -14262,8 +14262,8 @@ struct LocalizationKeysAccessor
         // Open the versions folder
         inline const char* Open_the_versions_folder() const { return Get("Open the versions folder"); }
 
-        // Put each version in a folder of its own, with its char_XX_scr.pac or scr_XX.bin files.
-        inline const char* Put_each_version_in_a_folder_of_its_own_with_its_char_XX_scr_pac_or_scr_XX_bin_files() const { return Get("Put each version in a folder of its own, with its char_XX_scr.pac or scr_XX.bin files."); }
+        // Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or system.ini files.
+        inline const char* Put_each_version_in_a_folder_of_its_own_with_its_char_XX_scr_pac_scr_XX_bin_char_XX_col_pac_or_system_ini_files() const { return Get("Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or system.ini files."); }
 
         // When a battle loads
         inline const char* When_a_battle_loads() const { return Get("When a battle loads"); }
@@ -14277,8 +14277,8 @@ struct LocalizationKeysAccessor
         // Game's own for everyone
         inline const char* Game_s_own_for_everyone() const { return Get("Game's own for everyone"); }
 
-        // Takes effect from each move's next use. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.
-        inline const char* Takes_effect_from_each_move_s_next_use_Saving_the_version_s_files_swaps_it_again_Health_speeds_and_the_move_list_change_at_the_next_round() const { return Get("Takes effect from each move's next use. Saving the version's files swaps it again. Health, speeds and the move list change at the next round."); }
+        // Takes effect from each move's next use, boxes from the next sprite. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.
+        inline const char* Takes_effect_from_each_move_s_next_use_boxes_from_the_next_sprite_Saving_the_version_s_files_swaps_it_again_Health_speeds_and_the_move_list_change_at_the_next_round() const { return Get("Takes effect from each move's next use, boxes from the next sprite. Saving the version's files swaps it again. Health, speeds and the move list change at the next round."); }
 
         // As loaded
         inline const char* As_loaded() const { return Get("As loaded"); }
@@ -14333,6 +14333,126 @@ struct LocalizationKeysAccessor
 
         // You and your opponent did not load the same character scripts. This match will desync: leave it and start again.
         inline const char* You_and_your_opponent_did_not_load_the_same_character_scripts_This_match_will_desync_leave_it_and_start_again() const { return Get("You and your opponent did not load the same character scripts. This match will desync: leave it and start again."); }
+
+        // System (bursts, Barrier, rules)
+        inline const char* System_bursts_Barrier_rules() const { return Get("System (bursts, Barrier, rules)"); }
+
+        // Edit rules
+        inline const char* Edit_rules() const { return Get("Edit rules"); }
+
+        // For both sides. Each change runs at once.
+        inline const char* For_both_sides_Each_change_runs_at_once() const { return Get("For both sides. Each change runs at once."); }
+
+        // Could not save: this version may already have rules.
+        inline const char* Could_not_save_this_version_may_already_have_rules() const { return Get("Could not save: this version may already have rules."); }
+
+        // damage, attack level 0 to 5
+        inline const char* damage_attack_level_0_to_5() const { return Get("damage, attack level 0 to 5"); }
+
+        // hitstop, attack level 0 to 5
+        inline const char* hitstop_attack_level_0_to_5() const { return Get("hitstop, attack level 0 to 5"); }
+
+        // ground hitstun, attack level 0 to 5 (counter hit: x1.2 + 2)
+        inline const char* ground_hitstun_attack_level_0_to_5_counter_hit_x1_2_2() const { return Get("ground hitstun, attack level 0 to 5 (counter hit: x1.2 + 2)"); }
+
+        // air untechable time, attack level 0 to 5 (counter hit: x1.6 + 4)
+        inline const char* air_untechable_time_attack_level_0_to_5_counter_hit_x1_6_4() const { return Get("air untechable time, attack level 0 to 5 (counter hit: x1.6 + 4)"); }
+
+        // blockstun, attack level 0 to 5
+        inline const char* blockstun_attack_level_0_to_5() const { return Get("blockstun, attack level 0 to 5"); }
+
+        // air pushback, attack level 0 to 5
+        inline const char* air_pushback_attack_level_0_to_5() const { return Get("air pushback, attack level 0 to 5"); }
+
+        // air launch height, attack level 0 to 5
+        inline const char* air_launch_height_attack_level_0_to_5() const { return Get("air launch height, attack level 0 to 5"); }
+
+        // combo time (frames) up to which each decay step lasts, steps 1 to 4
+        inline const char* combo_time_frames_up_to_which_each_decay_step_lasts_steps_1_to_4() const { return Get("combo time (frames) up to which each decay step lasts, steps 1 to 4"); }
+
+        // hitstun and untechable time lost at each decay step, steps 1 to 5
+        inline const char* hitstun_and_untechable_time_lost_at_each_decay_step_steps_1_to_5() const { return Get("hitstun and untechable time lost at each decay step, steps 1 to 5"); }
+
+        // combo time a starter begins with: very short, short, normal, long, very long
+        inline const char* combo_time_a_starter_begins_with_very_short_short_normal_long_very_long() const { return Get("combo time a starter begins with: very short, short, normal, long, very long"); }
+
+        // frames of reduced Heat gain after spending 25 or more
+        inline const char* frames_of_reduced_Heat_gain_after_spending_25_or_more() const { return Get("frames of reduced Heat gain after spending 25 or more"); }
+
+        // frames of Danger after the Barrier runs out
+        inline const char* frames_of_Danger_after_the_Barrier_runs_out() const { return Get("frames of Danger after the Barrier runs out"); }
+
+        // Barrier regained every 10 frames, out of 10000
+        inline const char* Barrier_regained_every_10_frames_out_of_10000() const { return Get("Barrier regained every 10 frames, out of 10000"); }
+
+        // Overdrive regained every frame, out of 100000: health above 50%, above 35%, below
+        inline const char* Overdrive_regained_every_frame_out_of_100000_health_above_50_above_35_below() const { return Get("Overdrive regained every frame, out of 100000: health above 50%, above 35%, below"); }
+
+        // Edit boxes
+        inline const char* Edit_boxes() const { return Get("Edit boxes"); }
+
+        // Drag a box to move it, its corners to resize it. With the hitbox overlay on, edits show on the character at once; they count from the next time the sprite appears.
+        inline const char* Drag_a_box_to_move_it_its_corners_to_resize_it_With_the_hitbox_overlay_on_edits_show_on_the_character_at_once_they_count_from_the_next_time_the_sprite_appears() const { return Get("Drag a box to move it, its corners to resize it. With the hitbox overlay on, edits show on the character at once; they count from the next time the sprite appears."); }
+
+        // Sprite on screen
+        inline const char* Sprite_on_screen() const { return Get("Sprite on screen"); }
+
+        // Hitbox
+        inline const char* Hitbox() const { return Get("Hitbox"); }
+
+        // Hurtbox
+        inline const char* Hurtbox() const { return Get("Hurtbox"); }
+
+        // Add a hurtbox
+        inline const char* Add_a_hurtbox() const { return Get("Add a hurtbox"); }
+
+        // Add a hitbox
+        inline const char* Add_a_hitbox() const { return Get("Add a hitbox"); }
+
+        // Paste
+        inline const char* Paste() const { return Get("Paste"); }
+
+        // Undo this sprite
+        inline const char* Undo_this_sprite() const { return Get("Undo this sprite"); }
+
+        // that name cannot be a folder
+        inline const char* that_name_cannot_be_a_folder() const { return Get("that name cannot be a folder"); }
+
+        // this version already has boxes for this character
+        inline const char* this_version_already_has_boxes_for_this_character() const { return Get("this version already has boxes for this character"); }
+
+        // could not read the game's file
+        inline const char* could_not_read_the_game_s_file() const { return Get("could not read the game's file"); }
+
+        // could not save
+        inline const char* could_not_save() const { return Get("could not save"); }
+
+        // guard crush time, attack level 0 to 5
+        inline const char* guard_crush_time_attack_level_0_to_5() const { return Get("guard crush time, attack level 0 to 5"); }
+
+        // combo proration (%), attack level 0 to 5, from the next round
+        inline const char* combo_proration_attack_level_0_to_5_from_the_next_round() const { return Get("combo proration (%), attack level 0 to 5, from the next round"); }
+
+        // Heat gain: attacker on hit, defender on hit, attacker on block, defender on block
+        inline const char* Heat_gain_attacker_on_hit_defender_on_hit_attacker_on_block_defender_on_block() const { return Get("Heat gain: attacker on hit, defender on hit, attacker on block, defender on block"); }
+
+        // Heat gained every frame below 30% health, in thousandths of 0.01 Heat
+        inline const char* Heat_gained_every_frame_below_30_health_in_thousandths_of_0_01_Heat() const { return Get("Heat gained every frame below 30% health, in thousandths of 0.01 Heat"); }
+
+        // Heat a Rapid Cancel needs and takes, out of 10000
+        inline const char* Heat_a_Rapid_Cancel_needs_and_takes_out_of_10000() const { return Get("Heat a Rapid Cancel needs and takes, out of 10000"); }
+
+        // how long Active Flow lasts, in seconds
+        inline const char* how_long_Active_Flow_lasts_in_seconds() const { return Get("how long Active Flow lasts, in seconds"); }
+
+        // added to the proration (%) of hits made in Active Flow
+        inline const char* added_to_the_proration_of_hits_made_in_Active_Flow() const { return Get("added to the proration (%) of hits made in Active Flow"); }
+
+        // Overdrive regained in Active Flow, in tenths of the normal speed
+        inline const char* Overdrive_regained_in_Active_Flow_in_tenths_of_the_normal_speed() const { return Get("Overdrive regained in Active Flow, in tenths of the normal speed"); }
+
+        // these are the game's own boxes
+        inline const char* these_are_the_game_s_own_boxes() const { return Get("these are the game's own boxes"); }
 };
 
 

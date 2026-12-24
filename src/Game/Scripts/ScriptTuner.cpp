@@ -173,7 +173,8 @@ namespace ScriptTuner
 	{
 		if (!Edited())
 		{
-			ScriptHotSwap::RequestLoaded(m_owner);
+			// Not RequestLoaded: boxes may be edited too.
+			ScriptHotSwap::Request(m_owner, ScriptHotSwap::Scripts(), std::string());
 			return;
 		}
 		ScriptHotSwap::Scripts scripts;

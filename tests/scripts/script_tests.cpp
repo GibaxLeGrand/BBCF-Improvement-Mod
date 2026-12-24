@@ -4,6 +4,8 @@
 #include "Game/Scripts/ScriptFormat.h"
 #include "Game/Scripts/ScriptTuner.h"
 
+#define NOMINMAX
+#include <Windows.h>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -197,6 +199,63 @@ static bool ReadFile(const std::string& path, Bytes& out)
 }
 
 // Real files, from a mod or an install.
+// Every real box file passes, and none does once cut or with a count changed.
+static void TestBoxes(const std::string& folder)
+{
+	WIN32_FIND_DATAA found;
+	HANDLE find = FindFirstFileA((folder + "/char_*_col.pac").c_str(), &found);
+	size_t archives = 0, files = 0, refused = 0, damaged = 0, missed = 0;
+	std::string error;
+	if (find != INVALID_HANDLE_VALUE)
+	{
+		do
+		{
+			Bytes file, fpac;
+			std::vector<PacEntry> entries;
+			CHECK(ReadFile(folder + "/" + found.cFileName, file) && UnpackArchive(file, fpac, error) && ReadEntries(fpac, entries, error));
+			++archives;
+			for (const PacEntry& entry : entries)
+			{
+				++files;
+				Bytes one(fpac.begin() + entry.offset, fpac.begin() + entry.offset + entry.size);
+				if (!CheckBoxes(one.data(), one.size(), error)) { ++refused; continue; }
+				std::vector<Box> boxes;
+				Bytes again;
+				CHECK(ReadBoxes(one, boxes, error) && WriteBoxes(one, boxes, again, error) && again == one);
+				for (size_t size : { one.size() - 1, one.size() / 2, (size_t)5, (size_t)0 })
+				{
+					const Bytes cut(one.begin(), one.begin() + size);   // its own memory, for AddressSanitizer
+					++damaged;
+					missed += CheckBoxes(cut.data(), cut.size(), error);
+				}
+				++one[6 + 32 * (one[4] | one[5] << 8) + 7];
+				++damaged;
+				missed += CheckBoxes(one.data(), one.size(), error);
+			}
+		} while (FindNextFileA(find, &found));
+		FindClose(find);
+	}
+	CHECK(refused == 0 && missed == 0);
+	printf("%zu box archives, %zu files (%zu refused), %zu damaged (%zu missed)\n", archives, files, refused, damaged, missed);
+}
+
+static void TestBoxWriting()
+{
+	Bytes empty(6 + 93, 0), out;
+	memcpy(empty.data(), "JONB", 4);
+	std::vector<Box> read;
+	std::string error;
+	CHECK(ReadBoxes(empty, read, error) && read.empty());
+	const Box hit = { 1, 1, 2, 3, 4 }, hurt = { 0, 5, 6, 7, 8 }, last = { 42, 0, 0, 0, 0 };
+	CHECK(WriteBoxes(empty, { last, hit, hurt, hit }, out, error) && CheckBoxes(out.data(), out.size(), error) && ReadBoxes(out, read, error));
+	CHECK(read.size() == 4 && read[0].kind == 0 && read[1].kind == 1 && read[2].kind == 1 && read[3].kind == 42 && read[0].height == 8);
+	Bytes none;
+	CHECK(WriteBoxes(out, {}, none, error) && none == empty);
+	Box bad = hit;
+	for (int kind : { -1, 43 }) { bad.kind = kind; CHECK(!WriteBoxes(empty, { bad }, out, error)); }
+	CHECK(!WriteBoxes(Bytes(), { hit }, out, error));
+}
+
 static void TestFolder(const std::string& folder)
 {
 	static const char* kTags[] = { "rg", "jn", "no", "rc", "tk", "tg", "lc", "ar", "bn", "ca", "ha", "ny", "tb", "hz", "mu", "mk", "vh", "pt",
@@ -238,7 +297,8 @@ int main(int argc, char** argv)
 	TestArchives();
 	TestAgreement();
 	TestTuner();
-	if (argc > 2) TestFolder(argv[2]);
+	TestBoxWriting();
+	if (argc > 2) { TestFolder(argv[2]); TestBoxes(argv[2]); }
 	printf("%d checks, %d failed\n", g_run, g_failed);
 	return g_failed ? 1 : 0;
 }

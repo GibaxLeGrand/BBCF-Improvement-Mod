@@ -11,7 +11,7 @@ $common = "src\Game\Scripts\ScriptFormat.cpp", "src\Game\Scripts\ScriptTuner.cpp
 $tests = @{
 	script_tests = @("tests\scripts\script_tests.cpp", "tests\scripts\stubs.cpp") + $common
 	sim_tests = @("tests\scripts\sim_tests.cpp", "src\Game\Scripts\ScriptLibrary.cpp", "src\Game\Scripts\ScriptPreload.cpp",
-		"src\Game\Scripts\ScriptHotSwap.cpp", "src\Game\Player.cpp") + $common
+		"src\Game\Scripts\ScriptHotSwap.cpp", "src\Game\Scripts\SystemRules.cpp", "src\Game\Scripts\BoxEditor.cpp", "src\Game\Player.cpp") + $common
 }
 $includes = ("src", "depends\imgui", "depends\miniz", "depends\detour", "depends\directx_sdk\Include",
 	"depends\steam_api\public\steam", "depends\miniaudio" | ForEach-Object { "/I`"$root\$_`"" }) -join " "
@@ -26,7 +26,7 @@ foreach ($test in @("script_tests") + @(if ($Files) { "sim_tests" })) {
 		$work = "$out\game"
 		if (Test-Path $work) { Remove-Item -Recurse -Force $work }
 		New-Item -ItemType Directory $work | Out-Null
-		$run += " `"$work`""
+		$run += " `"$work`" `"$root\tests\scripts\rule_places.txt`""
 	}
 	New-Item -ItemType Directory -Force "$out\$test" | Out-Null
 	# Through a file: PowerShell 5.1 does not pass nested quotes to cmd intact.

@@ -4935,12 +4935,12 @@ not while an online search or lobby is open,not while an online search or lobby 
 the characters are not loaded yet,the characters are not loaded yet,los personajes aún no se han cargado
 Rebalanced or edited characters. The game's own files are never changed.,Rebalanced or edited characters. The game's own files are never changed.,Personajes reequilibrados o editados. Los archivos del juego nunca se modifican.
 Open the versions folder,Open the versions folder,Abrir la carpeta de versiones
-"Put each version in a folder of its own, with its char_XX_scr.pac or scr_XX.bin files.","Put each version in a folder of its own, with its char_XX_scr.pac or scr_XX.bin files.","Pon cada versión en su propia carpeta, con sus archivos char_XX_scr.pac o scr_XX.bin."
+"Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or system.ini files.","Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or system.ini files.","Pon cada versión en su propia carpeta, con sus archivos char_XX_scr.pac, scr_XX.bin, char_XX_col.pac o system.ini."
 When a battle loads,When a battle loads,Al cargar un combate
 Training and local versus. Changes count from the next character select.,Training and local versus. Changes count from the next character select.,Entrenamiento y versus local. Los cambios cuentan desde la próxima selección de personaje.
 Set every character...,Set every character...,Poner a todos los personajes...
 Game's own for everyone,Game's own for everyone,Los del juego para todos
-"Takes effect from each move's next use. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.","Takes effect from each move's next use. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.","Tiene efecto desde el próximo uso de cada movimiento. Al guardar los archivos de la versión se vuelve a cambiar. La vida, las velocidades y la lista de movimientos cambian en la siguiente ronda."
+"Takes effect from each move's next use, boxes from the next sprite. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.","Takes effect from each move's next use, boxes from the next sprite. Saving the version's files swaps it again. Health, speeds and the move list change at the next round.","Tiene efecto desde el próximo uso de cada movimiento, y las cajas desde el siguiente sprite. Al guardar los archivos de la versión se vuelve a cambiar. La vida, las velocidades y la lista de movimientos cambian en la siguiente ronda."
 As loaded,As loaded,Como se cargó
 Edit numbers,Edit numbers,Editar números
 Starts from the script the battle loaded. Each change runs at once.,Starts from the script the battle loaded. Each change runs at once.,Parte del script que cargó el combate. Cada cambio se aplica al momento.
@@ -4959,3 +4959,43 @@ Play it online,Play it online,Jugarla en línea
 When your opponent offers the same version.,When your opponent offers the same version.,Cuando tu rival ofrece la misma versión.
 "Only in player rooms and lobbies with nobody watching, and only when both of you have the exact same files. Otherwise the match uses the game's own scripts. Replays of these matches are not uploaded, and only play back correctly with the same version installed.","Only in player rooms and lobbies with nobody watching, and only when both of you have the exact same files. Otherwise the match uses the game's own scripts. Replays of these matches are not uploaded, and only play back correctly with the same version installed.","Solo en salas de jugadores y lobbies sin espectadores, y solo si ambos tenéis exactamente los mismos archivos. Si no, la partida usa los scripts del juego. Las repeticiones de estas partidas no se suben, y solo se reproducen bien con la misma versión instalada."
 You and your opponent did not load the same character scripts. This match will desync: leave it and start again.,You and your opponent did not load the same character scripts. This match will desync: leave it and start again.,Tú y tu rival no habéis cargado los mismos scripts de personajes. Esta partida se desincronizará: salid y empezad de nuevo.
+"System (bursts, Barrier, rules)","System (bursts, Barrier, rules)","Sistema (bursts, Barrier, reglas)"
+Edit rules,Edit rules,Editar reglas
+For both sides. Each change runs at once.,For both sides. Each change runs at once.,Para ambos lados. Cada cambio se aplica al momento.
+Could not save: this version may already have rules.,Could not save: this version may already have rules.,No se pudo guardar: puede que esta versión ya tenga reglas.
+"damage, attack level 0 to 5","damage, attack level 0 to 5","daño, nivel de ataque 0 a 5"
+"hitstop, attack level 0 to 5","hitstop, attack level 0 to 5","hitstop, nivel de ataque 0 a 5"
+"ground hitstun, attack level 0 to 5 (counter hit: x1.2 + 2)","ground hitstun, attack level 0 to 5 (counter hit: x1.2 + 2)","hitstun en el suelo, nivel de ataque 0 a 5 (counter hit: x1.2 + 2)"
+"air untechable time, attack level 0 to 5 (counter hit: x1.6 + 4)","air untechable time, attack level 0 to 5 (counter hit: x1.6 + 4)","tiempo sin recuperación en el aire, nivel de ataque 0 a 5 (counter hit: x1.6 + 4)"
+"blockstun, attack level 0 to 5","blockstun, attack level 0 to 5","blockstun, nivel de ataque 0 a 5"
+"air pushback, attack level 0 to 5","air pushback, attack level 0 to 5","empuje en el aire, nivel de ataque 0 a 5"
+"air launch height, attack level 0 to 5","air launch height, attack level 0 to 5","altura de lanzamiento en el aire, nivel de ataque 0 a 5"
+"combo time (frames) up to which each decay step lasts, steps 1 to 4","combo time (frames) up to which each decay step lasts, steps 1 to 4","duración del combo (frames) hasta la que dura cada paso de reducción, pasos 1 a 4"
+"hitstun and untechable time lost at each decay step, steps 1 to 5","hitstun and untechable time lost at each decay step, steps 1 to 5","hitstun y tiempo sin recuperación perdidos en cada paso, pasos 1 a 5"
+"combo time a starter begins with: very short, short, normal, long, very long","combo time a starter begins with: very short, short, normal, long, very long","duración de combo con la que empieza cada starter: muy corto, corto, normal, largo, muy largo"
+frames of reduced Heat gain after spending 25 or more,frames of reduced Heat gain after spending 25 or more,frames de ganancia de Heat reducida tras gastar 25 o más
+frames of Danger after the Barrier runs out,frames of Danger after the Barrier runs out,frames de Danger cuando se agota la Barrier
+"Barrier regained every 10 frames, out of 10000","Barrier regained every 10 frames, out of 10000","Barrier recuperada cada 10 frames, sobre 10000"
+"Overdrive regained every frame, out of 100000: health above 50%, above 35%, below","Overdrive regained every frame, out of 100000: health above 50%, above 35%, below","Overdrive recuperado cada frame, sobre 100000: vida por encima del 50%, del 35%, por debajo"
+Edit boxes,Edit boxes,Editar cajas
+"Drag a box to move it, its corners to resize it. With the hitbox overlay on, edits show on the character at once; they count from the next time the sprite appears.","Drag a box to move it, its corners to resize it. With the hitbox overlay on, edits show on the character at once; they count from the next time the sprite appears.","Arrastra una caja para moverla, o sus esquinas para cambiar su tamaño. Con la vista de hitboxes activada, los cambios se ven al momento en el personaje; cuentan desde la próxima vez que aparezca el sprite."
+Sprite on screen,Sprite on screen,Sprite en pantalla
+Hitbox,Hitbox,Hitbox
+Hurtbox,Hurtbox,Hurtbox
+Add a hurtbox,Add a hurtbox,Añadir una hurtbox
+Add a hitbox,Add a hitbox,Añadir una hitbox
+Paste,Paste,Pegar
+Undo this sprite,Undo this sprite,Deshacer este sprite
+that name cannot be a folder,that name cannot be a folder,ese nombre no sirve para una carpeta
+this version already has boxes for this character,this version already has boxes for this character,esta versión ya tiene cajas para este personaje
+could not read the game's file,could not read the game's file,no se pudo leer el archivo del juego
+could not save,could not save,no se pudo guardar
+"guard crush time, attack level 0 to 5","guard crush time, attack level 0 to 5","duración del guard crush, nivel de ataque 0 a 5"
+"combo proration (%), attack level 0 to 5, from the next round","combo proration (%), attack level 0 to 5, from the next round","proration de combo (%), nivel de ataque 0 a 5, desde la siguiente ronda"
+"Heat gain: attacker on hit, defender on hit, attacker on block, defender on block","Heat gain: attacker on hit, defender on hit, attacker on block, defender on block","ganancia de Heat: atacante al golpear, defensor al ser golpeado, atacante contra guardia, defensor en guardia"
+"Heat gained every frame below 30% health, in thousandths of 0.01 Heat","Heat gained every frame below 30% health, in thousandths of 0.01 Heat","Heat ganado cada frame por debajo del 30% de vida, en milésimas de 0.01 de Heat"
+"Heat a Rapid Cancel needs and takes, out of 10000","Heat a Rapid Cancel needs and takes, out of 10000","Heat que necesita y gasta un Rapid Cancel, sobre 10000"
+"how long Active Flow lasts, in seconds","how long Active Flow lasts, in seconds","duración de Active Flow, en segundos"
+added to the proration (%) of hits made in Active Flow,added to the proration (%) of hits made in Active Flow,se suma a la proration (%) de los golpes en Active Flow
+"Overdrive regained in Active Flow, in tenths of the normal speed","Overdrive regained in Active Flow, in tenths of the normal speed","Overdrive recuperado en Active Flow, en décimas de la velocidad normal"
+these are the game's own boxes,these are the game's own boxes,son las cajas originales del juego
