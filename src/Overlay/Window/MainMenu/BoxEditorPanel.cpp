@@ -294,6 +294,19 @@ namespace MainMenu
 		return std::string();
 	}
 
+	std::string OpenBoxEditor(int owner, const std::string& tag, const std::string& sprite)
+	{
+		if (!g_session.Active() || g_session.Owner() != owner || g_session.Tag() != tag)
+		{
+			const std::string error = OpenBoxEditor(owner, tag);
+			if (!error.empty())
+				return error;
+		}
+		if (g_session.Has(sprite))
+			Select(sprite);
+		return std::string();
+	}
+
 	void DrawBoxEditor()
 	{
 		if (!g_session.Active())

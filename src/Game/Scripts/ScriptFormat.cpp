@@ -375,6 +375,42 @@ namespace ScriptFormat
 		return true;
 	}
 
+	bool InsertCommand(const Bytes& data, const Script& script, const OpcodeSizes& sizes, size_t at,
+		const Bytes& command, Bytes& out, std::string& error)
+	{
+		if (command.size() < 4 || sizes.SizeOf(ReadU32(command.data())) != command.size())
+		{
+			error = "not a whole command";
+			return false;
+		}
+		bool fits = false;
+		for (const Block& block : script.blocks)
+			if (at > block.offset && at < block.offset + block.size)
+				for (size_t in = block.offset; in <= at && !fits; in += sizes.SizeOf(ReadU32(&data[in])))
+					fits = in == at;
+		if (!fits)
+		{
+			error = "no command starts there";
+			return false;
+		}
+		out = data;
+		const size_t count = ReadU32(data.data());
+		for (size_t i = 0; i < count; ++i)
+		{
+			const size_t where = 4 + i * kIndexEntrySize + kNameSize;
+			const uint32_t offset = ReadU32(&data[where]);
+			// Only blocks that start past it: it goes inside one.
+			if (script.codeOffset + offset > at)
+			{
+				const uint32_t moved = offset + (uint32_t)command.size();
+				memcpy(&out[where], &moved, sizeof(moved));
+			}
+		}
+		out.insert(out.begin() + at, command.begin(), command.end());
+		Script check;
+		return ParseScript(out.data(), out.size(), sizes, check, error);
+	}
+
 	Difference Compare(const unsigned char* before, const Script& beforeScript,
 		const unsigned char* after, const Script& afterScript)
 	{

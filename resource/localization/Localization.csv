@@ -4999,3 +4999,120 @@ could not save,could not save,no se pudo guardar
 added to the proration (%) of hits made in Active Flow,added to the proration (%) of hits made in Active Flow,se suma a la proration (%) de los golpes en Active Flow
 "Overdrive regained in Active Flow, in tenths of the normal speed","Overdrive regained in Active Flow, in tenths of the normal speed","Overdrive recuperado en Active Flow, en décimas de la velocidad normal"
 these are the game's own boxes,these are the game's own boxes,son las cajas originales del juego
+until landing,until landing,hasta aterrizar
+until an event,until an event,hasta un evento
+This move could not be followed to its end: its frames are not all here.,This move could not be followed to its end: its frames are not all here.,No se pudo seguir este movimiento hasta el final: faltan frames.
+These frames depend on conditions the script checks: see below.,These frames depend on conditions the script checks: see below.,Estos frames dependen de condiciones que comprueba el script: ver abajo.
+Active,Active,Activos
+Invincible,Invincible,Invencible
+Guard point,Guard point,Guard point
+Super flash,Super flash,Super flash
+A hit taken here is a counter hit,A hit taken here is a counter hit,Un golpe recibido aquí es counter hit
+A hit taken here is a normal hit,A hit taken here is a normal hit,Un golpe recibido aquí es un golpe normal
+Free to act,Free to act,Libre para actuar
+from frame,from frame,desde el frame
+Click: edit its boxes,Click: edit its boxes,Clic: editar sus cajas
+In a subroutine: every move that calls it changes.,In a subroutine: every move that calls it changes.,En una subrutina: cambian todos los movimientos que la llaman.
+launches,launches,lanza
+Loaded,Loaded,Cargado
+Also hit,Also hit,También el golpe
+Written in the common script: edit it there.,Written in the common script: edit it there.,Escrito en el script común: edítalo allí.
+"Write it in the move, to edit it. The hits after this one take it too.","Write it in the move, to edit it. The hits after this one take it too.","Escribirlo en el movimiento, para editarlo. Los golpes siguientes también lo toman."
+"Cannot be written for this hit: its attack is set in a subroutine, or it is a later part of the hit before.","Cannot be written for this hit: its attack is set in a subroutine, or it is a later part of the hit before.","No se puede escribir para este golpe: su ataque se define en una subrutina, o es una parte posterior del golpe anterior."
+No hit of its own.,No hit of its own.,Sin golpe propio.
+"Not a new hit: the one before, with other values from here on.","Not a new hit: the one before, with other values from here on.","No es un golpe nuevo: es el anterior, con otros valores desde aquí."
+Add an effect...,Add an effect...,Añadir un efecto...
+Other values in this move,Other values in this move,Otros valores en este movimiento
+Conditions the script checks,Conditions the script checks,Condiciones que comprueba el script
+What is not known counts as false. Tick a variable to give it a value: the card shows the move in that case. It changes nothing in the game.,What is not known counts as false. Tick a variable to give it a value: the card shows the move in that case. It changes nothing in the game.,Lo que no se sabe cuenta como falso. Marca una variable para darle un valor: la ficha muestra el movimiento en ese caso. No cambia nada en el juego.
+Counter hit state,Counter hit state,Estado de counter hit
+the whole move,the whole move,todo el movimiento
+Leaves the ground on frame,Leaves the ground on frame,Deja el suelo en el frame
+Pick a move.,Pick a move.,Elige un movimiento.
+Moves,Moves,Movimientos
+"Read from the script the battle loaded, with your edits. Each change runs at once, from the move's next use. White boxes are written in the move; the other numbers are defaults.","Read from the script the battle loaded, with your edits. Each change runs at once, from the move's next use. White boxes are written in the move; the other numbers are defaults.","Leído del script que cargó el combate, con tus cambios. Cada cambio se aplica al momento, desde el próximo uso del movimiento. Los campos editables están escritos en el movimiento; los demás números son valores por defecto."
+Move on screen,Move on screen,Movimiento en pantalla
+Startup,Startup,Startup
+Recovery,Recovery,Recovery
+Total,Total,Total
+On block,On block,En bloqueo
+Damage,Damage,Daño
+Damage multiplier %,Damage multiplier %,Multiplicador de daño %
+Attack level,Attack level,Nivel de ataque
+Proration P1,Proration P1,Proration P1
+Proration P2,Proration P2,Proration P2
+Starter rating,Starter rating,Tipo de starter
+Hitstun,Hitstun,Hitstun
+"Hitstun, counter hit","Hitstun, counter hit","Hitstun, counter hit"
+Untechable time,Untechable time,Tiempo untechable
+"Untechable time, counter hit","Untechable time, counter hit","Tiempo untechable, counter hit"
+Blockstun,Blockstun,Blockstun
+Hitstop,Hitstop,Hitstop
+"Reaction, standing","Reaction, standing","Reacción, de pie"
+"Reaction, standing, counter hit","Reaction, standing, counter hit","Reacción, de pie, counter hit"
+"Reaction, in the air","Reaction, in the air","Reacción, en el aire"
+"Reaction, in the air, counter hit","Reaction, in the air, counter hit","Reacción, en el aire, counter hit"
+Hard knockdown,Hard knockdown,Hard knockdown
+"Hard knockdown, counter hit","Hard knockdown, counter hit","Hard knockdown, counter hit"
+Sliding knockdown,Sliding knockdown,Sliding knockdown
+"Sliding knockdown, counter hit","Sliding knockdown, counter hit","Sliding knockdown, counter hit"
+Wall bounce,Wall bounce,Rebote en la pared
+"Wall bounce, counter hit","Wall bounce, counter hit","Rebote en la pared, counter hit"
+Untechable after a bounce,Untechable after a bounce,Untechable tras un rebote
+Wall stick,Wall stick,Wall stick
+Wall stick time,Wall stick time,Tiempo de wall stick
+Ground bounce,Ground bounce,Rebote en el suelo
+"Ground bounce, counter hit","Ground bounce, counter hit","Rebote en el suelo, counter hit"
+Stagger before crumple,Stagger before crumple,Stagger antes del crumple
+"Stagger before crumple, counter hit","Stagger before crumple, counter hit","Stagger antes del crumple, counter hit"
+Stagger recovery,Stagger recovery,Recuperación del stagger
+"Stagger recovery, counter hit","Stagger recovery, counter hit","Recuperación del stagger, counter hit"
+Freeze time,Freeze time,Tiempo congelado
+Guard crush,Guard crush,Guard crush
+Guard crush time,Guard crush time,Tiempo de guard crush
+Fatal counter,Fatal counter,Fatal counter
+Always a counter hit,Always a counter hit,Siempre counter hit
+Chip damage %,Chip damage %,Daño de chip %
+Minimum damage %,Minimum damage %,Daño mínimo %
+Bonus proration %,Bonus proration %,Bonus proration %
+Life steal,Life steal,Robo de vida
+Hit,Hit,Golpe
+Guard,Guard,Guardia
+Attribute,Attribute,Atributo
+"Hitstun, crouching","Hitstun, crouching","Hitstun, agachado"
+"Blockstun, in the air","Blockstun, in the air","Blockstun, en el aire"
+Set by its kind of attack.,Set by its kind of attack.,Lo define su tipo de ataque.
+The default for its attack level.,The default for its attack level.,El valor por defecto de su nivel de ataque.
+The game's default.,The game's default.,El valor por defecto del juego.
+Worked out from the normal hit.,Worked out from the normal hit.,Calculado a partir del golpe normal.
+"The move does not set it, and the default is not known.","The move does not set it, and the default is not known.","El movimiento no lo define, y no se conoce el valor por defecto."
+Very short,Very short,Muy corto
+Mid,Mid,Media
+Low,Low,Baja
+High,High,Alta
+Throw,Throw,Agarre
+Unblockable,Unblockable,Imbloqueable
+"In brackets: the super flash, the opponent is stopped. ... : until an event.","In brackets: the super flash, the opponent is stopped. ... : until an event.","Entre paréntesis: el super flash, el rival está parado. ... : hasta un evento."
+In brackets: the frames between two hits.,In brackets: the frames between two hits.,Entre paréntesis: los frames entre dos golpes.
+Cancels,Cancels,Cancels
+"Several commands multiplied: change them with ""Edit numbers"".","Several commands multiplied: change them with ""Edit numbers"".","Varios comandos multiplicados: cámbialos con ""Editar números""."
+Creates (on frame),Creates (on frame),Crea (en el frame)
+Hit of,Hit of,Golpe de
+the move,the move,el movimiento
+Created by,Created by,Creado por
+Created on frame,Created on frame,Creado en el frame
+landing,landing,aterrizaje
+"On block, point blank","On block, point blank","En bloqueo, a quemarropa"
+"The projectile, blocked on its first active frame. From further away it is better for the attacker.","The projectile, blocked on its first active frame. From further away it is better for the attacker.","El proyectil, bloqueado en su primer frame activo. Desde más lejos es mejor para el atacante."
+"The landing is worked out from the speeds and the gravity the move sets, on flat ground, touching nothing.","The landing is worked out from the speeds and the gravity the move sets, on flat ground, touching nothing.","El aterrizaje se calcula con las velocidades y la gravedad que fija el movimiento, sin tocar nada."
+Not worked out: touching the opponent changes how this move goes on.,Not worked out: touching the opponent changes how this move goes on.,No se calcula: tocar al rival cambia cómo sigue este movimiento.
+"Last hit, blocked on the ground on its first active frame. The jump goes on the same when it is blocked.","Last hit, blocked on the ground on its first active frame. The jump goes on the same when it is blocked.","Último golpe, bloqueado en el suelo en su primer frame activo. El salto sigue igual si lo bloquean."
+"Last hit, blocked on the ground on its first active frame. Not worked out for moves whose landing is not known.","Last hit, blocked on the ground on its first active frame. Not worked out for moves whose landing is not known.","Último golpe, bloqueado en el suelo en su primer frame activo. No se calcula si no se sabe cuándo aterriza."
+"The move does not start on the ground, or the script does not say so: the height is not known.","The move does not start on the ground, or the script does not say so: the height is not known.","El movimiento no empieza en el suelo, o el script no lo dice: no se conoce la altura."
+A command moves the character in a way the card does not follow: the landing is not known.,A command moves the character in a way the card does not follow: the landing is not known.,Un comando mueve al personaje de una forma que la ficha no sigue: no se sabe cuándo aterriza.
+Another event may send the move elsewhere before it lands.,Another event may send the move elsewhere before it lands.,Otro evento puede desviar el movimiento antes de aterrizar.
+In the object's script: every move that creates it changes.,In the object's script: every move that creates it changes.,En el script del objeto: cambian todos los movimientos que lo crean.
+"An object the move creates: these are its own values, in its own script.","An object the move creates: these are its own values, in its own script.","Un objeto que crea el movimiento: estos son sus propios valores, en su propio script."
+"Of the move: the frame it is created on, and its own frames before it hits. Further away it takes longer.","Of the move: the frame it is created on, and its own frames before it hits. Further away it takes longer.","Del movimiento: el frame en que se crea, más sus propios frames antes de golpear. Desde más lejos tarda más."
+"Depends on conditions, a signal, a super flash or an event: see its own card, under ""Projectiles and effects"".","Depends on conditions, a signal, a super flash or an event: see its own card, under ""Projectiles and effects"".","Depende de condiciones, una señal, un super flash o un evento: mira su propia ficha, en ""Proyectiles y efectos""."
+common script,common script,script común

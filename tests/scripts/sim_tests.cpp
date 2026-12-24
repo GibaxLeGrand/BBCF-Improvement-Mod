@@ -10,6 +10,7 @@
 #include "Game/gamestates.h"
 #include "Game/ReplayAi/BotFarm.h"
 #include "Game/Scripts/BoxEditor.h"
+#include "Game/Scripts/MoveCard.h"
 #include "Game/Scripts/ScriptHotSwap.h"
 #include "Game/Scripts/ScriptLibrary.h"
 #include "Game/Scripts/ScriptOnline.h"
@@ -424,6 +425,116 @@ static void SystemTests()
 		SlotAt(0x47)[0] = slot;
 		editor.End(); BoxEditor::g_sprite.clear(); BoxEditor::g_box = -1;
 		CHECK(!BoxEditor::Preview("es000_00", shown, selected));
+		g_state = GameState_CharacterSelectionScreen; Frame();
+	}
+
+	// The move viewer: real moves with real boxes against their known frame data, then edited live
+	{
+		using BoxEditor::Box;
+		StartBattle(2, 3); Frame();
+		ScriptTuner::Session& session = ScriptTuner::g_session;
+		MoveCard::Assumptions version; version.slots[11] = 9;   // what this mod's scripts call the current game
+		const MoveCard::Levels levels;
+		struct Known { const char* tag; const char* state; int damage, startup; const char* active; int recovery, block; MoveCard::Guard guard; };
+		const Known known[] = {
+			{ "es", "NmlAtk5A", 300, 6, "3", 10, -1, MoveCard::Guard_All }, { "es", "NmlAtk5B", 600, 8, "5", 18, -9, MoveCard::Guard_Mid },
+			{ "es", "NmlAtk5C", 750, 12, "3", 21, -7, MoveCard::Guard_Mid }, { "ha", "NmlAtk5A", 300, 5, "3", 6, 3, MoveCard::Guard_Mid },
+			{ "ha", "NmlAtk5B", 730, 10, "2", 15, 0, MoveCard::Guard_Mid }, { "ha", "NmlAtk5C", 1100, 14, "2", 20, -3, MoveCard::Guard_Mid },
+		};
+		ScriptHotSwap::BoxFiles files;
+		const auto read = [&](const char* state)
+		{
+			MoveCard::Source source;
+			static MoveCard::Source objects;
+			source.data = &session.Data(false); source.script = &session.Parsed(false); source.sizes = &ScriptLibrary::Sizes();
+			source.hasHitbox = [&](const std::string& sprite)
+			{
+				std::vector<Box> boxes; std::string bad;
+				const auto it = files.find(sprite + ".jonbin");
+				return it != files.end() && ReadBoxes(it->second, boxes, bad) && std::any_of(boxes.begin(), boxes.end(), [](const Box& b) { return b.kind == 1; });
+			};
+			objects = source;
+			objects.data = &session.Data(true); objects.script = &session.Parsed(true); objects.isObjects = true;
+			source.objects = &objects;
+			return MoveCard::Read(source, state, version);
+		};
+		for (const Known& k : known)
+		{
+			const int owner = std::string(k.tag) == "ha";
+			CHECK(session.Begin(owner, k.tag, error) && ScriptHotSwap::CopyBoxes(owner, files, error));
+			const MoveCard::Card card = read(k.state);
+			int block = 0;
+			const bool right = card.hits.size() == 1 && card.Startup() == k.startup && card.Active() == k.active && card.Recovery() == k.recovery &&
+				MoveCard::OnBlock(card, levels, block) && block == k.block && MoveCard::GuardOf(card.hits[0]) == k.guard &&
+				MoveCard::Get(card.hits[0], 9003, levels).number == k.damage;
+			if (!right) printf("  %s %s: %d / %s / %d / %d\n", k.tag, k.state, card.Startup(), card.Active().c_str(), card.Recovery(), block);
+			CHECK(right);
+		}
+
+		// A fireball, all of whose numbers are its object's; a jump that lands: both against their known frame data
+		CHECK(session.Begin(0, "es", error) && ScriptHotSwap::CopyBoxes(0, files, error));
+		{
+			int block = 0;
+			MoveCard::Card shot = read("ShotA");
+			CHECK(shot.hits.empty() && shot.projectiles.size() == 1 && shot.Startup() == 15 && shot.projectiles[0].active == "30" && shot.Total() == 44);
+			CHECK(MoveCard::OnBlockPointBlank(shot, levels, block) && block == -8);
+			const MoveCard::Card jump = read("SpecialThrow");
+			CHECK(jump.air == MoveCard::Air_Landed && jump.Startup() == 31 && jump.Active() == "9" && jump.Landing() == 24 && jump.Recovery() > 40);
+
+			// Its damage and an added hitstun go to the script of the objects, and only there.
+			const Bytes before = session.Data(false);
+			const size_t size = session.Data(true).size();
+			const MoveCard::Value damage = MoveCard::Get(shot.projectiles[0].hits[0], 9003, levels);
+			CHECK(damage.Editable() && session.ReadLoaded(true, damage.offset) == damage.number);
+			session.Write(true, damage.offset, damage.number + 11);
+			shot = read("ShotA");
+			CHECK(MoveCard::Get(shot.projectiles[0].hits[0], 9003, levels).number == damage.number + 11 && shot.Startup() == 15);
+			CHECK(!shot.projectiles[0].hits[0].insertAt);   // its attack starts in a subroutine others use
+			MoveCard::Card stamp = read("AntiAir_2nd");
+			CHECK(stamp.projectiles.size() == 1 && stamp.projectiles[0].hits.size() == 1);
+			CHECK(session.Insert(true, stamp.projectiles[0].hits[0].insertAt, 9154, 40, error) && session.Data(true).size() == size + 8);
+			stamp = read("AntiAir_2nd");
+			CHECK(MoveCard::Get(stamp.projectiles[0].hits[0], 9154, levels).number == 40 && stamp.Startup() == 22 && session.Data(false) == before);
+			char* const loadedObjects = BlockAt(0, true)->file;
+			session.Run();
+			CHECK(Settle(0) == ScriptHotSwap::State_Swapped && BlockAt(0, true)->file != loadedObjects);
+			CHECK(memcmp(BlockAt(0, true)->file, session.Data(true).data(), session.Data(true).size()) == 0);
+			session.Reset();
+			session.Run();
+			CHECK(Settle(0) == ScriptHotSwap::State_Idle && BlockAt(0, true)->file == loadedObjects);
+		}
+
+		// A sprite made longer, a hitstun the move did not write: both run, and both go away
+		CHECK(session.Begin(0, "es", error) && ScriptHotSwap::CopyBoxes(0, files, error));
+		MoveCard::Card card = read("NmlAtk5C");
+		const MoveCard::Segment& longest = card.segments[card.LongestSegment(0)];
+		const size_t size = session.Data(false).size();
+		session.Write(false, longest.offset, longest.length + 4);
+		const auto edited = [&](bool own)
+		{
+			int count = 0;
+			for (const ScriptFormat::Block& block : session.Blocks(false))
+				count += session.BlockEdited(false, block) && (!own || block.name == "NmlAtk5C");
+			return count;
+		};
+		CHECK(edited(false) == 1 && edited(true) == 1);
+		CHECK(!session.Insert(false, card.hits[0].insertAt + 1, 9154, 40, error) && !session.Insert(false, card.hits[0].insertAt, 11087, 40, error));
+		CHECK(session.Insert(false, card.hits[0].insertAt, 9154, 40, error) && session.Data(false).size() == size + 8);
+		card = read("NmlAtk5C");
+		CHECK(card.Startup() == 16 && card.Recovery() == 21 && MoveCard::Get(card.hits[0], 9154, levels).number == 40);
+		CHECK(edited(false) == 1 && edited(true) == 1);
+		CHECK(session.ReadLoaded(false, card.segments[card.LongestSegment(0)].offset) + 4 == card.segments[card.LongestSegment(0)].length);
+		char* const loadedScript = BlockAt(0, false)->file;
+		session.Run();
+		CHECK(Settle(0) == ScriptHotSwap::State_Swapped && BlockAt(0, false)->file != loadedScript);
+		CHECK(memcmp(BlockAt(0, false)->file, session.Data(false).data(), session.Data(false).size()) == 0);
+		CHECK(session.SaveAs("Longer", error));
+		CHECK(Until([] { const auto p = ScriptLibrary::Get("Longer"); return p && p->errors.empty() && p->files.size() == 1; }));
+		session.Reset();
+		CHECK(!session.Edited() && session.Data(false).size() == size && edited(false) == 0 && read("NmlAtk5C").Startup() == 12);
+		session.Run();
+		CHECK(Settle(0) == ScriptHotSwap::State_Idle && BlockAt(0, false)->file == loadedScript);
+		session.End();
 		g_state = GameState_CharacterSelectionScreen; Frame();
 	}
 

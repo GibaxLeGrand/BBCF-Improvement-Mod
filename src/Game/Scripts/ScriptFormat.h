@@ -100,6 +100,11 @@ namespace ScriptFormat
 	// ends, an index entry that does not point at a state.
 	bool ParseScript(const unsigned char* data, size_t size, const OpcodeSizes& sizes, Script& out, std::string& error);
 
+	// The same script with one more command, `at` being where a command of a state or subroutine
+	// starts (its end command included). Everything after moves; the index follows.
+	bool InsertCommand(const Bytes& data, const Script& script, const OpcodeSizes& sizes, size_t at,
+		const Bytes& command, Bytes& out, std::string& error);
+
 	struct Difference
 	{
 		std::vector<std::string> changed, added, removed;   // subroutines are listed as "sub:<name>"

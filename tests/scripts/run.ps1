@@ -7,7 +7,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vs = & $vswhere -version "[17.0,18.0)" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if (-not $vs) { throw "Visual Studio 2022 with the C++ tools was not found" }
-$common = "src\Game\Scripts\ScriptFormat.cpp", "src\Game\Scripts\ScriptTuner.cpp", "depends\miniz\miniz.c"
+$common = "src\Game\Scripts\ScriptFormat.cpp", "src\Game\Scripts\ScriptTuner.cpp", "src\Game\Scripts\MoveCard.cpp", "depends\miniz\miniz.c"
 $tests = @{
 	script_tests = @("tests\scripts\script_tests.cpp", "tests\scripts\stubs.cpp") + $common
 	sim_tests = @("tests\scripts\sim_tests.cpp", "src\Game\Scripts\ScriptLibrary.cpp", "src\Game\Scripts\ScriptPreload.cpp",

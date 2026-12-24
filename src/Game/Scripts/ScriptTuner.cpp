@@ -105,6 +105,8 @@ namespace ScriptTuner
 		return it != end && it->opcode == opcode ? it : nullptr;
 	}
 
+	Session g_session;
+
 	bool Session::Begin(int owner, const std::string& tag, std::string& error)
 	{
 		Session fresh;
@@ -118,6 +120,8 @@ namespace ScriptTuner
 			if (!ScriptFormat::ParseScript(fresh.m_edited[i].data(), fresh.m_edited[i].size(),
 				ScriptLibrary::Sizes(), fresh.m_script[i], error))
 				return false;
+			fresh.m_start[i] = fresh.m_edited[i];
+			fresh.m_loadedScript[i] = fresh.m_script[i];
 		}
 		*this = std::move(fresh);
 		return true;
@@ -150,8 +154,25 @@ namespace ScriptTuner
 	}
 
 	int32_t Session::Read(bool objects, size_t offset) const { return (int32_t)ReadU32(m_edited[objects], offset); }
-	int32_t Session::ReadLoaded(bool objects, size_t offset) const { return (int32_t)ReadU32(Pick(m_loaded, objects), offset); }
+	int32_t Session::ReadLoaded(bool objects, size_t offset) const { return (int32_t)ReadU32(m_start[objects], offset); }
 	void Session::Write(bool objects, size_t offset, int32_t value) { memcpy(&m_edited[objects][offset], &value, sizeof(value)); }
+
+	bool Session::Insert(bool objects, size_t at, uint32_t opcode, int32_t value, std::string& error)
+	{
+		const ScriptFormat::OpcodeSizes& sizes = ScriptLibrary::Sizes();
+		ScriptFormat::Bytes command(8), start, edited;
+		memcpy(&command[0], &opcode, sizeof(opcode));
+		memcpy(&command[4], &value, sizeof(value));
+		ScriptFormat::Script script;
+		if (!ScriptFormat::InsertCommand(m_start[objects], m_script[objects], sizes, at, command, start, error) ||
+			!ScriptFormat::InsertCommand(m_edited[objects], m_script[objects], sizes, at, command, edited, error) ||
+			!ScriptFormat::ParseScript(edited.data(), edited.size(), sizes, script, error))
+			return false;
+		m_start[objects].swap(start);
+		m_edited[objects].swap(edited);
+		m_script[objects] = script;
+		return true;
+	}
 
 	bool Session::Edited() const
 	{
@@ -160,13 +181,25 @@ namespace ScriptTuner
 
 	bool Session::BlockEdited(bool objects, const ScriptFormat::Block& block) const
 	{
-		return memcmp(&m_edited[objects][block.offset], &Pick(m_loaded, objects)[block.offset], block.size) != 0;
+		// Adding commands keeps the blocks and their order. Not by name: a few are there twice.
+		const std::vector<ScriptFormat::Block>& blocks = m_script[objects].blocks;
+		for (size_t i = 0; i < blocks.size(); ++i)
+			if (blocks[i].offset == block.offset)
+			{
+				const ScriptFormat::Block& loaded = m_loadedScript[objects].blocks[i];
+				return loaded.size != block.size ||
+					memcmp(&m_edited[objects][block.offset], &Pick(m_loaded, objects)[loaded.offset], block.size) != 0;
+			}
+		return false;
 	}
 
 	void Session::Reset()
 	{
-		m_edited[0] = *m_loaded.main;
-		m_edited[1] = *m_loaded.objects;
+		for (int i = 0; i < 2; ++i)
+		{
+			m_start[i] = m_edited[i] = Pick(m_loaded, i != 0);
+			m_script[i] = m_loadedScript[i];
+		}
 	}
 
 	void Session::Run() const

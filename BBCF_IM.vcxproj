@@ -296,8 +296,10 @@
     <ClCompile Include="src\Game\Scripts\ScriptOnline.cpp" />
     <ClCompile Include="src\Game\Scripts\ScriptTuner.cpp" />
     <ClCompile Include="src\Game\Scripts\BoxEditor.cpp" />
+    <ClCompile Include="src\Game\Scripts\MoveCard.cpp" />
     <ClCompile Include="src\Game\Scripts\SystemRules.cpp" />
     <ClCompile Include="src\Overlay\Window\MainMenu\BoxEditorPanel.cpp" />
+    <ClCompile Include="src\Overlay\Window\MainMenu\MoveViewerPanel.cpp" />
     <ClCompile Include="src\Overlay\Window\MainMenu\ScriptVersionsCard.cpp" />
     <ClCompile Include="src\Overlay\Window\MainMenu\PageControllers.cpp" />
     <ClCompile Include="src\Overlay\Window\MainMenu\PageTraining.cpp" />
@@ -617,9 +619,11 @@
     <ClInclude Include="src\Game\Scripts\ScriptOnline.h" />
     <ClInclude Include="src\Game\Scripts\ScriptTuner.h" />
     <ClInclude Include="src\Game\Scripts\BoxEditor.h" />
+    <ClInclude Include="src\Game\Scripts\MoveCard.h" />
     <ClInclude Include="src\Game\Scripts\SystemRules.h" />
     <ClInclude Include="src\Game\Scripts\ScriptAgreement.h" />
     <ClInclude Include="src\Overlay\Window\MainMenu\BoxEditorPanel.h" />
+    <ClInclude Include="src\Overlay\Window\MainMenu\MoveViewerPanel.h" />
     <ClInclude Include="src\Overlay\Window\MainMenu\ScriptVersionsCard.h" />
     <ClInclude Include="src\Overlay\Window\PalettesConfigWindow.h" />
     <ClInclude Include="src\Overlay\Window\PaletteEditorModal.h" />

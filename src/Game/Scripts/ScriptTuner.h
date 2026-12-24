@@ -35,6 +35,11 @@ namespace ScriptTuner
 		int32_t Read(bool objects, size_t offset) const;
 		int32_t ReadLoaded(bool objects, size_t offset) const;
 		void Write(bool objects, size_t offset, int32_t value);
+		// Adds a command with one number, for what the script leaves to the game's default. `at`: where
+		// a command starts. Every offset from there on moves by its 8 bytes.
+		bool Insert(bool objects, size_t at, uint32_t opcode, int32_t value, std::string& error);
+		const ScriptFormat::Bytes& Data(bool objects) const { return m_edited[objects]; }
+		const ScriptFormat::Script& Parsed(bool objects) const { return m_script[objects]; }
 		bool Edited() const;
 		bool BlockEdited(bool objects, const ScriptFormat::Block& block) const;
 		void Reset();
@@ -47,7 +52,13 @@ namespace ScriptTuner
 		int m_owner = 0;
 		std::string m_tag;
 		ScriptHotSwap::Scripts m_loaded;
+		ScriptFormat::Script m_loadedScript[2];
+		// The loaded one with the commands added since, so that its offsets are those of m_edited.
+		ScriptFormat::Bytes m_start[2];
 		ScriptFormat::Bytes m_edited[2];
 		ScriptFormat::Script m_script[2];
 	};
+
+	// The one on screen: the number editor and the move viewer share it. Main thread only.
+	extern Session g_session;
 }

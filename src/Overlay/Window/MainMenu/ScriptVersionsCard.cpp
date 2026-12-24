@@ -2,6 +2,7 @@
 
 #include "BoxEditorPanel.h"
 #include "MainMenuNav.h"
+#include "MoveViewerPanel.h"
 
 #include "Core/interfaces.h"
 #include "Core/Localization.h"
@@ -33,11 +34,11 @@ namespace MainMenu
 	{
 		using ScriptLibrary::Version;
 
-		ScriptTuner::Session g_editor;
+		using ScriptTuner::g_session;
+		bool g_editNumbers = false;
 		bool g_editObjects = false;
 		int g_editBlock = -1;
 		char g_editFilter[32] = {};
-		char g_saveName[48] = {};
 		std::string g_editMessage;
 		bool g_editRules = false;
 		char g_rulesName[48] = {};
@@ -173,7 +174,7 @@ namespace MainMenu
 			ImGui::TextUnformatted(L("Swap now").c_str());
 			if (!ready)
 			{
-				g_editor.End();
+				g_session.End();
 				g_editRules = false;
 				LabUi::Hint(L(why.c_str()).c_str());
 				return;
@@ -191,7 +192,7 @@ namespace MainMenu
 				std::string picked;
 				if (VersionCombo("##live", versions, tag, status.label, L("As loaded"), picked))
 				{
-					g_editor.End();
+					g_session.End();
 					BoxEditor::g_session.End();
 					if (picked.empty())
 						ScriptHotSwap::RequestLoaded(owner);
@@ -209,11 +210,13 @@ namespace MainMenu
 				ImGui::SameLine();
 				if (LabUi::Button(L("Edit numbers").c_str()))
 				{
-					g_editMessage.clear();
 					g_editBlock = -1;
-					if (!g_editor.Begin(owner, tag, g_editMessage))
-						g_editor.End();
+					g_editMessage = BeginScriptEdit(owner, tag);
+					g_editNumbers = g_editMessage.empty();
 				}
+				ImGui::SameLine();
+				if (LabUi::Button(L("Moves").c_str()))
+					g_editMessage = OpenMoveViewer(owner, tag);
 				ImGui::SameLine();
 				if (LabUi::Button(L("Edit boxes").c_str()))
 					g_editMessage = OpenBoxEditor(owner, tag);
@@ -227,24 +230,23 @@ namespace MainMenu
 					ImGui::TextWrapped("%s", status.error.c_str());
 				ImGui::PopID();
 			}
-			if (!g_editor.Active() && !g_editMessage.empty())
+			if (!g_editMessage.empty())
 				ImGui::TextWrapped("%s", g_editMessage.c_str());
 		}
 
 		void DrawEditor()
 		{
-			if (!g_editor.Active())
-				return;
 			// The character this was opened on is gone.
-			const char* tag = TagOf(g_editor.Owner());
-			if (!tag || g_editor.Tag() != tag)
-			{
-				g_editor.End();
+			const char* tag = g_session.Active() ? TagOf(g_session.Owner()) : nullptr;
+			if (g_session.Active() && (!tag || g_session.Tag() != tag))
+				g_session.End();
+			if (!g_session.Active())
+				g_editNumbers = false;
+			if (!g_editNumbers)
 				return;
-			}
 			const float em = LabUi::Em();
 			ImGui::Separator();
-			ImGui::Text("%s: %s", L("Edit numbers").c_str(), NameOf(g_editor.Owner(), false).c_str());
+			ImGui::Text("%s: %s", L("Edit numbers").c_str(), NameOf(g_session.Owner(), false).c_str());
 			LabUi::Hint(L("Starts from the script the battle loaded. Each change runs at once.").c_str());
 			if (ImGui::Checkbox(L("Projectiles and effects").c_str(), &g_editObjects))
 				g_editBlock = -1;
@@ -255,14 +257,14 @@ namespace MainMenu
 			ImGui::SameLine();
 			ImGui::TextUnformatted(L("Search").c_str());
 
-			const std::vector<ScriptFormat::Block>& blocks = g_editor.Blocks(g_editObjects);
+			const std::vector<ScriptFormat::Block>& blocks = g_session.Blocks(g_editObjects);
 			ImGui::BeginChild("##blocks", ImVec2(em * 190.0f, em * 260.0f), true);
 			for (int i = 0; i < (int)blocks.size(); ++i)
 			{
 				if (g_editFilter[0] && !StrStrIA(blocks[i].name.c_str(), g_editFilter))
 					continue;
 				ImGui::PushID(i);
-				const std::string label = (g_editor.BlockEdited(g_editObjects, blocks[i]) ? "* " : "") + blocks[i].name;
+				const std::string label = (g_session.BlockEdited(g_editObjects, blocks[i]) ? "* " : "") + blocks[i].name;
 				if (ImGui::Selectable(label.c_str(), i == g_editBlock))
 					g_editBlock = i;
 				ImGui::PopID();
@@ -273,14 +275,14 @@ namespace MainMenu
 			bool run = false;
 			if (g_editBlock >= 0 && g_editBlock < (int)blocks.size())
 			{
-				for (const ScriptTuner::Value& value : g_editor.Values(g_editObjects, blocks[g_editBlock]))
+				for (const ScriptTuner::Value& value : g_session.Values(g_editObjects, blocks[g_editBlock]))
 				{
 					ImGui::PushID((int)value.offset);
 					ImGui::PushItemWidth(em * 80.0f);
 					for (int n = 0; n < value.command->count; ++n)
 					{
 						const size_t offset = value.offset + 4 * n;
-						int number = g_editor.Read(g_editObjects, offset);
+						int number = g_session.Read(g_editObjects, offset);
 						ImGui::PushID(n);
 						if (n)
 							ImGui::SameLine();
@@ -288,11 +290,11 @@ namespace MainMenu
 						// Once, when the box is left: not at every digit typed.
 						if (ImGui::IsItemDeactivatedAfterEdit())
 						{
-							g_editor.Write(g_editObjects, offset, number);
+							g_session.Write(g_editObjects, offset, number);
 							run = true;
 						}
 						if (ImGui::IsItemHovered())
-							ImGui::SetTooltip("%d", g_editor.ReadLoaded(g_editObjects, offset));
+							ImGui::SetTooltip("%d", g_session.ReadLoaded(g_editObjects, offset));
 						ImGui::PopID();
 					}
 					ImGui::PopItemWidth();
@@ -302,25 +304,10 @@ namespace MainMenu
 				}
 			}
 			ImGui::EndChild();
-			if (LabUi::Button(L("Undo all edits").c_str(), false, !g_editor.Edited()))
-			{
-				g_editor.Reset();
-				run = true;
-			}
-			if (run)
-				g_editor.Run();
-			ImGui::SameLine();
-			ImGui::PushItemWidth(em * 120.0f);
-			ImGui::InputText("##name", g_saveName, sizeof(g_saveName));
-			ImGui::PopItemWidth();
-			ImGui::SameLine();
-			if (LabUi::Button(L("Save as a version").c_str(), true, !g_editor.Edited() || !g_saveName[0]))
-				g_editMessage = g_editor.SaveAs(g_saveName, g_editMessage) ? L("Saved.") : g_editMessage;
-			ImGui::SameLine();
-			if (LabUi::Button(L("Close").c_str()))
-				g_editor.End();
-			if (!g_editMessage.empty())
-				ImGui::TextWrapped("%s", g_editMessage.c_str());
+			ImGui::PushID("numbers");
+			if (DrawScriptEditBar(run))
+				g_editNumbers = false;
+			ImGui::PopID();
 		}
 
 		void DrawRules()
@@ -460,6 +447,7 @@ namespace MainMenu
 			ImGui::Separator();
 			DrawLive(versions);
 			DrawEditor();
+			DrawMoveViewer();
 			DrawBoxEditor();
 			DrawRules();
 			if (!versions.empty())

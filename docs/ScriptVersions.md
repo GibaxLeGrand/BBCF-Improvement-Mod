@@ -65,6 +65,61 @@ against the disassembly; a rule that does not match is not offered. The values o
 thing not read there (they are in the data section): they are the community's, and the rule switches
 itself off if the game has others.
 
+## The move viewer
+
+"Moves", in training, next to "Edit numbers": one move at a time (623C, j.623C and 623D are three
+entries), its frame data worked out from the script, and edited in place.
+
+- The list gives the input when the script registers one, and always the state's name. "Move on
+  screen" opens what the character is doing.
+- White boxes are numbers written in the move: type, leave the box, it runs. Grey numbers are
+  defaults (hover: where from). "+" writes one in the move so it can be edited; the hits after it
+  take it too. Where that is not possible, hovering the "+" says why.
+- Startup, active and recovery are not in the script: they are the lengths of the sprites. - and +
+  change the longest sprite of that part (hover: which). The strip below has the length of each one.
+- A move that leaves the ground and lands: the frame of landing is worked out from the speeds and the
+  gravity it sets, so recovery and on block are numbers ("39 (landing 19)"). Changing a sprite before
+  the jump, a speed or a gravity moves the landing with it.
+- What a move creates and that hits has its own columns, in gold with the object's name: the frame it
+  is created on, its startup counted from the start of the move, its values. Editing one, or "+",
+  writes in the script of the objects: every move that creates it changes. "On block, point blank" is
+  the projectile blocked on its first active frame; from further away it is better for the attacker.
+- Clicking a sprite opens its boxes. The pictures are its hurtboxes and hitboxes, not the drawing.
+- Under the frame bar: white = invincible, purple = guard point, yellow = cancel window.
+- It shares its working copy with "Edit numbers": undo and save count for both.
+
+**Conditions.** A script can check things only the game knows. What is not known counts as false,
+the values left aside are listed under "Other values in this move", and a warning says when the
+frames depend on it (then no number on block). Tick a variable to see the other case. The scripts of the Generations
+mod need `var 11` at 9 (Rachel: `var 10`), the current version of the game.
+
+What the numbers rest on:
+
+- Read in BBCF.exe: the defaults by attack level, +2 hitstun when crouching, counter hit x1.2 + 2
+  (untechable time x1.6 + 4), +2 blockstun in the air, 20 invincible frames for the counter assault.
+- Read in BBCF.exe, the height: each frame the script runs, then the character moves by its speed,
+  then the gravity is taken off the speed (not on the frame it leaves the ground); it has landed when
+  it is at the ground with a speed below 0, and the landing part starts on the next frame. 1043 is
+  the character's own gravity (12011, 1800 if none). Hitstop stops the script and the fall together.
+- Read in BBCF.exe, the objects: one created runs its first frame at once, so its frame 1 is the frame
+  that creates it. The version of the game (`var 10`, `var 11`) is assumed for them too.
+- On block: the last hit, blocked on the ground on its first active frame.
+- Checked against Dustloop only: `landingStiffTime` N is N - 1 frames.
+- The starter rating of a move that has none is not known: "?".
+
+No number rather than a wrong one:
+
+- Landing, so "until landing + N": moves from the air, or that the move list does not register from the
+  ground; a movement command the card does not follow, or one behind a condition; another event that
+  may come first. On block also when touching the opponent changes the jump.
+- Startup of an object: when the move changes it once made or signals it, when it checks something each
+  frame before it hits, or when a super flash comes in between. "On block, point blank" needs a single
+  object, created once, with one hit.
+- An object created only on a condition or by an event is listed with it, without its hits. The hits
+  of objects of the common script (4004) are not read. Objects made by objects are followed, four deep.
+
+Not there: editing the guard and the attribute.
+
 ## The box editor
 
 "Edit boxes", in training, next to "Edit numbers". It starts from the boxes that run now, a swapped
@@ -139,4 +194,9 @@ In this order; `DEBUG.txt` has a `[Scripts]` line for each step.
 18. The box editor: move, resize, add, paste, undo, save, load the saved version. The view faces the
     same way as the character, on both sides, and the overlay's boxes match it.
 19. Edit boxes and numbers of the same character, undo one: the other stays.
-20. The common script with another `BurstObj` damage: loads (this confirms the file is `char_e0_scr.pac`).
+20. The move viewer on a 5A: startup, active, recovery and on block against the frame history. Then a
+    sprite made longer, a hitstun added with "+", undone.
+    Then a rising move (Ragna's 623C: recovery 39, on block -28) and a projectile (Es's 236A: startup
+    15, -8 point blank), and the damage of that projectile changed from the move's card.
+21. The move viewer with "Edit numbers" and "Edit boxes" open on the same character: all three follow.
+22. The common script with another `BurstObj` damage: loads (this confirms the file is `char_e0_scr.pac`).

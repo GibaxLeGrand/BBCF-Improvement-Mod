@@ -14453,6 +14453,357 @@ struct LocalizationKeysAccessor
 
         // these are the game's own boxes
         inline const char* these_are_the_game_s_own_boxes() const { return Get("these are the game's own boxes"); }
+
+        // until landing
+        inline const char* until_landing() const { return Get("until landing"); }
+
+        // until an event
+        inline const char* until_an_event() const { return Get("until an event"); }
+
+        // This move could not be followed to its end: its frames are not all here.
+        inline const char* This_move_could_not_be_followed_to_its_end_its_frames_are_not_all_here() const { return Get("This move could not be followed to its end: its frames are not all here."); }
+
+        // These frames depend on conditions the script checks: see below.
+        inline const char* These_frames_depend_on_conditions_the_script_checks_see_below() const { return Get("These frames depend on conditions the script checks: see below."); }
+
+        // Active
+        inline const char* Active() const { return Get("Active"); }
+
+        // Invincible
+        inline const char* Invincible() const { return Get("Invincible"); }
+
+        // Guard point
+        inline const char* Guard_point() const { return Get("Guard point"); }
+
+        // Super flash
+        inline const char* Super_flash() const { return Get("Super flash"); }
+
+        // A hit taken here is a counter hit
+        inline const char* A_hit_taken_here_is_a_counter_hit() const { return Get("A hit taken here is a counter hit"); }
+
+        // A hit taken here is a normal hit
+        inline const char* A_hit_taken_here_is_a_normal_hit() const { return Get("A hit taken here is a normal hit"); }
+
+        // Free to act
+        inline const char* Free_to_act() const { return Get("Free to act"); }
+
+        // from frame
+        inline const char* from_frame() const { return Get("from frame"); }
+
+        // Click: edit its boxes
+        inline const char* Click_edit_its_boxes() const { return Get("Click: edit its boxes"); }
+
+        // In a subroutine: every move that calls it changes.
+        inline const char* In_a_subroutine_every_move_that_calls_it_changes() const { return Get("In a subroutine: every move that calls it changes."); }
+
+        // launches
+        inline const char* launches() const { return Get("launches"); }
+
+        // Loaded
+        inline const char* Loaded() const { return Get("Loaded"); }
+
+        // Also hit
+        inline const char* Also_hit() const { return Get("Also hit"); }
+
+        // Written in the common script: edit it there.
+        inline const char* Written_in_the_common_script_edit_it_there() const { return Get("Written in the common script: edit it there."); }
+
+        // Write it in the move, to edit it. The hits after this one take it too.
+        inline const char* Write_it_in_the_move_to_edit_it_The_hits_after_this_one_take_it_too() const { return Get("Write it in the move, to edit it. The hits after this one take it too."); }
+
+        // Cannot be written for this hit: its attack is set in a subroutine, or it is a later part of the hit before.
+        inline const char* Cannot_be_written_for_this_hit_its_attack_is_set_in_a_subroutine_or_it_is_a_later_part_of_the_hit_before() const { return Get("Cannot be written for this hit: its attack is set in a subroutine, or it is a later part of the hit before."); }
+
+        // No hit of its own.
+        inline const char* No_hit_of_its_own() const { return Get("No hit of its own."); }
+
+        // Not a new hit: the one before, with other values from here on.
+        inline const char* Not_a_new_hit_the_one_before_with_other_values_from_here_on() const { return Get("Not a new hit: the one before, with other values from here on."); }
+
+        // Add an effect...
+        inline const char* Add_an_effect() const { return Get("Add an effect..."); }
+
+        // Other values in this move
+        inline const char* Other_values_in_this_move() const { return Get("Other values in this move"); }
+
+        // Conditions the script checks
+        inline const char* Conditions_the_script_checks() const { return Get("Conditions the script checks"); }
+
+        // What is not known counts as false. Tick a variable to give it a value: the card shows the move in that case. It changes nothing in the game.
+        inline const char* What_is_not_known_counts_as_false_Tick_a_variable_to_give_it_a_value_the_card_shows_the_move_in_that_case_It_changes_nothing_in_the_game() const { return Get("What is not known counts as false. Tick a variable to give it a value: the card shows the move in that case. It changes nothing in the game."); }
+
+        // Counter hit state
+        inline const char* Counter_hit_state() const { return Get("Counter hit state"); }
+
+        // the whole move
+        inline const char* the_whole_move() const { return Get("the whole move"); }
+
+        // Leaves the ground on frame
+        inline const char* Leaves_the_ground_on_frame() const { return Get("Leaves the ground on frame"); }
+
+        // Pick a move.
+        inline const char* Pick_a_move() const { return Get("Pick a move."); }
+
+        // Moves
+        inline const char* Moves() const { return Get("Moves"); }
+
+        // Read from the script the battle loaded, with your edits. Each change runs at once, from the move's next use. White boxes are written in the move; the other numbers are defaults.
+        inline const char* Read_from_the_script_the_battle_loaded_with_your_edits_Each_change_runs_at_once_from_the_move_s_next_use_White_boxes_are_written_in_the_move_the_other_numbers_are_defaults() const { return Get("Read from the script the battle loaded, with your edits. Each change runs at once, from the move's next use. White boxes are written in the move; the other numbers are defaults."); }
+
+        // Move on screen
+        inline const char* Move_on_screen() const { return Get("Move on screen"); }
+
+        // Startup
+        inline const char* Startup() const { return Get("Startup"); }
+
+        // Recovery
+        inline const char* Recovery() const { return Get("Recovery"); }
+
+        // Total
+        inline const char* Total() const { return Get("Total"); }
+
+        // On block
+        inline const char* On_block_2() const { return Get("On block"); }
+
+        // Damage
+        inline const char* Damage() const { return Get("Damage"); }
+
+        // Damage multiplier %
+        inline const char* Damage_multiplier() const { return Get("Damage multiplier %"); }
+
+        // Attack level
+        inline const char* Attack_level() const { return Get("Attack level"); }
+
+        // Proration P1
+        inline const char* Proration_P1() const { return Get("Proration P1"); }
+
+        // Proration P2
+        inline const char* Proration_P2() const { return Get("Proration P2"); }
+
+        // Starter rating
+        inline const char* Starter_rating() const { return Get("Starter rating"); }
+
+        // Hitstun
+        inline const char* Hitstun() const { return Get("Hitstun"); }
+
+        // Hitstun, counter hit
+        inline const char* Hitstun_counter_hit() const { return Get("Hitstun, counter hit"); }
+
+        // Untechable time
+        inline const char* Untechable_time() const { return Get("Untechable time"); }
+
+        // Untechable time, counter hit
+        inline const char* Untechable_time_counter_hit() const { return Get("Untechable time, counter hit"); }
+
+        // Blockstun
+        inline const char* Blockstun() const { return Get("Blockstun"); }
+
+        // Hitstop
+        inline const char* Hitstop() const { return Get("Hitstop"); }
+
+        // Reaction, standing
+        inline const char* Reaction_standing() const { return Get("Reaction, standing"); }
+
+        // Reaction, standing, counter hit
+        inline const char* Reaction_standing_counter_hit() const { return Get("Reaction, standing, counter hit"); }
+
+        // Reaction, in the air
+        inline const char* Reaction_in_the_air() const { return Get("Reaction, in the air"); }
+
+        // Reaction, in the air, counter hit
+        inline const char* Reaction_in_the_air_counter_hit() const { return Get("Reaction, in the air, counter hit"); }
+
+        // Hard knockdown
+        inline const char* Hard_knockdown() const { return Get("Hard knockdown"); }
+
+        // Hard knockdown, counter hit
+        inline const char* Hard_knockdown_counter_hit() const { return Get("Hard knockdown, counter hit"); }
+
+        // Sliding knockdown
+        inline const char* Sliding_knockdown() const { return Get("Sliding knockdown"); }
+
+        // Sliding knockdown, counter hit
+        inline const char* Sliding_knockdown_counter_hit() const { return Get("Sliding knockdown, counter hit"); }
+
+        // Wall bounce
+        inline const char* Wall_bounce() const { return Get("Wall bounce"); }
+
+        // Wall bounce, counter hit
+        inline const char* Wall_bounce_counter_hit() const { return Get("Wall bounce, counter hit"); }
+
+        // Untechable after a bounce
+        inline const char* Untechable_after_a_bounce() const { return Get("Untechable after a bounce"); }
+
+        // Wall stick
+        inline const char* Wall_stick() const { return Get("Wall stick"); }
+
+        // Wall stick time
+        inline const char* Wall_stick_time() const { return Get("Wall stick time"); }
+
+        // Ground bounce
+        inline const char* Ground_bounce() const { return Get("Ground bounce"); }
+
+        // Ground bounce, counter hit
+        inline const char* Ground_bounce_counter_hit() const { return Get("Ground bounce, counter hit"); }
+
+        // Stagger before crumple
+        inline const char* Stagger_before_crumple() const { return Get("Stagger before crumple"); }
+
+        // Stagger before crumple, counter hit
+        inline const char* Stagger_before_crumple_counter_hit() const { return Get("Stagger before crumple, counter hit"); }
+
+        // Stagger recovery
+        inline const char* Stagger_recovery() const { return Get("Stagger recovery"); }
+
+        // Stagger recovery, counter hit
+        inline const char* Stagger_recovery_counter_hit() const { return Get("Stagger recovery, counter hit"); }
+
+        // Freeze time
+        inline const char* Freeze_time() const { return Get("Freeze time"); }
+
+        // Guard crush
+        inline const char* Guard_crush() const { return Get("Guard crush"); }
+
+        // Guard crush time
+        inline const char* Guard_crush_time() const { return Get("Guard crush time"); }
+
+        // Fatal counter
+        inline const char* Fatal_counter_2() const { return Get("Fatal counter"); }
+
+        // Always a counter hit
+        inline const char* Always_a_counter_hit() const { return Get("Always a counter hit"); }
+
+        // Chip damage %
+        inline const char* Chip_damage() const { return Get("Chip damage %"); }
+
+        // Minimum damage %
+        inline const char* Minimum_damage() const { return Get("Minimum damage %"); }
+
+        // Bonus proration %
+        inline const char* Bonus_proration() const { return Get("Bonus proration %"); }
+
+        // Life steal
+        inline const char* Life_steal() const { return Get("Life steal"); }
+
+        // Hit
+        inline const char* Hit() const { return Get("Hit"); }
+
+        // Guard
+        inline const char* Guard() const { return Get("Guard"); }
+
+        // Attribute
+        inline const char* Attribute() const { return Get("Attribute"); }
+
+        // Hitstun, crouching
+        inline const char* Hitstun_crouching() const { return Get("Hitstun, crouching"); }
+
+        // Blockstun, in the air
+        inline const char* Blockstun_in_the_air() const { return Get("Blockstun, in the air"); }
+
+        // Set by its kind of attack.
+        inline const char* Set_by_its_kind_of_attack() const { return Get("Set by its kind of attack."); }
+
+        // The default for its attack level.
+        inline const char* The_default_for_its_attack_level() const { return Get("The default for its attack level."); }
+
+        // The game's default.
+        inline const char* The_game_s_default() const { return Get("The game's default."); }
+
+        // Worked out from the normal hit.
+        inline const char* Worked_out_from_the_normal_hit() const { return Get("Worked out from the normal hit."); }
+
+        // The move does not set it, and the default is not known.
+        inline const char* The_move_does_not_set_it_and_the_default_is_not_known() const { return Get("The move does not set it, and the default is not known."); }
+
+        // Very short
+        inline const char* Very_short() const { return Get("Very short"); }
+
+        // Mid
+        inline const char* Mid() const { return Get("Mid"); }
+
+        // Low
+        inline const char* Low_2() const { return Get("Low"); }
+
+        // High
+        inline const char* High() const { return Get("High"); }
+
+        // Throw
+        inline const char* Throw() const { return Get("Throw"); }
+
+        // Unblockable
+        inline const char* Unblockable() const { return Get("Unblockable"); }
+
+        // In brackets: the super flash, the opponent is stopped. ... : until an event.
+        inline const char* In_brackets_the_super_flash_the_opponent_is_stopped_until_an_event() const { return Get("In brackets: the super flash, the opponent is stopped. ... : until an event."); }
+
+        // In brackets: the frames between two hits.
+        inline const char* In_brackets_the_frames_between_two_hits() const { return Get("In brackets: the frames between two hits."); }
+
+        // Cancels
+        inline const char* Cancels_2() const { return Get("Cancels"); }
+
+        // Several commands multiplied: change them with "Edit numbers".
+        inline const char* Several_commands_multiplied_change_them_with_Edit_numbers() const { return Get("Several commands multiplied: change them with \"Edit numbers\"."); }
+
+        // Creates (on frame)
+        inline const char* Creates_on_frame() const { return Get("Creates (on frame)"); }
+
+        // Hit of
+        inline const char* Hit_of() const { return Get("Hit of"); }
+
+        // the move
+        inline const char* the_move() const { return Get("the move"); }
+
+        // Created by
+        inline const char* Created_by() const { return Get("Created by"); }
+
+        // Created on frame
+        inline const char* Created_on_frame() const { return Get("Created on frame"); }
+
+        // landing
+        inline const char* landing() const { return Get("landing"); }
+
+        // On block, point blank
+        inline const char* On_block_point_blank() const { return Get("On block, point blank"); }
+
+        // The projectile, blocked on its first active frame. From further away it is better for the attacker.
+        inline const char* The_projectile_blocked_on_its_first_active_frame_From_further_away_it_is_better_for_the_attacker() const { return Get("The projectile, blocked on its first active frame. From further away it is better for the attacker."); }
+
+        // The landing is worked out from the speeds and the gravity the move sets, on flat ground, touching nothing.
+        inline const char* The_landing_is_worked_out_from_the_speeds_and_the_gravity_the_move_sets_on_flat_ground_touching_nothing() const { return Get("The landing is worked out from the speeds and the gravity the move sets, on flat ground, touching nothing."); }
+
+        // Not worked out: touching the opponent changes how this move goes on.
+        inline const char* Not_worked_out_touching_the_opponent_changes_how_this_move_goes_on() const { return Get("Not worked out: touching the opponent changes how this move goes on."); }
+
+        // Last hit, blocked on the ground on its first active frame. The jump goes on the same when it is blocked.
+        inline const char* Last_hit_blocked_on_the_ground_on_its_first_active_frame_The_jump_goes_on_the_same_when_it_is_blocked() const { return Get("Last hit, blocked on the ground on its first active frame. The jump goes on the same when it is blocked."); }
+
+        // Last hit, blocked on the ground on its first active frame. Not worked out for moves whose landing is not known.
+        inline const char* Last_hit_blocked_on_the_ground_on_its_first_active_frame_Not_worked_out_for_moves_whose_landing_is_not_known() const { return Get("Last hit, blocked on the ground on its first active frame. Not worked out for moves whose landing is not known."); }
+
+        // The move does not start on the ground, or the script does not say so: the height is not known.
+        inline const char* The_move_does_not_start_on_the_ground_or_the_script_does_not_say_so_the_height_is_not_known() const { return Get("The move does not start on the ground, or the script does not say so: the height is not known."); }
+
+        // A command moves the character in a way the card does not follow: the landing is not known.
+        inline const char* A_command_moves_the_character_in_a_way_the_card_does_not_follow_the_landing_is_not_known() const { return Get("A command moves the character in a way the card does not follow: the landing is not known."); }
+
+        // Another event may send the move elsewhere before it lands.
+        inline const char* Another_event_may_send_the_move_elsewhere_before_it_lands() const { return Get("Another event may send the move elsewhere before it lands."); }
+
+        // In the object's script: every move that creates it changes.
+        inline const char* In_the_object_s_script_every_move_that_creates_it_changes() const { return Get("In the object's script: every move that creates it changes."); }
+
+        // An object the move creates: these are its own values, in its own script.
+        inline const char* An_object_the_move_creates_these_are_its_own_values_in_its_own_script() const { return Get("An object the move creates: these are its own values, in its own script."); }
+
+        // Of the move: the frame it is created on, and its own frames before it hits. Further away it takes longer.
+        inline const char* Of_the_move_the_frame_it_is_created_on_and_its_own_frames_before_it_hits_Further_away_it_takes_longer() const { return Get("Of the move: the frame it is created on, and its own frames before it hits. Further away it takes longer."); }
+
+        // Depends on conditions, a signal, a super flash or an event: see its own card, under "Projectiles and effects".
+        inline const char* Depends_on_conditions_a_signal_a_super_flash_or_an_event_see_its_own_card_under_Projectiles_and_effects() const { return Get("Depends on conditions, a signal, a super flash or an event: see its own card, under \"Projectiles and effects\"."); }
+
+        // common script
+        inline const char* common_script() const { return Get("common script"); }
 };
 
 
