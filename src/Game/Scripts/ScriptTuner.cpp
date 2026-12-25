@@ -159,10 +159,16 @@ namespace ScriptTuner
 
 	bool Session::Insert(bool objects, size_t at, uint32_t opcode, int32_t value, std::string& error)
 	{
-		const ScriptFormat::OpcodeSizes& sizes = ScriptLibrary::Sizes();
-		ScriptFormat::Bytes command(8), start, edited;
+		ScriptFormat::Bytes command(8);
 		memcpy(&command[0], &opcode, sizeof(opcode));
 		memcpy(&command[4], &value, sizeof(value));
+		return Insert(objects, at, command, error);
+	}
+
+	bool Session::Insert(bool objects, size_t at, const ScriptFormat::Bytes& command, std::string& error)
+	{
+		const ScriptFormat::OpcodeSizes& sizes = ScriptLibrary::Sizes();
+		ScriptFormat::Bytes start, edited;
 		ScriptFormat::Script script;
 		if (!ScriptFormat::InsertCommand(m_start[objects], m_script[objects], sizes, at, command, start, error) ||
 			!ScriptFormat::InsertCommand(m_edited[objects], m_script[objects], sizes, at, command, edited, error) ||

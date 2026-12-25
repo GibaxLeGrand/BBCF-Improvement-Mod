@@ -67,6 +67,9 @@ namespace MainMenu
 			int number = 0;
 			void Write(bool inObjects, size_t at, int value) { set = true; insert = false; objects = inObjects; offset = at; number = value; }
 			void Add(bool inObjects, size_t at, uint32_t op, int value) { set = insert = true; objects = inObjects; offset = at; opcode = op; number = value; }
+			// Several at once: the numbers first, then whole commands, each at a place of the script as it is now.
+			std::vector<std::pair<size_t, int>> writes;
+			std::vector<std::pair<size_t, ScriptFormat::Bytes>> commands;
 		};
 
 		const CharData* DataOf(int owner)
@@ -389,6 +392,289 @@ namespace MainMenu
 					draw->AddText(ImVec2(x, origin.y), LabUi::Soft(), "...");
 				x += apart;
 			}
+		}
+
+		// ---- invincibility ----
+		int g_invincibleFrom = 1, g_invincibleTo = 1, g_invincibleKind = 1;
+		int g_invincibleBits = MoveCard::Hits_Head | MoveCard::Hits_Body | MoveCard::Hits_Foot | MoveCard::Hits_Projectile;
+		std::string g_invincibleState;
+
+		uint32_t U32At(const ScriptFormat::Bytes& data, size_t at)
+		{
+			uint32_t value = 0;
+			if (at + sizeof(value) <= data.size())
+				memcpy(&value, &data[at], sizeof(value));
+			return value;
+		}
+
+		ScriptFormat::Bytes Command(uint32_t opcode, std::initializer_list<int32_t> numbers)
+		{
+			ScriptFormat::Bytes out(4 + 4 * numbers.size());
+			memcpy(&out[0], &opcode, sizeof(opcode));
+			size_t at = 4;
+			for (const int32_t number : numbers)
+			{
+				memcpy(&out[at], &number, sizeof(number));
+				at += 4;
+			}
+			return out;
+		}
+
+		// From there on: invincible (1), a guard point (2) or neither (0), as the game's own moves write it.
+		std::vector<ScriptFormat::Bytes> InvincibleCommands(int kind, int bits)
+		{
+			if (!kind || !(bits & MoveCard::Hits_All))
+				return { Command(22007, { 0 }) };   // enableInvuln
+			return { Command(22007, { 1 }), Command(22020, { kind == 2 ? 1 : 0 }),   // invulnType: 1 = guard point
+				Command(22019, { bits & MoveCard::Hits_Head ? 1 : 0, bits & MoveCard::Hits_Body ? 1 : 0, bits & MoveCard::Hits_Foot ? 1 : 0,
+					bits & MoveCard::Hits_Projectile ? 1 : 0, bits & MoveCard::Hits_Throw ? 1 : 0 }) };   // SpecificInvincibility
+		}
+
+		// The commands after a sprite, up to the next one. `place`: after the last one there that sets invincibility,
+		// so that what goes there wins; `next`: where the next sprite (or the end) starts. False when something in
+		// between changes the order of reading (a label, a jump, a wait, a sprite time): the sprite cannot be cut.
+		bool ReadSegment(const ScriptFormat::Bytes& data, size_t sprite, size_t end, size_t& place, size_t& next, bool& invincible)
+		{
+			const ScriptFormat::OpcodeSizes& sizes = ScriptLibrary::Sizes();
+			size_t at = sprite + sizes.SizeOf(2);
+			int depth = 0;
+			bool clean = true;
+			place = at;
+			invincible = false;
+			while (at < end)
+			{
+				const uint32_t opcode = U32At(data, at), size = sizes.SizeOf(opcode);
+				if (!size || opcode == 0 || opcode == 1 || opcode == 2 || opcode == 8 || opcode == 9)
+					break;
+				if (opcode == 3 || opcode == 6 || opcode == 7 || opcode == 12 || opcode == 18 || opcode == 19 || opcode == 20)
+					clean = false;
+				if (opcode == 4 || opcode == 15 || opcode == 54 || opcode == 56)
+					++depth;
+				else if (opcode == 5 || opcode == 16 || opcode == 55 || opcode == 57)
+					--depth;
+				if (depth < 0)
+				{
+					clean = false;
+					break;
+				}
+				at += size;
+				if (depth == 0 && (opcode == 22007 || opcode == 22019 || opcode == 22020))
+				{
+					invincible = true;
+					if (clean)
+						place = at;
+				}
+			}
+			next = at;
+			return clean && depth == 0;
+		}
+
+		struct InvincibleEdit
+		{
+			const ScriptFormat::Bytes* data = nullptr;
+			size_t end = 0;               // of the move's block
+			std::vector<int> cut;         // segments cut in two: once each
+			Change* change = nullptr;
+			std::string why;
+		};
+
+		// `commands` run from `frame` of the first part on. A frame inside a sprite cuts it: the second piece is
+		// a sprite of its own, put after the commands of the first so that they still run where they did.
+		bool AddFrom(InvincibleEdit& edit, const Card& card, int frame, const std::vector<ScriptFormat::Bytes>& commands)
+		{
+			const int index = card.phases[0].frames[frame - 1].segment;
+			const MoveCard::Segment& segment = card.segments[index];
+			const size_t sprite = segment.offset - 4 - 32;
+			const ScriptFormat::Bytes& data = *edit.data;
+			if (segment.common || !segment.subroutine.empty() || segment.holds || segment.repeat || segment.phase != 0 ||
+				segment.offset < 36 || sprite >= edit.end || U32At(data, sprite) != 2 || (int32_t)U32At(data, segment.offset) != segment.length)
+			{
+				edit.why = std::to_string(frame) + ": " + L("This frame is in a part the move shares with others, or that repeats: it cannot be changed here.");
+				return false;
+			}
+			size_t place = 0, next = 0;
+			bool invincible = false;
+			const bool clean = ReadSegment(data, sprite, edit.end, place, next, invincible);
+			if (segment.start == frame)
+			{
+				for (const ScriptFormat::Bytes& command : commands)
+					edit.change->commands.push_back({ place, command });
+				return true;
+			}
+			if (!clean || next >= edit.end || std::find(edit.cut.begin(), edit.cut.end(), index) != edit.cut.end())
+			{
+				edit.why = std::to_string(frame) + ": " + L("This sprite cannot be cut here: choose a frame where a sprite starts.");
+				return false;
+			}
+			edit.cut.push_back(index);
+			const int32_t first = frame - segment.start, rest = segment.length - first;
+			edit.change->writes.push_back({ segment.offset, first });
+			ScriptFormat::Bytes second(data.begin() + sprite, data.begin() + sprite + ScriptLibrary::Sizes().SizeOf(2));
+			memcpy(&second[4 + 32], &rest, sizeof(rest));
+			edit.change->commands.push_back({ next, second });
+			for (const ScriptFormat::Bytes& command : commands)
+				edit.change->commands.push_back({ next, command });
+			return true;
+		}
+
+		// Frames `from` to `to` become `kind`; the frames after keep what they had.
+		bool EditInvincible(const Card& card, int from, int to, int kind, int bits, Change& change, std::string& why)
+		{
+			const ScriptFormat::Block* block = g_session.Parsed(g_objects).Find(card.state, false);
+			if (!block)
+			{
+				why = L("This move could not be found in the script.");
+				return false;
+			}
+			InvincibleEdit edit;
+			edit.data = &g_session.Data(g_objects);
+			edit.end = block->offset + block->size;
+			edit.change = &change;
+			const std::vector<ScriptFormat::Bytes> wanted = InvincibleCommands(kind, bits);
+			bool ok = AddFrom(edit, card, from, wanted);
+			// What the move sets again inside the frames would undo it there.
+			for (int i = 0; ok && i < (int)card.segments.size(); ++i)
+			{
+				const MoveCard::Segment& segment = card.segments[i];
+				if (segment.phase != 0 || segment.start <= from || segment.start > to || segment.common || !segment.subroutine.empty() || segment.repeat)
+					continue;
+				size_t place = 0, next = 0;
+				bool invincible = false;
+				const size_t sprite = segment.offset - 4 - 32;
+				if (segment.offset >= 36 && sprite < edit.end && U32At(*edit.data, sprite) == 2)
+				{
+					ReadSegment(*edit.data, sprite, edit.end, place, next, invincible);
+					if (invincible)
+						ok = AddFrom(edit, card, segment.start, wanted);
+				}
+			}
+			if (ok && to < (int)card.phases[0].frames.size())
+			{
+				const MoveCard::Frame& after = card.phases[0].frames[to];
+				ok = AddFrom(edit, card, to + 1, InvincibleCommands(after.guardPoint ? 2 : after.invincible ? 1 : 0,
+					after.guardPoint ? after.guardPoint : after.invincible));
+			}
+			if (!ok)
+			{
+				why = edit.why;
+				change.writes.clear();
+				change.commands.clear();
+				return false;
+			}
+			change.set = true;
+			change.insert = false;
+			change.objects = g_objects;
+			return true;
+		}
+
+		void DrawInvincibility(const Card& card, Change& change)
+		{
+			if (card.phases.empty() || card.phases[0].frames.empty())
+				return;
+			const int last = (int)card.phases[0].frames.size();
+			if (g_invincibleState != card.state)
+			{
+				// The first range the move has, to start from.
+				g_invincibleState = card.state;
+				g_invincibleFrom = g_invincibleTo = 1;
+				g_invincibleKind = 1;
+				g_invincibleBits = MoveCard::Hits_Head | MoveCard::Hits_Body | MoveCard::Hits_Foot | MoveCard::Hits_Projectile;
+				const std::vector<MoveCard::Frame>& frames = card.phases[0].frames;
+				for (int f = 0; f < last; ++f)
+					if (frames[f].invincible || frames[f].guardPoint)
+					{
+						const MoveCard::Frame& first = frames[f];
+						g_invincibleFrom = g_invincibleTo = f + 1;
+						while (g_invincibleTo < last && frames[g_invincibleTo].invincible == first.invincible && frames[g_invincibleTo].guardPoint == first.guardPoint)
+							++g_invincibleTo;
+						g_invincibleKind = first.guardPoint ? 2 : 1;
+						g_invincibleBits = first.guardPoint ? first.guardPoint : first.invincible;
+						break;
+					}
+			}
+			if (!ImGui::TreeNode(L("Edit invincibility").c_str()))
+				return;
+			const float em = LabUi::Em();
+			ImGui::PushItemWidth(em * 30.0f);
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextUnformatted(L("from frame").c_str());
+			ImGui::SameLine();
+			ImGui::InputInt("##from", &g_invincibleFrom, 0, 0);
+			ImGui::SameLine();
+			ImGui::TextUnformatted(L("to frame").c_str());
+			ImGui::SameLine();
+			ImGui::InputInt("##to", &g_invincibleTo, 0, 0);
+			ImGui::PopItemWidth();
+			g_invincibleFrom = (std::max)(1, (std::min)(last, g_invincibleFrom));
+			g_invincibleTo = (std::max)(g_invincibleFrom, (std::min)(last, g_invincibleTo));
+			ImGui::SameLine(0.0f, em * 6.0f);
+			ImGui::RadioButton(L("None").c_str(), &g_invincibleKind, 0);
+			ImGui::SameLine();
+			ImGui::RadioButton(L("Invincible").c_str(), &g_invincibleKind, 1);
+			ImGui::SameLine();
+			ImGui::RadioButton(L("Guard point").c_str(), &g_invincibleKind, 2);
+			ImGui::BeginDisabled(g_invincibleKind == 0);
+			const std::pair<const char*, int> kAttributes[] = { { "Head", MoveCard::Hits_Head }, { "Body", MoveCard::Hits_Body },
+				{ "Foot", MoveCard::Hits_Foot }, { "Projectile", MoveCard::Hits_Projectile }, { "Throw", MoveCard::Hits_Throw } };
+			for (size_t i = 0; i < sizeof(kAttributes) / sizeof(kAttributes[0]); ++i)
+			{
+				if (i)
+					ImGui::SameLine();
+				ImGui::CheckboxFlags(L(kAttributes[i].first).c_str(), &g_invincibleBits, kAttributes[i].second);
+			}
+			ImGui::EndDisabled();
+			ImGui::SameLine(0.0f, em * 6.0f);
+			if (LabUi::Button(L("Apply").c_str(), true, g_invincibleKind != 0 && !(g_invincibleBits & MoveCard::Hits_All)))
+			{
+				std::string why;
+				if (!EditInvincible(card, g_invincibleFrom, g_invincibleTo, g_invincibleKind, g_invincibleBits, change, why))
+					g_message = why;
+			}
+			LabUi::Hint(L("Writes the invincibility as the game's own moves do (enableInvuln, invulnType, SpecificInvincibility). A frame in the middle of a sprite cuts it in two. The frames after keep what they had.").c_str());
+			ImGui::TreePop();
+		}
+
+		// All of a Change with several parts, or none: each command is tried on a copy first.
+		bool ApplyMany(const Change& change)
+		{
+			std::vector<size_t> order(change.commands.size());
+			for (size_t i = 0; i < order.size(); ++i)
+				order[i] = i;
+			// From the last place to the first, so that each place is still where it was; those of one place
+			// from the last, so that they end up in the order given.
+			std::sort(order.begin(), order.end(), [&](size_t a, size_t b)
+				{ return change.commands[a].first != change.commands[b].first ? change.commands[a].first > change.commands[b].first : a > b; });
+			std::string error;
+			ScriptFormat::Bytes data = g_session.Data(change.objects), out;
+			ScriptFormat::Script script = g_session.Parsed(change.objects);
+			for (const size_t i : order)
+			{
+				if (!ScriptFormat::InsertCommand(data, script, ScriptLibrary::Sizes(), change.commands[i].first, change.commands[i].second, out, error) ||
+					!ScriptFormat::ParseScript(out.data(), out.size(), ScriptLibrary::Sizes(), script, error))
+				{
+					g_message = error;
+					return false;
+				}
+				data.swap(out);
+			}
+			for (const std::pair<size_t, int>& write : change.writes)
+				g_session.Write(change.objects, write.first, write.second);
+			for (const size_t i : order)
+			{
+				if (!g_session.Insert(change.objects, change.commands[i].first, change.commands[i].second, error))
+				{
+					g_message = error;
+					return true;
+				}
+				// They are places in the script shown.
+				if (change.objects != g_objects)
+					continue;
+				std::set<size_t> moved;
+				for (const size_t check : g_assumptions.checks)
+					moved.insert(check >= change.commands[i].first ? check + change.commands[i].second.size() : check);
+				g_assumptions.checks.swap(moved);
+			}
+			return true;
 		}
 
 		// Each sprite: its boxes, its name, its length.
@@ -888,6 +1174,7 @@ namespace MainMenu
 			ImGui::TextUnformatted(title.c_str());
 			DrawFacts(card, levels, change);
 			DrawFrameBar(card);
+			DrawInvincibility(card, change);
 			DrawSprites(card, change);
 			DrawDetails(card);
 			DrawHits(card, levels, change);
@@ -896,6 +1183,8 @@ namespace MainMenu
 
 			if (!change.set)
 				return false;
+			if (!change.writes.empty() || !change.commands.empty())
+				return ApplyMany(change);
 			if (!change.insert)
 			{
 				g_session.Write(change.objects, change.offset, change.number);

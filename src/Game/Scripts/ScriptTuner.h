@@ -38,6 +38,8 @@ namespace ScriptTuner
 		// Adds a command with one number, for what the script leaves to the game's default. `at`: where
 		// a command starts. Every offset from there on moves by its 8 bytes.
 		bool Insert(bool objects, size_t at, uint32_t opcode, int32_t value, std::string& error);
+		// Any one whole command: every offset from `at` on moves by its size.
+		bool Insert(bool objects, size_t at, const ScriptFormat::Bytes& command, std::string& error);
 		const ScriptFormat::Bytes& Data(bool objects) const { return m_edited[objects]; }
 		const ScriptFormat::Script& Parsed(bool objects) const { return m_script[objects]; }
 		bool Edited() const;

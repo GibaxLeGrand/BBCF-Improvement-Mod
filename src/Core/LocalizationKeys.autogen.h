@@ -420,9 +420,6 @@ struct LocalizationKeysAccessor
         // Enable##framedata_section
         inline const char* Enable_framedata_section() const { return Get("Enable##framedata_section"); }
 
-        // Advantage on stagger hit
-        inline const char* Advantage_on_stagger_hit() const { return Get("Advantage on stagger hit"); }
-
         // YOU ARE NOT IN MATCH!
         inline const char* YOU_ARE_NOT_IN_MATCH() const { return Get("YOU ARE NOT IN MATCH!"); }
 
@@ -2043,9 +2040,6 @@ struct LocalizationKeysAccessor
         // Enable_framedata_tooltip
         inline const char* Enable_framedata_tooltip() const { return Get("Enable_framedata_tooltip"); }
 
-        // Advantage_stagger_hit_tooltip
-        inline const char* Advantage_stagger_hit_tooltip() const { return Get("Advantage_stagger_hit_tooltip"); }
-
         // Palette_editor_tooltip
         inline const char* Palette_editor_tooltip() const { return Get("Palette_editor_tooltip"); }
 
@@ -3569,6 +3563,9 @@ struct LocalizationKeysAccessor
 
         // You must be in a mode where state can be saved.
         inline const char* You_must_be_in_a_mode_where_state_can_be_saved() const { return Get("You must be in a mode where state can be saved."); }
+
+        // Save states only work in training mode.
+        inline const char* Save_states_only_work_in_training_mode() const { return Get("Save states only work in training mode."); }
 
         // You cannot use this feature while searching for a ranked match.
         inline const char* You_cannot_use_this_feature_while_searching_for_a_ranked_match() const { return Get("You cannot use this feature while searching for a ranked match."); }
@@ -6849,6 +6846,9 @@ struct LocalizationKeysAccessor
         // The replay theater did not open.
         inline const char* The_replay_theater_did_not_open() const { return Get("The replay theater did not open."); }
 
+        // The game took too long to load (over 5 minutes).
+        inline const char* The_game_took_too_long_to_load_over_5_minutes() const { return Get("The game took too long to load (over 5 minutes)."); }
+
         // Left the menus during the build: 
         inline const char* Left_the_menus_during_the_build() const { return Get("Left the menus during the build: "); }
 
@@ -8022,6 +8022,21 @@ struct LocalizationKeysAccessor
         // %d matchups stay under %d replays (the player has no more of them): against those the bot also borrows from its other matchups.
         inline const char* d_matchups_stay_under_d_replays_the_player_has_no_more_of_them_against_those_the_bot_also_borrows_from_its_other_matchups() const { return Get("%d matchups stay under %d replays (the player has no more of them): against those the bot also borrows from its other matchups."); }
 
+        // %d matchups stay under %d replays with the count chosen above: against those the bot also borrows from its other matchups.
+        inline const char* d_matchups_stay_under_d_replays_with_the_count_chosen_above_against_those_the_bot_also_borrows_from_its_other_matchups() const { return Get("%d matchups stay under %d replays with the count chosen above: against those the bot also borrows from its other matchups."); }
+
+        // The bot will learn from %d replays: it will repeat itself a lot. In our tests a bot made from 25 replays scored 77/100 for playing like the player, from 200 83/100, from 700 86/100.
+        inline const char* The_bot_will_learn_from_d_replays_it_will_repeat_itself_a_lot_In_our_tests_a_bot_made_from_25_replays_scored_77_100_for_playing_like_the_player_from_200_83_100_from_700_86_100() const { return Get("The bot will learn from %d replays: it will repeat itself a lot. In our tests a bot made from 25 replays scored 77/100 for playing like the player, from 200 83/100, from 700 86/100."); }
+
+        // The bot will learn from %d replays: enough for a bot, but 200 or more play noticeably closer to the player (in our tests 100 replays scored 80/100, 200: 83/100, 700: 86/100).
+        inline const char* The_bot_will_learn_from_d_replays_enough_for_a_bot_but_200_or_more_play_noticeably_closer_to_the_player_in_our_tests_100_replays_scored_80_100_200_83_100_700_86_100() const { return Get("The bot will learn from %d replays: enough for a bot, but 200 or more play noticeably closer to the player (in our tests 100 replays scored 80/100, 200: 83/100, 700: 86/100)."); }
+
+        // The player has more: move the slider up for a closer bot.
+        inline const char* The_player_has_more_move_the_slider_up_for_a_closer_bot() const { return Get("The player has more: move the slider up for a closer bot."); }
+
+        // The player has no more of them.
+        inline const char* The_player_has_no_more_of_them() const { return Get("The player has no more of them."); }
+
         // %d replays in all, against %d characters.
         inline const char* d_replays_in_all_against_d_characters() const { return Get("%d replays in all, against %d characters."); }
 
@@ -8366,6 +8381,9 @@ struct LocalizationKeysAccessor
 
         // It stopped before the end
         inline const char* It_stopped_before_the_end() const { return Get("It stopped before the end"); }
+
+        // Could not try again:
+        inline const char* Could_not_try_again() const { return Get("Could not try again:"); }
 
         // Everything done before this point is kept. "Try again" carries on from the step it stopped at.
         inline const char* Everything_done_before_this_point_is_kept_Try_again_carries_on_from_the_step_it_stopped_at() const { return Get("Everything done before this point is kept. \"Try again\" carries on from the step it stopped at."); }
@@ -9075,6 +9093,15 @@ struct LocalizationKeysAccessor
         // sort and filter the room list
         inline const char* sort_and_filter_the_room_list() const { return Get("sort and filter the room list"); }
 
+        // Remember room settings
+        inline const char* Remember_room_settings() const { return Get("Remember room settings"); }
+
+        // new rooms start like your last one
+        inline const char* new_rooms_start_like_your_last_one() const { return Get("new rooms start like your last one"); }
+
+        // Create room starts with the options of the last room you created (rematches, slots, private slots, rounds, timer and the rest) instead of the game's defaults, even after a restart. It only fills in the menu; you still confirm it, so other players see nothing you could not have picked yourself.
+        inline const char* Create_room_starts_with_the_options_of_the_last_room_you_created_rematches_slots_private_slots_rounds_timer_and_the_rest_instead_of_the_game_s_defaults_even_after_a_restart_It_only_fills_in_the_menu_you_still_confirm_it_so_other_players_see_nothing_you_could_not_have_picked_yourself() const { return Get("Create room starts with the options of the last room you created (rematches, slots, private slots, rounds, timer and the rest) instead of the game's defaults, even after a restart. It only fills in the menu; you still confirm it, so other players see nothing you could not have picked yourself."); }
+
         // in network mode
         inline const char* in_network_mode() const { return Get("in network mode"); }
 
@@ -9120,9 +9147,6 @@ struct LocalizationKeysAccessor
         // frame
         inline const char* frame_2() const { return Get("frame"); }
 
-        // Stagger hits too
-        inline const char* Stagger_hits_too() const { return Get("Stagger hits too"); }
-
         // HP numbers
         inline const char* HP_numbers() const { return Get("HP numbers"); }
 
@@ -9138,17 +9162,23 @@ struct LocalizationKeysAccessor
         // Box width, height and spacing
         inline const char* Box_width_height_and_spacing() const { return Get("Box width, height and spacing"); }
 
-        // Auto reset
-        inline const char* Auto_reset() const { return Get("Auto reset"); }
+        // Stop when idle
+        inline const char* Stop_when_idle() const { return Get("Stop when idle"); }
 
-        // after each idle frame
-        inline const char* after_each_idle_frame() const { return Get("after each idle frame"); }
+        // after
+        inline const char* after() const { return Get("after"); }
 
-        // Count empty frames
-        inline const char* Count_empty_frames() const { return Get("Count empty frames"); }
+        // idle in a row
+        inline const char* idle_in_a_row() const { return Get("idle in a row"); }
 
-        // so gaps show
-        inline const char* so_gaps_show() const { return Get("so gaps show"); }
+        // never: one continuous bar
+        inline const char* never_one_continuous_bar() const { return Get("never: one continuous bar"); }
+
+        // Show idle frames
+        inline const char* Show_idle_frames() const { return Get("Show idle frames"); }
+
+        // blank boxes, so gaps show
+        inline const char* blank_boxes_so_gaps_show() const { return Get("blank boxes, so gaps show"); }
 
         // Inputs P1
         inline const char* Inputs_P1() const { return Get("Inputs P1"); }
@@ -10069,7 +10099,7 @@ struct LocalizationKeysAccessor
         inline const char* Add_layer() const { return Get("Add layer"); }
 
         // After
-        inline const char* After() const { return Get("After"); }
+        inline const char* After_2() const { return Get("After"); }
 
         // At %.0f%%
         inline const char* At_0f() const { return Get("At %.0f%%"); }
@@ -12459,6 +12489,9 @@ struct LocalizationKeysAccessor
         // An unfinished globe-shaped arena from the game's test stages. Never used.
         inline const char* An_unfinished_globe_shaped_arena_from_the_game_s_test_stages_Never_used() const { return Get("An unfinished globe-shaped arena from the game's test stages. Never used."); }
 
+        // The game's developer stage: a plain grid with old placeholder art (data/BG/cmn/bg_base.pac). Reskins of that file show up here.
+        inline const char* The_game_s_developer_stage_a_plain_grid_with_old_placeholder_art_data_BG_cmn_bg_base_pac_Reskins_of_that_file_show_up_here() const { return Get("The game's developer stage: a plain grid with old placeholder art (data/BG/cmn/bg_base.pac). Reskins of that file show up here."); }
+
         // Not on the game's stage select: only the mod can pick it.
         inline const char* Not_on_the_game_s_stage_select_only_the_mod_can_pick_it() const { return Get("Not on the game's stage select: only the mod can pick it."); }
 
@@ -14804,6 +14837,564 @@ struct LocalizationKeysAccessor
 
         // common script
         inline const char* common_script() const { return Get("common script"); }
+
+        // Click to show its progress window.
+        inline const char* Click_to_show_its_progress_window() const { return Get("Click to show its progress window."); }
+
+        // Download the training tools
+        inline const char* Download_the_training_tools() const { return Get("Download the training tools"); }
+
+        // Downloading them now.
+        inline const char* Downloading_them_now() const { return Get("Downloading them now."); }
+
+        // Training tools...
+        inline const char* Training_tools_3() const { return Get("Training tools..."); }
+
+        // Installed. See them or remove them.
+        inline const char* Installed_See_them_or_remove_them() const { return Get("Installed. See them or remove them."); }
+
+        // Not installed. The tools that train bots: Python and PyTorch, into the mod's own folder. Building a bot asks for them when it gets to training; this gets them now.
+        inline const char* Not_installed_The_tools_that_train_bots_Python_and_PyTorch_into_the_mod_s_own_folder_Building_a_bot_asks_for_them_when_it_gets_to_training_this_gets_them_now() const { return Get("Not installed. The tools that train bots: Python and PyTorch, into the mod's own folder. Building a bot asks for them when it gets to training; this gets them now."); }
+
+        // Downloading the training tools...
+        inline const char* Downloading_the_training_tools() const { return Get("Downloading the training tools..."); }
+
+        // Removing the training tools...
+        inline const char* Removing_the_training_tools_3() const { return Get("Removing the training tools..."); }
+
+        // You can close this and keep playing: the download carries on, and a bot waiting for the tools carries on by itself once they are in.
+        inline const char* You_can_close_this_and_keep_playing_the_download_carries_on_and_a_bot_waiting_for_the_tools_carries_on_by_itself_once_they_are_in() const { return Get("You can close this and keep playing: the download carries on, and a bot waiting for the tools carries on by itself once they are in."); }
+
+        // Installed and ready: the version for NVIDIA graphics cards.
+        inline const char* Installed_and_ready_the_version_for_NVIDIA_graphics_cards() const { return Get("Installed and ready: the version for NVIDIA graphics cards."); }
+
+        // Installed and ready: the processor-only version.
+        inline const char* Installed_and_ready_the_processor_only_version() const { return Get("Installed and ready: the processor-only version."); }
+
+        // Where: BBCF_IMeplayAI	rainer, in the game's folder. Nothing is installed in Windows.
+        inline const char* Where_BBCF_IM_eplayAI_rainer_in_the_game_s_folder_Nothing_is_installed_in_Windows() const { return Get("Where: BBCF_IMeplayAI	rainer, in the game's folder. Nothing is installed in Windows."); }
+
+        // Removing them frees the disk space. Trained bots keep working; training again downloads them again.
+        inline const char* Removing_them_frees_the_disk_space_Trained_bots_keep_working_training_again_downloads_them_again() const { return Get("Removing them frees the disk space. Trained bots keep working; training again downloads them again."); }
+
+        // They are in use right now: they can be removed once the training is done.
+        inline const char* They_are_in_use_right_now_they_can_be_removed_once_the_training_is_done() const { return Get("They are in use right now: they can be removed once the training is done."); }
+
+        // Cancel the download
+        inline const char* Cancel_the_download() const { return Get("Cancel the download"); }
+
+        // Remove them
+        inline const char* Remove_them() const { return Get("Remove them"); }
+
+        // Not installed.
+        inline const char* Not_installed() const { return Get("Not installed."); }
+
+        // The last download did not finish: 
+        inline const char* The_last_download_did_not_finish() const { return Get("The last download did not finish: "); }
+
+        // Removing them: "Training tools..." in the Ghost Bots page's "..." menu, or delete that folder. Trained bots keep working.
+        inline const char* Removing_them_Training_tools_in_the_Ghost_Bots_page_s_menu_or_delete_that_folder_Trained_bots_keep_working() const { return Get("Removing them: \"Training tools...\" in the Ghost Bots page's \"...\" menu, or delete that folder. Trained bots keep working."); }
+
+        // Training teaches a bot a small network from its recordings, so it plays closer to the player. It needs tools the mod does not include; Download gets them:
+        inline const char* Training_teaches_a_bot_a_small_network_from_its_recordings_so_it_plays_closer_to_the_player_It_needs_tools_the_mod_does_not_include_Download_gets_them() const { return Get("Training teaches a bot a small network from its recordings, so it plays closer to the player. It needs tools the mod does not include; Download gets them:"); }
+
+        // The host
+        inline const char* The_host() const { return Get("The host"); }
+
+        // Ranked: skipped %s, their game says its room is full. Still searching.
+        inline const char* Ranked_skipped_s_their_game_says_its_room_is_full_Still_searching() const { return Get("Ranked: skipped %s, their game says its room is full. Still searching."); }
+
+        // Ranked: skipped %s, who is no longer hosting. Still searching.
+        inline const char* Ranked_skipped_s_who_is_no_longer_hosting_Still_searching() const { return Get("Ranked: skipped %s, who is no longer hosting. Still searching."); }
+
+        // Could not join: %s's game says its room is full. If their room showed a free slot, their game is stuck holding a player who left; try someone else.
+        inline const char* Could_not_join_s_s_game_says_its_room_is_full_If_their_room_showed_a_free_slot_their_game_is_stuck_holding_a_player_who_left_try_someone_else() const { return Get("Could not join: %s's game says its room is full. If their room showed a free slot, their game is stuck holding a player who left; try someone else."); }
+
+        // Could not join: %s is no longer hosting.
+        inline const char* Could_not_join_s_is_no_longer_hosting() const { return Get("Could not join: %s is no longer hosting."); }
+
+        // Remember the switch
+        inline const char* Remember_the_switch() const { return Get("Remember the switch"); }
+
+        // Off: the Training tools switch starts off every time you enter training mode. On: it starts the way you last left it, also after restarting the game.
+        inline const char* Off_the_Training_tools_switch_starts_off_every_time_you_enter_training_mode_On_it_starts_the_way_you_last_left_it_also_after_restarting_the_game() const { return Get("Off: the Training tools switch starts off every time you enter training mode. On: it starts the way you last left it, also after restarting the game."); }
+
+        // Turns the dummy actions, the wake-up override, swap sides on reset and the input delay on or off together. It starts the way you last left it (Remember the switch, in the ... menu); your setup is kept either way.
+        inline const char* Turns_the_dummy_actions_the_wake_up_override_swap_sides_on_reset_and_the_input_delay_on_or_off_together_It_starts_the_way_you_last_left_it_Remember_the_switch_in_the_menu_your_setup_is_kept_either_way() const { return Get("Turns the dummy actions, the wake-up override, swap sides on reset and the input delay on or off together. It starts the way you last left it (Remember the switch, in the ... menu); your setup is kept either way."); }
+
+        // Turn it on in training mode. It comes back the way you last left it each time you enter training (Remember the switch, in the ... menu).
+        inline const char* Turn_it_on_in_training_mode_It_comes_back_the_way_you_last_left_it_each_time_you_enter_training_Remember_the_switch_in_the_menu() const { return Get("Turn it on in training mode. It comes back the way you last left it each time you enter training (Remember the switch, in the ... menu)."); }
+
+        // Applies the Training input delay above (also set on the Training page) in every offline mode - Versus (also against Ghost Bots), Arcade, Score Attack, Speed Star, Story, Abyss and Training - even with the Training tools switch off, so all your offline play runs at online timing. Only your own side is delayed, never the CPU, the dummy, a bot or a TAS playback. Never online, spectating or in replays. On by default; it does nothing while the delay is 0.
+        inline const char* Applies_the_Training_input_delay_above_also_set_on_the_Training_page_in_every_offline_mode_Versus_also_against_Ghost_Bots_Arcade_Score_Attack_Speed_Star_Story_Abyss_and_Training_even_with_the_Training_tools_switch_off_so_all_your_offline_play_runs_at_online_timing_Only_your_own_side_is_delayed_never_the_CPU_the_dummy_a_bot_or_a_TAS_playback_Never_online_spectating_or_in_replays_On_by_default_it_does_nothing_while_the_delay_is_0() const { return Get("Applies the Training input delay above (also set on the Training page) in every offline mode - Versus (also against Ghost Bots), Arcade, Score Attack, Speed Star, Story, Abyss and Training - even with the Training tools switch off, so all your offline play runs at online timing. Only your own side is delayed, never the CPU, the dummy, a bot or a TAS playback. Never online, spectating or in replays. On by default; it does nothing while the delay is 0."); }
+
+        // Also applies in every offline mode (Versus, Arcade and the rest), even with the Training tools switch off. Never online. Turn that off in Settings > Training > Input delay in every offline mode.
+        inline const char* Also_applies_in_every_offline_mode_Versus_Arcade_and_the_rest_even_with_the_Training_tools_switch_off_Never_online_Turn_that_off_in_Settings_Training_Input_delay_in_every_offline_mode() const { return Get("Also applies in every offline mode (Versus, Arcade and the rest), even with the Training tools switch off. Never online. Turn that off in Settings > Training > Input delay in every offline mode."); }
+
+        // Input delay in every offline mode
+        inline const char* Input_delay_in_every_offline_mode() const { return Get("Input delay in every offline mode"); }
+
+        // Remember the Training tools switch
+        inline const char* Remember_the_Training_tools_switch() const { return Get("Remember the Training tools switch"); }
+
+        // Training tools switch was on
+        inline const char* Training_tools_switch_was_on() const { return Get("Training tools switch was on"); }
+
+        // How you last left the Training tools switch. Only used when Remember the Training tools switch is on.
+        inline const char* How_you_last_left_the_Training_tools_switch_Only_used_when_Remember_the_Training_tools_switch_is_on() const { return Get("How you last left the Training tools switch. Only used when Remember the Training tools switch is on."); }
+
+        // The profile server dropped your sign-in for %u s. Signed back in automatically, but your last result is not saved yet: it goes up with your next match.
+        inline const char* The_profile_server_dropped_your_sign_in_for_u_s_Signed_back_in_automatically_but_your_last_result_is_not_saved_yet_it_goes_up_with_your_next_match() const { return Get("The profile server dropped your sign-in for %u s. Signed back in automatically, but your last result is not saved yet: it goes up with your next match."); }
+
+        // Log audio timing
+        inline const char* Log_audio_timing() const { return Get("Log audio timing"); }
+
+        // For reports of the sound lagging behind the game. Every 2 seconds, DEBUG.txt gets a line about the game's sound engine (how far behind the sound plays, skips, how many sounds play at once, whether it keeps up with real time), how smoothly frames are drawn and how many game ticks ran, plus a line at once whenever something looks wrong. Turn it on, play until the sound lags, then send DEBUG.txt. Takes effect after restarting the game; needs Generate debug logs on. Leave it off otherwise.
+        inline const char* For_reports_of_the_sound_lagging_behind_the_game_Every_2_seconds_DEBUG_txt_gets_a_line_about_the_game_s_sound_engine_how_far_behind_the_sound_plays_skips_how_many_sounds_play_at_once_whether_it_keeps_up_with_real_time_how_smoothly_frames_are_drawn_and_how_many_game_ticks_ran_plus_a_line_at_once_whenever_something_looks_wrong_Turn_it_on_play_until_the_sound_lags_then_send_DEBUG_txt_Takes_effect_after_restarting_the_game_needs_Generate_debug_logs_on_Leave_it_off_otherwise() const { return Get("For reports of the sound lagging behind the game. Every 2 seconds, DEBUG.txt gets a line about the game's sound engine (how far behind the sound plays, skips, how many sounds play at once, whether it keeps up with real time), how smoothly frames are drawn and how many game ticks ran, plus a line at once whenever something looks wrong. Turn it on, play until the sound lags, then send DEBUG.txt. Takes effect after restarting the game; needs Generate debug logs on. Leave it off otherwise."); }
+
+        // Colour slots per character
+        inline const char* Colour_slots_per_character() const { return Get("Colour slots per character"); }
+
+        // not available with this game build - see DEBUG.txt
+        inline const char* not_available_with_this_game_build_see_DEBUG_txt() const { return Get("not available with this game build - see DEBUG.txt"); }
+
+        // Save and restart
+        inline const char* Save_and_restart() const { return Get("Save and restart"); }
+
+        // needs a restart
+        inline const char* needs_a_restart() const { return Get("needs a restart"); }
+
+        // How many colours character select offers you per character: 24 is the game's own, 48 or 100 add more. A new colour looks like colour 1 until you give it one of your palettes in the list above. Online, a colour past 24 is sent as colour 1: players without the mod, or without this setting, see colour 1 (and get the game's usual different colour when they pick colour 1 of the same character), while mod players see your palette through palette sharing. Replays play it as colour 1. Changing it restarts the game when you save.
+        inline const char* How_many_colours_character_select_offers_you_per_character_24_is_the_game_s_own_48_or_100_add_more_A_new_colour_looks_like_colour_1_until_you_give_it_one_of_your_palettes_in_the_list_above_Online_a_colour_past_24_is_sent_as_colour_1_players_without_the_mod_or_without_this_setting_see_colour_1_and_get_the_game_s_usual_different_colour_when_they_pick_colour_1_of_the_same_character_while_mod_players_see_your_palette_through_palette_sharing_Replays_play_it_as_colour_1_Changing_it_restarts_the_game_when_you_save() const { return Get("How many colours character select offers you per character: 24 is the game's own, 48 or 100 add more. A new colour looks like colour 1 until you give it one of your palettes in the list above. Online, a colour past 24 is sent as colour 1: players without the mod, or without this setting, see colour 1 (and get the game's usual different colour when they pick colour 1 of the same character), while mod players see your palette through palette sharing. Replays play it as colour 1. Changing it restarts the game when you save."); }
+
+        // Keep the in-game colors you assigned and the settings below the list, then restart the game so the new number of colour slots applies.
+        inline const char* Keep_the_in_game_colors_you_assigned_and_the_settings_below_the_list_then_restart_the_game_so_the_new_number_of_colour_slots_applies() const { return Get("Keep the in-game colors you assigned and the settings below the list, then restart the game so the new number of colour slots applies."); }
+
+        // Extra colours (mod)
+        inline const char* Extra_colours_mod() const { return Get("Extra colours (mod)"); }
+
+        // Colours past the game's 24, from the Colour slots per character setting. Online and in replays the game plays them as colour 1; mod users still see the palette you put here.
+        inline const char* Colours_past_the_game_s_24_from_the_Colour_slots_per_character_setting_Online_and_in_replays_the_game_plays_them_as_colour_1_mod_users_still_see_the_palette_you_put_here() const { return Get("Colours past the game's 24, from the Colour slots per character setting. Online and in replays the game plays them as colour 1; mod users still see the palette you put here."); }
+
+        // The profile server is slow, so the rematch screen didn't wait for it. Your result is kept on this PC and is still being sent.
+        inline const char* The_profile_server_is_slow_so_the_rematch_screen_didn_t_wait_for_it_Your_result_is_kept_on_this_PC_and_is_still_being_sent() const { return Get("The profile server is slow, so the rematch screen didn't wait for it. Your result is kept on this PC and is still being sent."); }
+
+        // Your match results reached the profile server.
+        inline const char* Your_match_results_reached_the_profile_server() const { return Get("Your match results reached the profile server."); }
+
+        // The profile server still isn't taking your match results. They're kept on this PC and sent automatically, also the next time you start the game.
+        inline const char* The_profile_server_still_isn_t_taking_your_match_results_They_re_kept_on_this_PC_and_sent_automatically_also_the_next_time_you_start_the_game() const { return Get("The profile server still isn't taking your match results. They're kept on this PC and sent automatically, also the next time you start the game."); }
+
+        // Sent %d result(s) from your last session to the profile server.
+        inline const char* Sent_d_result_s_from_your_last_session_to_the_profile_server() const { return Get("Sent %d result(s) from your last session to the profile server."); }
+
+        // Your last results from this PC couldn't be sent: the server has a newer profile, played somewhere else. They are kept in BBCF_IM\ProfileBackup\unsent.
+        inline const char* Your_last_results_from_this_PC_couldn_t_be_sent_the_server_has_a_newer_profile_played_somewhere_else_They_are_kept_in_BBCF_IM_ProfileBackup_unsent() const { return Get("Your last results from this PC couldn't be sent: the server has a newer profile, played somewhere else. They are kept in BBCF_IM\\ProfileBackup\\unsent."); }
+
+        // The saved result of your last ranked match was missing or changed on this PC, so it counts as a disconnect, the same as leaving a ranked match.
+        inline const char* The_saved_result_of_your_last_ranked_match_was_missing_or_changed_on_this_PC_so_it_counts_as_a_disconnect_the_same_as_leaving_a_ranked_match() const { return Get("The saved result of your last ranked match was missing or changed on this PC, so it counts as a disconnect, the same as leaving a ranked match."); }
+
+        // The profile server dropped your sign-in for %u s. Signed back in automatically; your last result is kept on this PC and is being sent now.
+        inline const char* The_profile_server_dropped_your_sign_in_for_u_s_Signed_back_in_automatically_your_last_result_is_kept_on_this_PC_and_is_being_sent_now() const { return Get("The profile server dropped your sign-in for %u s. Signed back in automatically; your last result is kept on this PC and is being sent now."); }
+
+        // Saving your last results...
+        inline const char* Saving_your_last_results() const { return Get("Saving your last results..."); }
+
+        // The profile server hasn't confirmed your last match yet. The game closes as soon as it does, in 10 seconds at most.
+        inline const char* The_profile_server_hasn_t_confirmed_your_last_match_yet_The_game_closes_as_soon_as_it_does_in_10_seconds_at_most() const { return Get("The profile server hasn't confirmed your last match yet. The game closes as soon as it does, in 10 seconds at most."); }
+
+        // If you quit now, it is kept on this PC and sent the next time you play online.
+        inline const char* If_you_quit_now_it_is_kept_on_this_PC_and_sent_the_next_time_you_play_online() const { return Get("If you quit now, it is kept on this PC and sent the next time you play online."); }
+
+        // Quit anyway
+        inline const char* Quit_anyway() const { return Get("Quit anyway"); }
+
+        // Frame data
+        inline const char* Frame_data() const { return Get("Frame data"); }
+
+        // Show frame bar
+        inline const char* Show_frame_bar() const { return Get("Show frame bar"); }
+
+        // what each player does, frame by frame
+        inline const char* what_each_player_does_frame_by_frame() const { return Get("what each player does, frame by frame"); }
+
+        // Box size
+        inline const char* Box_size() const { return Get("Box size"); }
+
+        // Show advantage
+        inline const char* Show_advantage() const { return Get("Show advantage"); }
+
+        // who can act first after each exchange
+        inline const char* who_can_act_first_after_each_exchange() const { return Get("who can act first after each exchange"); }
+
+        // Frame advantage after each exchange, per player: how many frames sooner (+) or later (-) each one can act than the other. At the frame bar's right end with the bar on; on its own, the small Frame advantage window.
+        inline const char* Frame_advantage_after_each_exchange_per_player_how_many_frames_sooner_or_later_each_one_can_act_than_the_other_At_the_frame_bar_s_right_end_with_the_bar_on_on_its_own_the_small_Frame_advantage_window() const { return Get("Frame advantage after each exchange, per player: how many frames sooner (+) or later (-) each one can act than the other. At the frame bar's right end with the bar on; on its own, the small Frame advantage window."); }
+
+        // Show gaps
+        inline const char* Show_gaps() const { return Get("Show gaps"); }
+
+        // frames between blocked or hit moves
+        inline const char* frames_between_blocked_or_hit_moves() const { return Get("frames between blocked or hit moves"); }
+
+        // The gap between two blocked or hit moves of the last string, per player (30 at most). Small gaps are frame traps; a gap lets the defender act. At the frame bar's right end with the bar on; on its own, the small Frame advantage window.
+        inline const char* The_gap_between_two_blocked_or_hit_moves_of_the_last_string_per_player_30_at_most_Small_gaps_are_frame_traps_a_gap_lets_the_defender_act_At_the_frame_bar_s_right_end_with_the_bar_on_on_its_own_the_small_Frame_advantage_window() const { return Get("The gap between two blocked or hit moves of the last string, per player (30 at most). Small gaps are frame traps; a gap lets the defender act. At the frame bar's right end with the bar on; on its own, the small Frame advantage window."); }
+
+        // %s of its %s replays loaded: the game ran short of memory
+        inline const char* s_of_its_s_replays_loaded_the_game_ran_short_of_memory() const { return Get("%s of its %s replays loaded: the game ran short of memory"); }
+
+        // It plays from part of what it learned, so it knows fewer situations than the bot its maker fights. Loading it again after restarting the game usually gives it all of them.
+        inline const char* It_plays_from_part_of_what_it_learned_so_it_knows_fewer_situations_than_the_bot_its_maker_fights_Loading_it_again_after_restarting_the_game_usually_gives_it_all_of_them() const { return Get("It plays from part of what it learned, so it knows fewer situations than the bot its maker fights. Loading it again after restarting the game usually gives it all of them."); }
+
+        // %s of its %s replays loaded: the most that fit at once
+        inline const char* s_of_its_s_replays_loaded_the_most_that_fit_at_once() const { return Get("%s of its %s replays loaded: the most that fit at once"); }
+
+        // This bot learned from more than the game can hold at once. It takes every replay against the character it fights first, then the newest ones, so everyone who fights it gets the same ones.
+        inline const char* This_bot_learned_from_more_than_the_game_can_hold_at_once_It_takes_every_replay_against_the_character_it_fights_first_then_the_newest_ones_so_everyone_who_fights_it_gets_the_same_ones() const { return Get("This bot learned from more than the game can hold at once. It takes every replay against the character it fights first, then the newest ones, so everyone who fights it gets the same ones."); }
+
+        // All %s replays loaded
+        inline const char* All_s_replays_loaded() const { return Get("All %s replays loaded"); }
+
+        // It plays from every replay it learned from.
+        inline const char* It_plays_from_every_replay_it_learned_from() const { return Get("It plays from every replay it learned from."); }
+
+        // A bot plays a matchup best from its own replays of it. With this few against %s, it fills in from what its player did against other characters, which fits this matchup less well. Adding replays against %s to the bot fixes it.
+        inline const char* A_bot_plays_a_matchup_best_from_its_own_replays_of_it_With_this_few_against_s_it_fills_in_from_what_its_player_did_against_other_characters_which_fits_this_matchup_less_well_Adding_replays_against_s_to_the_bot_fixes_it() const { return Get("A bot plays a matchup best from its own replays of it. With this few against %s, it fills in from what its player did against other characters, which fits this matchup less well. Adding replays against %s to the bot fixes it."); }
+
+        // Loading its replays against %s first...
+        inline const char* Loading_its_replays_against_s_first() const { return Get("Loading its replays against %s first..."); }
+
+        // It has more replays than fit at once, so it reads them again with this matchup first. It keeps playing meanwhile and switches over at a calm moment.
+        inline const char* It_has_more_replays_than_fit_at_once_so_it_reads_them_again_with_this_matchup_first_It_keeps_playing_meanwhile_and_switches_over_at_a_calm_moment() const { return Get("It has more replays than fit at once, so it reads them again with this matchup first. It keeps playing meanwhile and switches over at a calm moment."); }
+
+        // No replays against %s: it borrows from other matchups here
+        inline const char* No_replays_against_s_it_borrows_from_other_matchups_here() const { return Get("No replays against %s: it borrows from other matchups here"); }
+
+        // Few replays against %s: it borrows from other matchups here
+        inline const char* Few_replays_against_s_it_borrows_from_other_matchups_here() const { return Get("Few replays against %s: it borrows from other matchups here"); }
+
+        // Only %d of its replays are against %s.
+        inline const char* Only_d_of_its_replays_are_against_s() const { return Get("Only %d of its replays are against %s."); }
+
+        // %s replays against %s
+        inline const char* s_replays_against_s() const { return Get("%s replays against %s"); }
+
+        // It knows this matchup from its player's own games against %s.
+        inline const char* It_knows_this_matchup_from_its_player_s_own_games_against_s() const { return Get("It knows this matchup from its player's own games against %s."); }
+
+        // Imported from an older file - ask its maker to export it again
+        inline const char* Imported_from_an_older_file_ask_its_maker_to_export_it_again() const { return Get("Imported from an older file - ask its maker to export it again"); }
+
+        // Its file has no replay dates (files exported before mod 9.0.1 left them out). Without them it cannot tell its player's recent games from old ones, so it plays a little differently from the bot its maker fights. A file exported again carries them.
+        inline const char* Its_file_has_no_replay_dates_files_exported_before_mod_9_0_1_left_them_out_Without_them_it_cannot_tell_its_player_s_recent_games_from_old_ones_so_it_plays_a_little_differently_from_the_bot_its_maker_fights_A_file_exported_again_carries_them() const { return Get("Its file has no replay dates (files exported before mod 9.0.1 left them out). Without them it cannot tell its player's recent games from old ones, so it plays a little differently from the bot its maker fights. A file exported again carries them."); }
+
+        // Dates known for only %s of its %s replays
+        inline const char* Dates_known_for_only_s_of_its_s_replays() const { return Get("Dates known for only %s of its %s replays"); }
+
+        // It prefers its player's recent games, and cannot tell how recent the others are, so it plays a little differently from the bot its maker fights. If it was imported, a file exported again by its maker carries every date.
+        inline const char* It_prefers_its_player_s_recent_games_and_cannot_tell_how_recent_the_others_are_so_it_plays_a_little_differently_from_the_bot_its_maker_fights_If_it_was_imported_a_file_exported_again_by_its_maker_carries_every_date() const { return Get("It prefers its player's recent games, and cannot tell how recent the others are, so it plays a little differently from the bot its maker fights. If it was imported, a file exported again by its maker carries every date."); }
+
+        // Replay dates known
+        inline const char* Replay_dates_known() const { return Get("Replay dates known"); }
+
+        // It can tell its player's recent games from old ones and prefers the recent ones, like the bot its maker fights.
+        inline const char* It_can_tell_its_player_s_recent_games_from_old_ones_and_prefers_the_recent_ones_like_the_bot_its_maker_fights() const { return Get("It can tell its player's recent games from old ones and prefers the recent ones, like the bot its maker fights."); }
+
+        // Checking how it runs on this PC...
+        inline const char* Checking_how_it_runs_on_this_PC() const { return Get("Checking how it runs on this PC..."); }
+
+        // The first few seconds of a fight show whether this PC gives the bot the time it needs to choose well.
+        inline const char* The_first_few_seconds_of_a_fight_show_whether_this_PC_gives_the_bot_the_time_it_needs_to_choose_well() const { return Get("The first few seconds of a fight show whether this PC gives the bot the time it needs to choose well."); }
+
+        // This PC answers slower than the bot needs
+        inline const char* This_PC_answers_slower_than_the_bot_needs() const { return Get("This PC answers slower than the bot needs"); }
+
+        // Runs smoothly on this PC
+        inline const char* Runs_smoothly_on_this_PC() const { return Get("Runs smoothly on this PC"); }
+
+        // Loaded fully, everything looks right
+        inline const char* Loaded_fully_everything_looks_right() const { return Get("Loaded fully, everything looks right"); }
+
+        // Less
+        inline const char* Less() const { return Get("Less"); }
+
+        // Second bot
+        inline const char* Second_bot_2() const { return Get("Second bot"); }
+
+        // Reading its replays...
+        inline const char* Reading_its_replays() const { return Get("Reading its replays..."); }
+
+        // Playing your side against the other bot
+        inline const char* Playing_your_side_against_the_other_bot() const { return Get("Playing your side against the other bot"); }
+
+        // Fighting you now
+        inline const char* Fighting_you_now() const { return Get("Fighting you now"); }
+
+        // Could not load
+        inline const char* Could_not_load() const { return Get("Could not load"); }
+
+        // Only one of its replays is against %s.
+        inline const char* Only_one_of_its_replays_is_against_s() const { return Get("Only one of its replays is against %s."); }
+
+        // Fighting the second bot
+        inline const char* Fighting_the_second_bot() const { return Get("Fighting the second bot"); }
+
+        // part of its recordings (frames.bin)
+        inline const char* part_of_its_recordings_frames_bin() const { return Get("part of its recordings (frames.bin)"); }
+
+        // its trained network (model.bin)
+        inline const char* its_trained_network_model_bin() const { return Get("its trained network (model.bin)"); }
+
+        // its combo routes (the routescore files)
+        inline const char* its_combo_routes_the_routescore_files() const { return Get("its combo routes (the routescore files)"); }
+
+        // where each hit of its combos works (stepedges.tsv)
+        inline const char* where_each_hit_of_its_combos_works_stepedges_tsv() const { return Get("where each hit of its combos works (stepedges.tsv)"); }
+
+        // the names of its moves (actions.txt)
+        inline const char* the_names_of_its_moves_actions_txt() const { return Get("the names of its moves (actions.txt)"); }
+
+        // its character's mechanics (mech.bin)
+        inline const char* its_character_s_mechanics_mech_bin() const { return Get("its character's mechanics (mech.bin)"); }
+
+        // Missing:
+        inline const char* Missing() const { return Get("Missing:"); }
+
+        // Damaged:
+        inline const char* Damaged() const { return Get("Damaged:"); }
+
+        // (%d of its %d route files are there.)
+        inline const char* d_of_its_d_route_files_are_there() const { return Get("(%d of its %d route files are there.)"); }
+
+        // It still plays, but without these it uses less of what it learned than the same bot does elsewhere. Import its .bbcfbot file again, or copy its whole folder again with every file in it.
+        inline const char* It_still_plays_but_without_these_it_uses_less_of_what_it_learned_than_the_same_bot_does_elsewhere_Import_its_bbcfbot_file_again_or_copy_its_whole_folder_again_with_every_file_in_it() const { return Get("It still plays, but without these it uses less of what it learned than the same bot does elsewhere. Import its .bbcfbot file again, or copy its whole folder again with every file in it."); }
+
+        // If you made it, Record again in its menu records it anew.
+        inline const char* If_you_made_it_Record_again_in_its_menu_records_it_anew() const { return Get("If you made it, Record again in its menu records it anew."); }
+
+        // If you made it, Retrain and rescore in its menu makes them again.
+        inline const char* If_you_made_it_Retrain_and_rescore_in_its_menu_makes_them_again() const { return Get("If you made it, Retrain and rescore in its menu makes them again."); }
+
+        // Some of its files are missing or damaged: it plays weaker than it should
+        inline const char* Some_of_its_files_are_missing_or_damaged_it_plays_weaker_than_it_should() const { return Get("Some of its files are missing or damaged: it plays weaker than it should"); }
+
+        // Some of its files are missing: it plays weaker than it should
+        inline const char* Some_of_its_files_are_missing_it_plays_weaker_than_it_should() const { return Get("Some of its files are missing: it plays weaker than it should"); }
+
+        // Some of its files are damaged: it plays weaker than it should
+        inline const char* Some_of_its_files_are_damaged_it_plays_weaker_than_it_should() const { return Get("Some of its files are damaged: it plays weaker than it should"); }
+
+        // Its training is older than its replays
+        inline const char* Its_training_is_older_than_its_replays() const { return Get("Its training is older than its replays"); }
+
+        // Replays were added to it or taken out after it was trained, so part of what it plays from was learned from other recordings. Finish it on its card (or Retrain and rescore in its menu) and load it again.
+        inline const char* Replays_were_added_to_it_or_taken_out_after_it_was_trained_so_part_of_what_it_plays_from_was_learned_from_other_recordings_Finish_it_on_its_card_or_Retrain_and_rescore_in_its_menu_and_load_it_again() const { return Get("Replays were added to it or taken out after it was trained, so part of what it plays from was learned from other recordings. Finish it on its card (or Retrain and rescore in its menu) and load it again."); }
+
+        // Made with an older version of the mod
+        inline const char* Made_with_an_older_version_of_the_mod() const { return Get("Made with an older version of the mod"); }
+
+        // It was recorded or trained before this version of the mod, so it lacks some of what bots learn from now and plays differently from the same bot made today. If you made it, Retrain and rescore in its menu brings it up to date; if it was shared with you, ask its maker to export it again.
+        inline const char* It_was_recorded_or_trained_before_this_version_of_the_mod_so_it_lacks_some_of_what_bots_learn_from_now_and_plays_differently_from_the_same_bot_made_today_If_you_made_it_Retrain_and_rescore_in_its_menu_brings_it_up_to_date_if_it_was_shared_with_you_ask_its_maker_to_export_it_again() const { return Get("It was recorded or trained before this version of the mod, so it lacks some of what bots learn from now and plays differently from the same bot made today. If you made it, Retrain and rescore in its menu brings it up to date; if it was shared with you, ask its maker to export it again."); }
+
+        // Set it back to 100% in Settings... in its menu to fight it as its player plays. The setting travels with the bot when it is exported.
+        inline const char* Set_it_back_to_100_in_Settings_in_its_menu_to_fight_it_as_its_player_plays_The_setting_travels_with_the_bot_when_it_is_exported() const { return Get("Set it back to 100% in Settings... in its menu to fight it as its player plays. The setting travels with the bot when it is exported."); }
+
+        // Set to more variety than its player (%d%%)
+        inline const char* Set_to_more_variety_than_its_player_d() const { return Get("Set to more variety than its player (%d%%)"); }
+
+        // Its Variety setting is %d%%. At 100%% it strays from its player's usual answer as often as its player did; above that it strays more, so it plays less like its player.
+        inline const char* Its_Variety_setting_is_d_At_100_it_strays_from_its_player_s_usual_answer_as_often_as_its_player_did_above_that_it_strays_more_so_it_plays_less_like_its_player() const { return Get("Its Variety setting is %d%%. At 100%% it strays from its player's usual answer as often as its player did; above that it strays more, so it plays less like its player."); }
+
+        // Set to be more predictable than its player (%d%%)
+        inline const char* Set_to_be_more_predictable_than_its_player_d() const { return Get("Set to be more predictable than its player (%d%%)"); }
+
+        // Its Variety setting is %d%%. At 100%% it strays from its player's usual answer as often as its player did; below that it strays less, so it plays less like its player.
+        inline const char* Its_Variety_setting_is_d_At_100_it_strays_from_its_player_s_usual_answer_as_often_as_its_player_did_below_that_it_strays_less_so_it_plays_less_like_its_player() const { return Get("Its Variety setting is %d%%. At 100%% it strays from its player's usual answer as often as its player did; below that it strays less, so it plays less like its player."); }
+
+        // Variety changed to %d%%: load it again to use it
+        inline const char* Variety_changed_to_d_load_it_again_to_use_it() const { return Get("Variety changed to %d%%: load it again to use it"); }
+
+        // A bot reads its settings when it is loaded. Stop it and press Fight again to play with the new one.
+        inline const char* A_bot_reads_its_settings_when_it_is_loaded_Stop_it_and_press_Fight_again_to_play_with_the_new_one() const { return Get("A bot reads its settings when it is loaded. Stop it and press Fight again to play with the new one."); }
+
+        // In the last %d seconds, %s of its choices ran out of time and settled for a quicker answer, so it plays weaker than on a faster PC (with 40-50%% cut it deals 2-4%% less damage). Closing other programs while you fight helps.
+        inline const char* In_the_last_d_seconds_s_of_its_choices_ran_out_of_time_and_settled_for_a_quicker_answer_so_it_plays_weaker_than_on_a_faster_PC_with_40_50_cut_it_deals_2_4_less_damage_Closing_other_programs_while_you_fight_helps() const { return Get("In the last %d seconds, %s of its choices ran out of time and settled for a quicker answer, so it plays weaker than on a faster PC (with 40-50%% cut it deals 2-4%% less damage). Closing other programs while you fight helps."); }
+
+        // Runs slightly slower than ideal on this PC
+        inline const char* Runs_slightly_slower_than_ideal_on_this_PC() const { return Get("Runs slightly slower than ideal on this PC"); }
+
+        // In the last %d seconds, %s of its choices ran out of time and settled for a quicker answer. At this rate it costs it very little (under 1%% of its damage), but it is not quite its best: under 2%% makes no measurable difference. Closing other programs while you fight helps.
+        inline const char* In_the_last_d_seconds_s_of_its_choices_ran_out_of_time_and_settled_for_a_quicker_answer_At_this_rate_it_costs_it_very_little_under_1_of_its_damage_but_it_is_not_quite_its_best_under_2_makes_no_measurable_difference_Closing_other_programs_while_you_fight_helps() const { return Get("In the last %d seconds, %s of its choices ran out of time and settled for a quicker answer. At this rate it costs it very little (under 1%% of its damage), but it is not quite its best: under 2%% makes no measurable difference. Closing other programs while you fight helps."); }
+
+        // In the last %d seconds, %s of its choices ran out of time (under 2%% makes no measurable difference), so it plays as well here as on the fastest PC.
+        inline const char* In_the_last_d_seconds_s_of_its_choices_ran_out_of_time_under_2_makes_no_measurable_difference_so_it_plays_as_well_here_as_on_the_fastest_PC() const { return Get("In the last %d seconds, %s of its choices ran out of time (under 2%% makes no measurable difference), so it plays as well here as on the fastest PC."); }
+
+        // Every check passed: it loaded all it can, its files are complete and current, its replay dates are known, its settings are as its player plays, and (while it fights) it knows your matchup and this PC keeps up. Details shows each one.
+        inline const char* Every_check_passed_it_loaded_all_it_can_its_files_are_complete_and_current_its_replay_dates_are_known_its_settings_are_as_its_player_plays_and_while_it_fights_it_knows_your_matchup_and_this_PC_keeps_up_Details_shows_each_one() const { return Get("Every check passed: it loaded all it can, its files are complete and current, its replay dates are known, its settings are as its player plays, and (while it fights) it knows your matchup and this PC keeps up. Details shows each one."); }
+
+        // %s of its %s replays loaded: some could not be read
+        inline const char* s_of_its_s_replays_loaded_some_could_not_be_read() const { return Get("%s of its %s replays loaded: some could not be read"); }
+
+        // Part of its recordings is damaged or missing, so it plays from fewer replays than it learned from. The line about its files below says what to do.
+        inline const char* Part_of_its_recordings_is_damaged_or_missing_so_it_plays_from_fewer_replays_than_it_learned_from_The_line_about_its_files_below_says_what_to_do() const { return Get("Part of its recordings is damaged or missing, so it plays from fewer replays than it learned from. The line about its files below says what to do."); }
+
+        // Test connection
+        inline const char* Test_connection() const { return Get("Test connection"); }
+
+        // Checks that every server the mod uses answers from your connection (the replay database, its uploads and downloads, the update check, the game's own server). Nothing is sent or changed.
+        inline const char* Checks_that_every_server_the_mod_uses_answers_from_your_connection_the_replay_database_its_uploads_and_downloads_the_update_check_the_game_s_own_server_Nothing_is_sent_or_changed() const { return Get("Checks that every server the mod uses answers from your connection (the replay database, its uploads and downloads, the update check, the game's own server). Nothing is sent or changed."); }
+
+        // Connection test
+        inline const char* Connection_test() const { return Get("Connection test"); }
+
+        // BBCF Improvement Mod %s  -  tested %s
+        inline const char* BBCF_Improvement_Mod_s_tested_s() const { return Get("BBCF Improvement Mod %s  -  tested %s"); }
+
+        // (simulated failures: conntest_fail.txt)
+        inline const char* simulated_failures_conntest_fail_txt() const { return Get("(simulated failures: conntest_fail.txt)"); }
+
+        // Testing your connection...
+        inline const char* Testing_your_connection() const { return Get("Testing your connection..."); }
+
+        // All good - everything answered
+        inline const char* All_good_everything_answered() const { return Get("All good - everything answered"); }
+
+        // Some services can't be reached from your connection
+        inline const char* Some_services_can_t_be_reached_from_your_connection() const { return Get("Some services can't be reached from your connection"); }
+
+        // Each server gets up to 10 seconds. Nothing is sent or changed.
+        inline const char* Each_server_gets_up_to_10_seconds_Nothing_is_sent_or_changed() const { return Get("Each server gets up to 10 seconds. Nothing is sent or changed."); }
+
+        // The replay database, uploads, downloads and updates all work from here.
+        inline const char* The_replay_database_uploads_downloads_and_updates_all_work_from_here() const { return Get("The replay database, uploads, downloads and updates all work from here."); }
+
+        // If you're in a country that blocks these servers, a VPN may be needed. Send a screenshot of this window to the mod's Discord.
+        inline const char* If_you_re_in_a_country_that_blocks_these_servers_a_VPN_may_be_needed_Send_a_screenshot_of_this_window_to_the_mod_s_Discord() const { return Get("If you're in a country that blocks these servers, a VPN may be needed. Send a screenshot of this window to the mod's Discord."); }
+
+        // %d ms
+        inline const char* d_ms() const { return Get("%d ms"); }
+
+        // Testing...
+        inline const char* Testing() const { return Get("Testing..."); }
+
+        // Copy results
+        inline const char* Copy_results() const { return Get("Copy results"); }
+
+        // Test again
+        inline const char* Test_again() const { return Get("Test again"); }
+
+        // Copied
+        inline const char* Copied() const { return Get("Copied"); }
+
+        // Replay search
+        inline const char* Replay_search() const { return Get("Replay search"); }
+
+        // Replay downloads
+        inline const char* Replay_downloads() const { return Get("Replay downloads"); }
+
+        // Replay database website
+        inline const char* Replay_database_website() const { return Get("Replay database website"); }
+
+        // Backup replay search
+        inline const char* Backup_replay_search() const { return Get("Backup replay search"); }
+
+        // Update check
+        inline const char* Update_check() const { return Get("Update check"); }
+
+        // ArcSys sign-in server
+        inline const char* ArcSys_sign_in_server() const { return Get("ArcSys sign-in server"); }
+
+        // Searching replays, the Overview and Players pages, Ghost Bots
+        inline const char* Searching_replays_the_Overview_and_Players_pages_Ghost_Bots() const { return Get("Searching replays, the Overview and Players pages, Ghost Bots"); }
+
+        // Watching database replays and making Ghost Bots from them
+        inline const char* Watching_database_replays_and_making_Ghost_Bots_from_them() const { return Get("Watching database replays and making Ghost Bots from them"); }
+
+        // Sending your online matches to the database
+        inline const char* Sending_your_online_matches_to_the_database() const { return Get("Sending your online matches to the database"); }
+
+        // The database's page in your web browser
+        inline const char* The_database_s_page_in_your_web_browser() const { return Get("The database's page in your web browser"); }
+
+        // The older search, used when the first one does not answer
+        inline const char* The_older_search_used_when_the_first_one_does_not_answer() const { return Get("The older search, used when the first one does not answer"); }
+
+        // Finding new versions of the mod (GitHub)
+        inline const char* Finding_new_versions_of_the_mod_GitHub() const { return Get("Finding new versions of the mod (GitHub)"); }
+
+        // The game's own online sign-in and profile (not the mod's)
+        inline const char* The_game_s_own_online_sign_in_and_profile_not_the_mod_s() const { return Get("The game's own online sign-in and profile (not the mod's)"); }
+
+        // The server's name could not be found (DNS)
+        inline const char* The_server_s_name_could_not_be_found_DNS() const { return Get("The server's name could not be found (DNS)"); }
+
+        // No answer (timed out)
+        inline const char* No_answer_timed_out() const { return Get("No answer (timed out)"); }
+
+        // Could not connect (refused or blocked)
+        inline const char* Could_not_connect_refused_or_blocked() const { return Get("Could not connect (refused or blocked)"); }
+
+        // The connection was cut off
+        inline const char* The_connection_was_cut_off() const { return Get("The connection was cut off"); }
+
+        // The secure connection failed (TLS)
+        inline const char* The_secure_connection_failed_TLS() const { return Get("The secure connection failed (TLS)"); }
+
+        // No route to the server
+        inline const char* No_route_to_the_server() const { return Get("No route to the server"); }
+
+        // The server answered HTTP %d
+        inline const char* The_server_answered_HTTP_d() const { return Get("The server answered HTTP %d"); }
+
+        // The server's answer was not what it should be
+        inline const char* The_server_s_answer_was_not_what_it_should_be() const { return Get("The server's answer was not what it should be"); }
+
+        // Skipped: needs Replay search to work first
+        inline const char* Skipped_needs_Replay_search_to_work_first() const { return Get("Skipped: needs Replay search to work first"); }
+
+        // Windows error %d
+        inline const char* Windows_error_d() const { return Get("Windows error %d"); }
+
+        // a bot is being made right now
+        inline const char* a_bot_is_being_made_right_now() const { return Get("a bot is being made right now"); }
+
+        // My profile
+        inline const char* My_profile() const { return Get("My profile"); }
+
+        // Your own page on the replay database: your characters, ranks, matchups and replays, the same page a click on a player in Players opens.
+        inline const char* Your_own_page_on_the_replay_database_your_characters_ranks_matchups_and_replays_the_same_page_a_click_on_a_player_in_Players_opens() const { return Get("Your own page on the replay database: your characters, ranks, matchups and replays, the same page a click on a player in Players opens."); }
+
+        // Upload my replays
+        inline const char* Upload_my_replays() const { return Get("Upload my replays"); }
+
+        // Edit invincibility
+        inline const char* Edit_invincibility() const { return Get("Edit invincibility"); }
+
+        // to frame
+        inline const char* to_frame() const { return Get("to frame"); }
+
+        // Head
+        inline const char* Head() const { return Get("Head"); }
+
+        // Body
+        inline const char* Body() const { return Get("Body"); }
+
+        // Foot
+        inline const char* Foot() const { return Get("Foot"); }
+
+        // This move could not be found in the script.
+        inline const char* This_move_could_not_be_found_in_the_script() const { return Get("This move could not be found in the script."); }
+
+        // This frame is in a part the move shares with others, or that repeats: it cannot be changed here.
+        inline const char* This_frame_is_in_a_part_the_move_shares_with_others_or_that_repeats_it_cannot_be_changed_here() const { return Get("This frame is in a part the move shares with others, or that repeats: it cannot be changed here."); }
+
+        // This sprite cannot be cut here: choose a frame where a sprite starts.
+        inline const char* This_sprite_cannot_be_cut_here_choose_a_frame_where_a_sprite_starts() const { return Get("This sprite cannot be cut here: choose a frame where a sprite starts."); }
+
+        // Writes the invincibility as the game's own moves do (enableInvuln, invulnType, SpecificInvincibility). A frame in the middle of a sprite cuts it in two. The frames after keep what they had.
+        inline const char* Writes_the_invincibility_as_the_game_s_own_moves_do_enableInvuln_invulnType_SpecificInvincibility_A_frame_in_the_middle_of_a_sprite_cuts_it_in_two_The_frames_after_keep_what_they_had() const { return Get("Writes the invincibility as the game's own moves do (enableInvuln, invulnType, SpecificInvincibility). A frame in the middle of a sprite cuts it in two. The frames after keep what they had."); }
+
+        // Projectile
+        inline const char* Projectile() const { return Get("Projectile"); }
 };
 
 

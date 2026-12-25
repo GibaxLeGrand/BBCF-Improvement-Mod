@@ -5303,3 +5303,13 @@ a bot is being made right now,a bot is being made right now,se está haciendo un
 My profile,My profile,Mi perfil
 "Your own page on the replay database: your characters, ranks, matchups and replays, the same page a click on a player in Players opens.","Your own page on the replay database: your characters, ranks, matchups and replays, the same page a click on a player in Players opens.","Tu propia página en la base de datos de repeticiones: tus personajes, rangos, matchups y repeticiones, la misma página que se abre al hacer clic en un jugador en Jugadores."
 Upload my replays,Upload my replays,Subir mis repeticiones
+Edit invincibility,Edit invincibility,Editar la invencibilidad
+to frame,to frame,hasta el frame
+Head,Head,Cabeza
+Body,Body,Cuerpo
+Foot,Foot,Pies
+This move could not be found in the script.,This move could not be found in the script.,No se encontró este movimiento en el script.
+"This frame is in a part the move shares with others, or that repeats: it cannot be changed here.","This frame is in a part the move shares with others, or that repeats: it cannot be changed here.","Este frame está en una parte que el movimiento comparte con otros, o que se repite: no se puede cambiar aquí."
+This sprite cannot be cut here: choose a frame where a sprite starts.,This sprite cannot be cut here: choose a frame where a sprite starts.,Este sprite no se puede cortar aquí: elige un frame donde empiece un sprite.
+"Writes the invincibility as the game's own moves do (enableInvuln, invulnType, SpecificInvincibility). A frame in the middle of a sprite cuts it in two. The frames after keep what they had.","Writes the invincibility as the game's own moves do (enableInvuln, invulnType, SpecificInvincibility). A frame in the middle of a sprite cuts it in two. The frames after keep what they had.","Escribe la invencibilidad como lo hacen los movimientos del juego (enableInvuln, invulnType, SpecificInvincibility). Un frame en medio de un sprite lo corta en dos. Los frames siguientes conservan lo que tenían."
+Projectile,Projectile,Proyectil
