@@ -323,11 +323,10 @@ namespace ScriptFormat
 			}
 			if (opcode == Op_StartState || opcode == Op_StartSubroutine)
 			{
+				// A few shipped blocks (scr_tb, scr_esea, scr_area) go straight on to the next one. The game takes
+				// its states from the index and never looks for an end (0x5821F0), so the next start ends them.
 				if (open)
-				{
-					error = out.blocks.back().name + " has no end";
-					return false;
-				}
+					out.blocks.back().size = at - out.blocks.back().offset;
 				Block block;
 				block.subroutine = opcode == Op_StartSubroutine;
 				block.name = ReadName(data + at + 4, kNameSize);

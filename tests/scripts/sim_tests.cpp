@@ -662,7 +662,8 @@ int main(int argc, char** argv)
 	}
 	CHECK(UnpackArchive(original[0], fpac, error) && ReadEntries(fpac, entries, error));
 	script.assign(fpac.begin() + entries[0].offset, fpac.begin() + entries[0].offset + entries[0].size);
-	const std::string move = "NmlAtk5A";
+	// The game's own 5A takes its damage from its attack level: then its 5B.
+	const std::string move = Damage((char*)script.data(), script.size(), "NmlAtk5A") ? "NmlAtk5A" : "NmlAtk5B";
 	int32_t* damage = Damage((char*)script.data(), script.size(), move);
 	CHECK(damage != nullptr);
 	if (!damage) return 1;

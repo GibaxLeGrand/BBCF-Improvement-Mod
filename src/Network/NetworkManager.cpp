@@ -96,6 +96,9 @@ void NetworkManager::RecvPacket(Packet* packet)
 		return;
 	}
 
+	if (packet->packetType != PacketType_IMID_Announce && packet->packetType != PacketType_IMID_Acknowledge)
+		g_interfaces.pRoomManager->OnModPacketFromUnknown(packet);
+
 	switch (packet->packetType)
 	{
 	case PacketType_IMID_Announce:
@@ -250,6 +253,11 @@ void NetworkManager::RecvTaggedPacket(Packet* packet)
 			ScriptOnline::Receive(packet->steamID, payload);
 		break;
 	}
+}
+
+bool NetworkManager::GetSessionState(uint64_t steamId, P2PSessionState_t* state)
+{
+	return m_pSteamNetworking && m_pSteamNetworking->GetP2PSessionState(CSteamID(steamId), state);
 }
 
 bool NetworkManager::IsIMPacket(Packet* packet)
