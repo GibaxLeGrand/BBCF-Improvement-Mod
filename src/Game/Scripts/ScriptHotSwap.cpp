@@ -692,7 +692,7 @@ namespace ScriptHotSwap
 		const auto boxFile = prepared->files.find(tag + "_col");
 		std::string refused;
 		for (const std::string& line : prepared->errors)
-			if (line.compare(0, tag.size() + 1, tag + "_") == 0 || (owner == kCommon && line.compare(0, 10, "system.ini") == 0))
+			if (line.compare(0, tag.size() + 1, tag + "_") == 0 || (owner == kCommon && line.compare(0, 10, "extend.ini") == 0))
 				refused = line;
 		if (refused.empty() && scriptFile == prepared->files.end() && boxFile == prepared->files.end() &&
 			(owner != kCommon || prepared->rules.empty()))

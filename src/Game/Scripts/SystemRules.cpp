@@ -6,6 +6,7 @@
 #include <Windows.h>
 
 #include <algorithm>
+#include <cctype>
 #include <climits>
 #include <cstdint>
 #include <cstdlib>
@@ -25,10 +26,20 @@ namespace SystemRules
 			int value;       // which of the rule's numbers
 		};
 
+		// A switch: on, the game's instruction at rva becomes a 5-byte JMP to hook (then NOPs), and the
+		// hook does that instruction itself before jumping back after it. Off: the game's bytes.
+		struct Splice
+		{
+			uintptr_t rva;
+			std::vector<unsigned char> original;   // whole instructions, 5 bytes or more
+			void* hook;
+		};
+
 		struct Entry
 		{
 			Rule rule;
 			std::vector<Place> places;
+			std::vector<Splice> splices;   // on when the rule's number is not 0
 		};
 
 		std::vector<Entry> g_entries;
@@ -60,8 +71,141 @@ namespace SystemRules
 			return true;
 		}
 
+		bool WriteSplice(const Splice& splice, bool on)
+		{
+			std::vector<unsigned char> bytes = splice.original;
+			char* at = GetBbcfBaseAdress() + splice.rva;
+			if (on)
+			{
+				const int32_t jump = (int32_t)(reinterpret_cast<uintptr_t>(splice.hook) - reinterpret_cast<uintptr_t>(at + 5));
+				std::fill(bytes.begin(), bytes.end(), (unsigned char)0x90);
+				bytes[0] = 0xE9;
+				memcpy(&bytes[1], &jump, sizeof(jump));
+			}
+			if (memcmp(at, bytes.data(), bytes.size()) == 0)
+				return true;
+			DWORD old;
+			if (!VirtualProtect(at, bytes.size(), PAGE_EXECUTE_READWRITE, &old))
+				return false;
+			memcpy(at, bytes.data(), bytes.size());
+			VirtualProtect(at, bytes.size(), old, &old);
+			FlushInstructionCache(GetCurrentProcess(), at, bytes.size());
+			return true;
+		}
+
+		// What ResetAirJumpCount (22000) and ResetAirDashCount (22002) do: +0x227C = +0x51E8 (air
+		// jumps left = the most) and +0x2280 = +0x51EC (air dashes).
+		void __stdcall GiveBackAirOptions(char* player)
+		{
+			*reinterpret_cast<int32_t*>(player + 0x227C) = *reinterpret_cast<int32_t*>(player + 0x51E8);
+			*reinterpret_cast<int32_t*>(player + 0x2280) = *reinterpret_cast<int32_t*>(player + 0x51EC);
+		}
+
+		// air_ib_options. Hit processing (0x00578900) has just found that the defender (edi) instant
+		// blocked: the timer from its guard input (+0x5AC4) was 7 or less (0x00578B15). At 0x00578C02
+		// the game marks it, or dword ptr [edi+25Ch], 8000000h. In the air, the defender then gets
+		// its air options back, as after an air tech. Nothing branches into 0x00578C03..0x00578C0B;
+		// the hook jumps back, it never returns.
+		const uintptr_t kInstantBlockMark = 0x178C02;
+		DWORD g_instantBlockBack = 0;
+
+		void __stdcall AirInstantBlock(char* defender)
+		{
+			if (*reinterpret_cast<int32_t*>(defender + 0x26C) > 0)   // position_y: in the air
+				GiveBackAirOptions(defender);
+		}
+
+		__declspec(naked) void AirInstantBlockHook()
+		{
+			__asm
+			{
+				pushad
+				push edi
+				call AirInstantBlock
+				popad
+				or dword ptr[edi + 25Ch], 8000000h   // the game's instruction
+				jmp[g_instantBlockBack]
+			}
+		}
+
+		// air_tech_options. The tech check (0x005B8EC0, every frame of a character that can tech) has
+		// decided on an air tech for ebx; at 0x005B961C the direction pressed (1 to 9) picks the state:
+		// dec ecx / cmp ecx, 8 / ja 0x005B96D8 (CmnActUkemiAirN), then a table sends 1 4 7 to AirB,
+		// 3 6 9 to AirF, 2 5 8 to AirN. Every way out of here is one of the three, and ebx gets its air
+		// options back first, what Extend did by script at the start of the three states. Nothing
+		// branches into 0x005B961D..0x005B9625; the hook jumps back, it never returns.
+		const uintptr_t kAirTechChoice = 0x1B961C;
+		DWORD g_airTechBack = 0, g_airTechNeutral = 0;
+
+		__declspec(naked) void AirTechHook()
+		{
+			__asm
+			{
+				pushad
+				push ebx
+				call GiveBackAirOptions
+				popad
+				dec ecx                              // the game's three instructions
+				cmp ecx, 8
+				ja neutral
+				jmp[g_airTechBack]
+			neutral:
+				jmp[g_airTechNeutral]
+			}
+		}
+
+		// blockstun_burst. The burst check (0x005B6E20, every frame after the Overdrive one) takes A+B+C+D
+		// (input 0xFC) and then wants hitstun (+0x25C bit 4) at 0x005B6FE7. In blockstun (+0x2274), A+B+D,
+		// B+C+D or A+C+D bursts too: three buttons, D among them, so that A+B+C+D stays the Overdrive the
+		// game gives in blockstun. A button counts as the game counts it for A+B+C+D: pressed 1 to 5 frames
+		// ago (0x0057E800.., +0x1E738 A, +0x1E73C B, +0x1E740 C, +0x1E744 D of the owner at +0x1E8). The
+		// hook takes the place of mov eax, [esi] / push 0FCh at 0x005B6FAA and goes on to the burst at
+		// 0x005B6FF0 (air or ground there); nothing branches into 0x005B6FAB..0x005B6FB0.
+		const uintptr_t kBurstInput = 0x1B6FAA;
+		DWORD g_burstInputBack = 0, g_burstStart = 0;
+
+		int __stdcall BlockstunBurst(const char* player)
+		{
+			if (*reinterpret_cast<const int32_t*>(player + 0x2274) <= 0 || (*reinterpret_cast<const uint32_t*>(player + 0x25C) & 4))
+				return 0;   // not in blockstun, or in hitstun where the game's own burst is
+			const char* owner = *reinterpret_cast<const char* const*>(player + 0x1E8);
+			if (!owner)
+				return 0;
+			int pressed[4];
+			for (int button = 0; button < 4; ++button)
+			{
+				const int32_t frames = *reinterpret_cast<const int32_t*>(owner + 0x1E738 + button * 4);
+				pressed[button] = frames >= 1 && frames <= 5;
+			}
+			return pressed[3] && pressed[0] + pressed[1] + pressed[2] == 2;
+		}
+
+		__declspec(naked) void BlockstunBurstHook()
+		{
+			__asm
+			{
+				pushad
+				push esi
+				call BlockstunBurst
+				test eax, eax
+				popad
+				jnz burst
+				mov eax, dword ptr[esi]              // the game's two instructions
+				push 0FCh
+				jmp[g_burstInputBack]
+			burst:
+				jmp[g_burstStart]
+			}
+		}
+
 		bool Check(const Entry& entry)
 		{
+			for (const Splice& splice : entry.splices)
+				if (memcmp(GetBbcfBaseAdress() + splice.rva, splice.original.data(), splice.original.size()) != 0)
+				{
+					LOG(0, "[Scripts] rule %s: BBCF.exe is not as expected at %08X\n", entry.rule.key.c_str(), (unsigned)splice.rva);
+					return false;
+				}
 			for (const Place& place : entry.places)
 				if (memcmp(GetBbcfBaseAdress() + place.rva, place.before.data(), place.before.size()) != 0 ||
 					ReadPlace(place) != place.base + place.sign * entry.rule.original[place.value])
@@ -164,6 +308,30 @@ namespace SystemRules
 			Add("active_flow_proration", "added to the proration (%) of hits made in Active Flow", { 10 }, 0, 100, { { 0x1C1C7C, { 0x83, 0x45, 0xC4 }, 1, 0, 1, 0 } });
 			Add("active_flow_overdrive", "Overdrive regained in Active Flow, in tenths of the normal speed", { 40 }, 0, 1000,
 				{ Param(0x1CC, 0), { 0x1CC72C, { 0xBF }, 4, 0, 1, 0 } });
+			g_instantBlockBack = (DWORD)(GetBbcfBaseAdress() + kInstantBlockMark + 10);
+			Add("air_ib_options", "1: an instant block in the air gives back the air jumps and air dashes, as an air tech does", { 0 }, 0, 1, {});
+			g_entries.back().splices.push_back({ kInstantBlockMark, { 0x81, 0x8F, 0x5C, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08 }, (void*)AirInstantBlockHook });
+			g_airTechBack = (DWORD)(GetBbcfBaseAdress() + kAirTechChoice + 10);
+			g_airTechNeutral = (DWORD)(GetBbcfBaseAdress() + 0x1B96D8);
+			Add("air_tech_options", "1: an air tech gives back the air jumps and air dashes", { 0 }, 0, 1, {});
+			g_entries.back().splices.push_back({ kAirTechChoice, { 0x49, 0x83, 0xF9, 0x08, 0x0F, 0x87, 0xB2, 0x00, 0x00, 0x00 }, (void*)AirTechHook });
+			g_burstInputBack = (DWORD)(GetBbcfBaseAdress() + kBurstInput + 7);
+			g_burstStart = (DWORD)(GetBbcfBaseAdress() + 0x1B6FF0);
+			Add("blockstun_burst", "1: A+B+D, B+C+D or A+C+D bursts in blockstun (A+B+C+D there stays the Overdrive)", { 0 }, 0, 1, {});
+			g_entries.back().splices.push_back({ kBurstInput, { 0x8B, 0x06, 0x68, 0xFC, 0x00, 0x00, 0x00 }, (void*)BlockstunBurstHook });
+			// Every frame (0x005CC490), an opponent's object with an attack out (+0x254 bit 0x100) nearer than
+			// this across (0x005CD9C3) and up (0x005CD9E3) marks the player (+0x260 bit 4), and 0x005C1470
+			// reads that for the guard to start, or go on, while holding back. 0 or less: never.
+			Add("proximity_guard", "distance at which an attack makes the defender guard, across and up, 1000 = 1 pixel; 0 or less: never", { 400000 }, -10000000, 10000000,
+				{ { 0x1CD9C3, { 0x3D }, 4, 0, 1, 0 }, { 0x1CD9E3, { 0x3D }, 4, 0, 1, 0 } });
+			g_entries.back().rule.words = { { "extend", { 300000 } }, { "", { 0 } } };
+			// A burst (CmnActBurstBegin 0x005BABC0, CmnActAirBurstBegin 0x005B9AF0) resets the Active Flow
+			// progress (0x005C3870), then forbids Active Flow for the round: mov dword ptr [ebx+200ECh], 1.
+			Add("burst_active_flow", "1: a burst only resets the Active Flow progress, it no longer forbids Active Flow for the round", { 0 }, 0, 1,
+				{ { 0x1B9B8F, { 0xC7, 0x83, 0xEC, 0x00, 0x02, 0x00 }, 4, 1, -1, 0 }, { 0x1BAC5F, { 0xC7, 0x83, 0xEC, 0x00, 0x02, 0x00 }, 4, 1, -1, 0 } });
+			for (Entry& entry : g_entries)
+				if (entry.rule.original.size() == 1 && entry.rule.low == 0 && entry.rule.high == 1)
+					entry.rule.words = { { "yes", { 1 } }, { "no", { 0 } } };
 		}
 
 		const std::vector<Entry>& Entries()
@@ -197,6 +365,21 @@ namespace SystemRules
 			return !text.empty() && *end == 0 && value > INT_MIN && value < INT_MAX;
 		}
 
+		// default (the game's own) or one of the rule's words, in place of the numbers.
+		bool Named(const std::string& key, std::string value, std::vector<int>& numbers)
+		{
+			std::transform(value.begin(), value.end(), value.begin(), [](unsigned char c) { return (char)tolower(c); });
+			const auto& rules = Rules();
+			const auto rule = std::find_if(rules.begin(), rules.end(), [&](const Rule& r) { return r.key == key; });
+			if (rule == rules.end())
+				return false;
+			const auto word = rule->words.find(value);
+			if (value != "default" && word == rule->words.end())
+				return false;
+			numbers = value == "default" ? rule->original : word->second;
+			return true;
+		}
+
 		// The first thing wrong with a set, or empty.
 		std::string Problem(const Values& values)
 		{
@@ -228,6 +411,8 @@ namespace SystemRules
 				const std::vector<int>& numbers = set != values.end() ? set->second : entry.rule.original;
 				for (const Place& place : entry.places)
 					ok = WritePlace(place, numbers[place.value]) && ok;
+				for (const Splice& splice : entry.splices)
+					ok = WriteSplice(splice, numbers[0] != 0) && ok;
 			}
 			return ok;
 		}
@@ -260,6 +445,8 @@ namespace SystemRules
 			}
 			std::vector<int>& numbers = out[key];
 			std::string rest = line.substr(equals + 1);
+			if (Named(key, Trim(rest), numbers))
+				continue;
 			for (size_t from = 0; from <= rest.size();)
 			{
 				const size_t comma = (std::min)(rest.find(',', from), rest.size());

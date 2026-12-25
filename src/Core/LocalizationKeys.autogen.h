@@ -14295,8 +14295,8 @@ struct LocalizationKeysAccessor
         // Open the versions folder
         inline const char* Open_the_versions_folder() const { return Get("Open the versions folder"); }
 
-        // Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or system.ini files.
-        inline const char* Put_each_version_in_a_folder_of_its_own_with_its_char_XX_scr_pac_scr_XX_bin_char_XX_col_pac_or_system_ini_files() const { return Get("Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or system.ini files."); }
+        // Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or extend.ini files.
+        inline const char* Put_each_version_in_a_folder_of_its_own_with_its_char_XX_scr_pac_scr_XX_bin_char_XX_col_pac_or_extend_ini_files() const { return Get("Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or extend.ini files."); }
 
         // When a battle loads
         inline const char* When_a_battle_loads() const { return Get("When a battle loads"); }

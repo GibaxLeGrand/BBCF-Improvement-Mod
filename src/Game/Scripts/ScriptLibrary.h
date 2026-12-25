@@ -14,7 +14,7 @@
 //   char_XX_scr.pac              the character's whole script archive
 //   char_XX_col.pac              its boxes
 //   col_XX\*.jonbin              the boxes of some sprites only
-//   system.ini                   battle rules for both sides (SystemRules)
+//   extend.ini                   battle rules for both sides (SystemRules)
 //   version.ini                  name=, author=, notes= (optional)
 // XX is the character's tag (rg, jn, ...), or e0 for the common script: bursts, Barrier, freezing
 // and the other objects every character shares.

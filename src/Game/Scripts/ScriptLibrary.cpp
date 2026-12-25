@@ -125,7 +125,7 @@ namespace ScriptLibrary
 		FileKind Recognise(const std::wstring& fileName, std::string& tag)
 		{
 			const std::string name = Lower(ToUtf8(fileName));
-			if (name == "system.ini")
+			if (name == "extend.ini")
 			{
 				tag = kCommonTag;
 				return File_Rules;
@@ -417,8 +417,8 @@ namespace ScriptLibrary
 						!SystemRules::Parse(std::string(text.begin(), text.end()), prepared->rules, error))
 					{
 						prepared->rules.clear();
-						prepared->errors.push_back("system.ini: " + error);
-						LOG(1, "[Scripts] %s / system.ini refused: %s\n", id.c_str(), error.c_str());
+						prepared->errors.push_back("extend.ini: " + error);
+						LOG(1, "[Scripts] %s / extend.ini refused: %s\n", id.c_str(), error.c_str());
 					}
 					const std::string same = "system " + SystemRules::Print(prepared->rules);
 					identity.insert(identity.end(), same.begin(), same.end());

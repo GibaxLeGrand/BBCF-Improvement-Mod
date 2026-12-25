@@ -4946,7 +4946,7 @@ not while an online search or lobby is open,not while an online search or lobby 
 the characters are not loaded yet,the characters are not loaded yet,los personajes aún no se han cargado
 Rebalanced or edited characters. The game's own files are never changed.,Rebalanced or edited characters. The game's own files are never changed.,Personajes reequilibrados o editados. Los archivos del juego nunca se modifican.
 Open the versions folder,Open the versions folder,Abrir la carpeta de versiones
-"Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or system.ini files.","Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or system.ini files.","Pon cada versión en su propia carpeta, con sus archivos char_XX_scr.pac, scr_XX.bin, char_XX_col.pac o system.ini."
+"Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or extend.ini files.","Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or extend.ini files.","Pon cada versión en su propia carpeta, con sus archivos char_XX_scr.pac, scr_XX.bin, char_XX_col.pac o extend.ini."
 When a battle loads,When a battle loads,Al cargar un combate
 Training and local versus. Changes count from the next character select.,Training and local versus. Changes count from the next character select.,Entrenamiento y versus local. Los cambios cuentan desde la próxima selección de personaje.
 Set every character...,Set every character...,Poner a todos los personajes...

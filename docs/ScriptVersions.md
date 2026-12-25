@@ -19,7 +19,7 @@ One folder per version in `BBCF_IM\ScriptVersions\`, with any of:
 | `char_XX_col.pac` | all its boxes |
 | `col_XX\*.jonbin` | the boxes of some sprites only, named as in the archive |
 | `scr_e0ea.bin`, `char_e0_scr.pac`, `char_e0_col.pac` | the common script and its boxes: `BurstObj`, `GoldBurst`, Barrier, freezing, Guard Crush effects |
-| `system.ini` | battle rules, for both sides (below) |
+| `extend.ini` | battle rules, for both sides (below) |
 | `version.ini` | `name=`, `author=`, `notes=` |
 
 Rules, checked before anything is used: every command is known and whole, every index entry points
@@ -28,9 +28,11 @@ remove a move, stop registering it and keep its state.
 
 A box file must be whole (its counts add up to its size), and no sprite may lose its boxes.
 
-### `system.ini`
+### `extend.ini`
 
-One `key = numbers` per line; what is left out stays the game's. Values are the game's own.
+One `key = numbers` per line; what is left out stays the game's. Values are the game's own. In place of
+the numbers, `default` is the game's, a switch (0 or 1) also takes `yes` and `no`, and a few rules have
+words of their own (below).
 
 | Key | Numbers |
 |---|---|
@@ -55,9 +57,21 @@ One `key = numbers` per line; what is left out stays the game's. Values are the 
 | `active_flow_time` | 10 (seconds) |
 | `active_flow_proration` | 10: added to the proration (%) of hits made in Active Flow |
 | `active_flow_overdrive` | 40: Overdrive regained in Active Flow, 10 = the normal speed |
+| `air_ib_options` | 0. 1: an instant block in the air gives back the air jumps and air dashes |
+| `air_tech_options` | 0. 1: an air tech gives back the air jumps and air dashes |
+| `blockstun_burst` | 0. 1: A+B+D, B+C+D or A+C+D bursts in blockstun; A+B+C+D there stays the Overdrive |
+| `proximity_guard` | 400000: how near (across and up, 1000 = 1 pixel) an attack makes the defender guard while holding back. `extend` = 300000; 0, less, or nothing after `=`: never |
+| `burst_active_flow` | 0. 1: a burst only resets the Active Flow progress instead of also forbidding Active Flow for the round |
 
 Supers and Crush Triggers pay their Heat in the character's own script ("add heat", 2058), so that is
 where to change what they take. What they need first (25 or 50) is a condition of the move.
+
+`air_ib_options`, `air_tech_options` and `blockstun_burst` are not numbers of the game's: while one is 1,
+an instruction of the game's becomes a jump to a few lines of the mod's (0x00578C02, where the hit
+processing marks an instant block; 0x005B961C, where the tech check picks the air tech's direction;
+0x005B6FAA, where the burst check reads A+B+C+D); at 0 the game's bytes are written back. The first two do
+what `ResetAirJumpCount` (22000) and `ResetAirDashCount` (22002) do. `blockstun_burst` counts a button as
+the game counts it for A+B+C+D, pressed in the last 5 frames; the Overdrive check runs first each frame.
 
 These numbers are in BBCF.exe's code. Some are in its table of parameters
 (0x009E2720, 56 bytes each: name, value, default). Before anything is written, every place is checked

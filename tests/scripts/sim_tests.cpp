@@ -77,7 +77,7 @@ static void PlaceRules(const char* path)
 	for (; in >> rva >> bytes; ++count)
 		for (size_t i = 0; i < bytes.size(); i += 2)
 			g_base[strtoul(rva.c_str(), nullptr, 16) + i / 2] = (char)strtoul(bytes.substr(i, 2).c_str(), nullptr, 16);
-	CHECK(count == 92);
+	CHECK(count == 99);
 	const int hitstun[6] = { 10, 12, 14, 17, 19, 21 };   // a table of the game's data, not in the disassembly
 	memcpy(g_base + 0x550784, hitstun, sizeof(hitstun));
 }
@@ -542,7 +542,7 @@ static void SystemTests()
 	std::vector<std::string> off;
 	for (const SystemRules::Rule& rule : SystemRules::Rules())
 		if (!rule.available) off.push_back(rule.key);
-	CHECK(off.empty() && SystemRules::Rules().size() == 22);
+	CHECK(off.empty() && SystemRules::Rules().size() == 27);
 	const auto memory = [] { return std::string(g_base + 0x172000, g_base + 0x1CF000) + std::string(g_base + 0x5E2720, g_base + 0x5E9000); };
 	const std::string pristine = memory();
 	SystemRules::Values values;
@@ -552,9 +552,15 @@ static void SystemTests()
 	for (const char* bad : { "nothing = 1", "heat_cooldown = 1, 2", "heat_cooldown = fast", "heat_cooldown =", "heat_cooldown", "heat_cooldown = 1\nheat_cooldown = 2",
 		"barrier_regen = 128", "heat_cooldown = 99999999999", "level_hitstop = 1,2,3,4,5,-6", "heat_cooldown = 5x", "heat_cooldown = 1," })
 		CHECK(!SystemRules::Parse(bad, again, error) && !error.empty());
-	Write(version("Rules") + L"system.ini", text("heat_cooldown = 60\ndecay_loss = 0,1,2,3,4\nstarter_time = 100,90,80,70,60\nbarrier_danger = 300\nbarrier_regen = 32\n"));
-	Write(version("Rules2") + L"system.ini", text("heat_cooldown = 61\n"));
-	Write(version("BadRules") + L"system.ini", text("heat_cooldown = 1\nnothing = 1\n"));
+	SystemRules::Values named;   // default, the rule's own words, yes / no for a switch
+	CHECK(SystemRules::Parse("proximity_guard = Extend\nburst_active_flow = yes\nblockstun_burst = no\nheat_cooldown = default", named, error) &&
+		named.at("proximity_guard") == std::vector<int>{ 300000 } && named.at("burst_active_flow") == std::vector<int>{ 1 } &&
+		named.at("blockstun_burst") == std::vector<int>{ 0 } && named.at("heat_cooldown") == std::vector<int>{ 180 });
+	CHECK(SystemRules::Parse("proximity_guard =\nair_ib_options = 1", named, error) && named.at("proximity_guard") == std::vector<int>{ 0 });
+	CHECK(!SystemRules::Parse("heat_cooldown = extend", named, error) && !SystemRules::Parse("heat_cooldown = yes", named, error));
+	Write(version("Rules") + L"extend.ini", text("heat_cooldown = 60\ndecay_loss = 0,1,2,3,4\nstarter_time = 100,90,80,70,60\nbarrier_danger = 300\nbarrier_regen = 32\n"));
+	Write(version("Rules2") + L"extend.ini", text("heat_cooldown = 61\n"));
+	Write(version("BadRules") + L"extend.ini", text("heat_cooldown = 1\nnothing = 1\n"));
 	CHECK(prepared("Rules")->errors.empty() && prepared("Rules")->files.empty() && !ScriptAgreement::IsZero(prepared("Rules")->digest));
 	CHECK(prepared("Rules")->digest != prepared("Rules2")->digest);
 	CHECK(prepared("BadRules")->errors.size() == 1 && prepared("BadRules")->rules.empty() && ScriptAgreement::IsZero(prepared("BadRules")->digest));
@@ -594,6 +600,20 @@ static void SystemTests()
 	CHECK(RuleAt(0x1CEE1C + 6) == 76 && RuleAt(0x1CEE4E + 6) == 95 && RuleAt(0x1725B5 + 3) == 1 && RuleAt(0x172429 + 3) == 300);
 	g_state = GameState_CharacterSelectionScreen; Frame(); Frame();
 	CHECK(original() && ScriptHotSwap::GetStatus(2).label.empty() && ScriptHotSwap::GetStatus(2).state == ScriptHotSwap::State_Idle);
+
+	// A switch: a JMP over the game's whole instruction while on, the game's bytes again when off
+	StartBattle(2, 3); Frame();
+	CHECK(!SystemRules::Parse("air_ib_options = 2", again, error));
+	ScriptHotSwap::RequestRules({ { "air_ib_options", { 1 } }, { "air_tech_options", { 1 } } }, "live edit"); Frame();
+	CHECK((unsigned char)g_base[0x178C02] == 0xE9 && memcmp(g_base + 0x178C07, "\x90\x90\x90\x90\x90", 5) == 0);
+	CHECK((unsigned char)g_base[0x1B961C] == 0xE9 && memcmp(g_base + 0x1B9621, "\x90\x90\x90\x90\x90", 5) == 0);
+	ScriptHotSwap::RequestRules({ { "air_tech_options", { 1 } } }, "live edit"); Frame();
+	CHECK((unsigned char)g_base[0x178C02] == 0x81 && (unsigned char)g_base[0x1B961C] == 0xE9);
+	ScriptHotSwap::RequestRules({ { "blockstun_burst", { 1 } }, { "proximity_guard", { -1 } }, { "burst_active_flow", { 1 } } }, "live edit"); Frame();
+	CHECK((unsigned char)g_base[0x1B961C] == 0x49 && (unsigned char)g_base[0x1B6FAA] == 0xE9 && memcmp(g_base + 0x1B6FAF, "\x90\x90", 2) == 0);
+	CHECK(RuleAt(0x1CD9C3 + 1) == -1 && RuleAt(0x1CD9E3 + 1) == -1 && RuleAt(0x1B9B8F + 6) == 0 && RuleAt(0x1BAC5F + 6) == 0);
+	g_state = GameState_CharacterSelectionScreen; Frame(); Frame();
+	CHECK(original());
 
 	// Online: only what was agreed, in the digest, and never in another mode
 	g_mode = GameMode_Online; g_agreed = prepared("Rules");

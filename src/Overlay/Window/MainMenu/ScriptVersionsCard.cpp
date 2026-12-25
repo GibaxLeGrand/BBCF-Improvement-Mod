@@ -370,7 +370,7 @@ namespace MainMenu
 			{
 				const std::string text = SystemRules::Print(values);
 				const bool saved = ScriptLibrary::IsFolderName(g_rulesName) && ScriptLibrary::EnsureFolder() &&
-					ScriptLibrary::WriteWholeFile(ScriptLibrary::Folder() + L"\\" + ScriptLibrary::ToWide(g_rulesName) + L"\\system.ini",
+					ScriptLibrary::WriteWholeFile(ScriptLibrary::Folder() + L"\\" + ScriptLibrary::ToWide(g_rulesName) + L"\\extend.ini",
 						ScriptFormat::Bytes(text.begin(), text.end()), false);
 				g_rulesMessage = saved ? L("Saved.") : L("Could not save: this version may already have rules.");
 			}
@@ -432,7 +432,7 @@ namespace MainMenu
 				ShellExecuteW(nullptr, L"open", ScriptLibrary::Folder().c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 			const std::vector<Version> versions = ScriptLibrary::Versions();
 			if (versions.empty())
-				LabUi::Hint(L("Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or system.ini files.").c_str());
+				LabUi::Hint(L("Put each version in a folder of its own, with its char_XX_scr.pac, scr_XX.bin, char_XX_col.pac or extend.ini files.").c_str());
 			else
 			{
 				DrawLoading(versions);
