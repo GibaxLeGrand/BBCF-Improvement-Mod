@@ -154,15 +154,22 @@ namespace SystemRules
 			}
 		}
 
-		// blockstun_burst. The burst check (0x005B6E20, every frame after the Overdrive one) takes A+B+C+D
-		// (input 0xFC) and then wants hitstun (+0x25C bit 4) at 0x005B6FE7. In blockstun (+0x2274), A+B+D,
-		// B+C+D or A+C+D bursts too: three buttons, D among them, so that A+B+C+D stays the Overdrive the
-		// game gives in blockstun. A button counts as the game counts it for A+B+C+D: pressed 1 to 5 frames
-		// ago (0x0057E800.., +0x1E738 A, +0x1E73C B, +0x1E740 C, +0x1E744 D of the owner at +0x1E8). The
-		// hook takes the place of mov eax, [esi] / push 0FCh at 0x005B6FAA and goes on to the burst at
-		// 0x005B6FF0 (air or ground there); nothing branches into 0x005B6FAB..0x005B6FB0.
-		const uintptr_t kBurstInput = 0x1B6FAA;
-		DWORD g_burstInputBack = 0, g_burstStart = 0;
+		// blockstun_burst. The burst check (0x005B6E20) runs every frame in blockstun too, after the Overdrive
+		// check (0x005B8380, A+B+C+D, which the game allows in blockstun) and the Counter Assault one. It refuses
+		// twice there: while guarding (+0x25C bit 0x800000, set each frame by 0x005B77D0 while back is held) at
+		// 0x005B6E5B, and outside hitstun at 0x005B6FE7. Past its first checks (0x005C2610: a burst left, not
+		// already bursting...), the hook takes the place of the guard test: in blockstun (+0x2274), with D and
+		// exactly two of A, B, C held, it goes straight to the burst (0x005B6FF0, air or ground there), with ebx
+		// (what the function returns) at 1 and ebx, edi pushed as 0x005B6E67 does, for the epilogue at
+		// 0x005B702C. Otherwise it runs the guard test and goes on to the jne at 0x005B6E65; nothing branches
+		// into 0x005B6E5C..0x005B6E64.
+		// Buttons: +0x1E738 A, +0x1E73C B, +0x1E740 C, +0x1E744 D of the owner at +0x1E8 (0x005CA9E7..): 1 the frame
+		// it is pressed, +1 each frame it stays held, 0 once released. So A+B held for Barrier, then D, bursts:
+		// the burst is above Barrier. D must have been pressed 2 to 30 frames ago: the frame after, so that
+		// A+B+C+D with C a frame late is still the Overdrive (checked first, every frame), and up to 30 so that
+		// a D pressed during the block's hitstop still counts once it ends.
+		const uintptr_t kBurstGuardTest = 0x1B6E5B;
+		DWORD g_burstGuardBack = 0, g_burstStart = 0;
 
 		int __stdcall BlockstunBurst(const char* player)
 		{
@@ -171,13 +178,10 @@ namespace SystemRules
 			const char* owner = *reinterpret_cast<const char* const*>(player + 0x1E8);
 			if (!owner)
 				return 0;
-			int pressed[4];
+			int32_t frames[4];
 			for (int button = 0; button < 4; ++button)
-			{
-				const int32_t frames = *reinterpret_cast<const int32_t*>(owner + 0x1E738 + button * 4);
-				pressed[button] = frames >= 1 && frames <= 5;
-			}
-			return pressed[3] && pressed[0] + pressed[1] + pressed[2] == 2;
+				frames[button] = *reinterpret_cast<const int32_t*>(owner + 0x1E738 + button * 4);
+			return frames[3] >= 2 && frames[3] <= 30 && (frames[0] >= 1) + (frames[1] >= 1) + (frames[2] >= 1) == 2;
 		}
 
 		__declspec(naked) void BlockstunBurstHook()
@@ -190,10 +194,12 @@ namespace SystemRules
 				test eax, eax
 				popad
 				jnz burst
-				mov eax, dword ptr[esi]              // the game's two instructions
-				push 0FCh
-				jmp[g_burstInputBack]
+				test dword ptr[esi + 25Ch], 800000h   // the game's instruction; its jne follows
+				jmp[g_burstGuardBack]
 			burst:
+				push ebx
+				push edi
+				mov ebx, 1
 				jmp[g_burstStart]
 			}
 		}
@@ -315,10 +321,10 @@ namespace SystemRules
 			g_airTechNeutral = (DWORD)(GetBbcfBaseAdress() + 0x1B96D8);
 			Add("air_tech_options", "1: an air tech gives back the air jumps and air dashes", { 0 }, 0, 1, {});
 			g_entries.back().splices.push_back({ kAirTechChoice, { 0x49, 0x83, 0xF9, 0x08, 0x0F, 0x87, 0xB2, 0x00, 0x00, 0x00 }, (void*)AirTechHook });
-			g_burstInputBack = (DWORD)(GetBbcfBaseAdress() + kBurstInput + 7);
+			g_burstGuardBack = (DWORD)(GetBbcfBaseAdress() + kBurstGuardTest + 10);
 			g_burstStart = (DWORD)(GetBbcfBaseAdress() + 0x1B6FF0);
-			Add("blockstun_burst", "1: A+B+D, B+C+D or A+C+D bursts in blockstun (A+B+C+D there stays the Overdrive)", { 0 }, 0, 1, {});
-			g_entries.back().splices.push_back({ kBurstInput, { 0x8B, 0x06, 0x68, 0xFC, 0x00, 0x00, 0x00 }, (void*)BlockstunBurstHook });
+			Add("blockstun_burst", "1: in blockstun, D with two of A, B, C held bursts, above Barrier (A+B+C+D there stays the Overdrive)", { 0 }, 0, 1, {});
+			g_entries.back().splices.push_back({ kBurstGuardTest, { 0xF7, 0x86, 0x5C, 0x02, 0x00, 0x00, 0x00, 0x00, 0x80, 0x00 }, (void*)BlockstunBurstHook });
 			// Every frame (0x005CC490), an opponent's object with an attack out (+0x254 bit 0x100) nearer than
 			// this across (0x005CD9C3) and up (0x005CD9E3) marks the player (+0x260 bit 4), and 0x005C1470
 			// reads that for the guard to start, or go on, while holding back. 0 or less: never.

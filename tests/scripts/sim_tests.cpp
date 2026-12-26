@@ -610,7 +610,7 @@ static void SystemTests()
 	ScriptHotSwap::RequestRules({ { "air_tech_options", { 1 } } }, "live edit"); Frame();
 	CHECK((unsigned char)g_base[0x178C02] == 0x81 && (unsigned char)g_base[0x1B961C] == 0xE9);
 	ScriptHotSwap::RequestRules({ { "blockstun_burst", { 1 } }, { "proximity_guard", { -1 } }, { "burst_active_flow", { 1 } } }, "live edit"); Frame();
-	CHECK((unsigned char)g_base[0x1B961C] == 0x49 && (unsigned char)g_base[0x1B6FAA] == 0xE9 && memcmp(g_base + 0x1B6FAF, "\x90\x90", 2) == 0);
+	CHECK((unsigned char)g_base[0x1B961C] == 0x49 && (unsigned char)g_base[0x1B6E5B] == 0xE9 && memcmp(g_base + 0x1B6E60, "\x90\x90\x90\x90\x90", 5) == 0);
 	CHECK(RuleAt(0x1CD9C3 + 1) == -1 && RuleAt(0x1CD9E3 + 1) == -1 && RuleAt(0x1B9B8F + 6) == 0 && RuleAt(0x1BAC5F + 6) == 0);
 	g_state = GameState_CharacterSelectionScreen; Frame(); Frame();
 	CHECK(original());

@@ -59,7 +59,7 @@ words of their own (below).
 | `active_flow_overdrive` | 40: Overdrive regained in Active Flow, 10 = the normal speed |
 | `air_ib_options` | 0. 1: an instant block in the air gives back the air jumps and air dashes |
 | `air_tech_options` | 0. 1: an air tech gives back the air jumps and air dashes |
-| `blockstun_burst` | 0. 1: A+B+D, B+C+D or A+C+D bursts in blockstun; A+B+C+D there stays the Overdrive |
+| `blockstun_burst` | 0. 1: in blockstun, D with two of A, B, C held bursts, above Barrier (A+B held, then D); A+B+C+D there stays the Overdrive |
 | `proximity_guard` | 400000: how near (across and up, 1000 = 1 pixel) an attack makes the defender guard while holding back. `extend` = 300000; 0, less, or nothing after `=`: never |
 | `burst_active_flow` | 0. 1: a burst only resets the Active Flow progress instead of also forbidding Active Flow for the round |
 
@@ -69,9 +69,11 @@ where to change what they take. What they need first (25 or 50) is a condition o
 `air_ib_options`, `air_tech_options` and `blockstun_burst` are not numbers of the game's: while one is 1,
 an instruction of the game's becomes a jump to a few lines of the mod's (0x00578C02, where the hit
 processing marks an instant block; 0x005B961C, where the tech check picks the air tech's direction;
-0x005B6FAA, where the burst check reads A+B+C+D); at 0 the game's bytes are written back. The first two do
-what `ResetAirJumpCount` (22000) and `ResetAirDashCount` (22002) do. `blockstun_burst` counts a button as
-the game counts it for A+B+C+D, pressed in the last 5 frames; the Overdrive check runs first each frame.
+0x005B6E5B, where the burst check refuses a player who is guarding); at 0 the game's bytes are written back. The first two do
+what `ResetAirJumpCount` (22000) and `ResetAirDashCount` (22002) do. The burst check runs every frame in blockstun,
+after the Overdrive one, but refuses while guarding (+0x25C bit 0x800000, back held) and outside hitstun:
+`blockstun_burst` goes past both when, in blockstun, D was pressed 2 to 30 frames ago and exactly two of A,
+B, C are held. A+B held for Barrier then D bursts; A+B+C+D, even with C a frame late, stays the Overdrive.
 
 These numbers are in BBCF.exe's code. Some are in its table of parameters
 (0x009E2720, 56 bytes each: name, value, default). Before anything is written, every place is checked
